@@ -1,4 +1,10 @@
-<!DOCTYPE html><html lang="ko"><head>    <meta charset="UTF-8">    <meta name="viewport" content="width=device-width, initial-scale=1.0">    <title>주간 업무 일정 관리 (클라우드 실시간 연동)</title>    <style>
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>주간 업무 일정 관리 (클라우드 실시간 연동)</title>
+    <style>
         :root {
             --bg-color: #f4f6f9;
             --card-bg: #ffffff;
@@ -9,27 +15,32 @@
             --text-main: #1f2937;
             --text-sub: #6b7280;
         }
+
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
         body { background-color: var(--bg-color); color: var(--text-main); padding: 16px; }
+
         header {
             display: flex; justify-content: space-between; align-items: center;
             margin-bottom: 16px; background: #ffffff; padding: 14px 18px;
             border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); gap: 10px; flex-wrap: wrap;
         }
-        .header-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .header-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
         h1 { font-size: 18px; color: var(--text-main); white-space: nowrap; }
         .archive-btn { background-color: #4b5563; color: white; border: none; padding: 6px 10px; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: 600; }
-        .staff-btn { background-color: #0f766e; color: white; border: none; padding: 6px 10px; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: 600; }
+        .worker-manage-btn { background-color: #0f766e; color: white; border: none; padding: 6px 10px; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: 600; }
         .header-date { font-size: 13px; font-weight: 600; color: var(--text-sub); }
+
         .main-layout { display: grid; grid-template-columns: 380px 1fr; gap: 16px; margin-bottom: 16px; }
         @media (max-width: 1024px) { .main-layout { grid-template-columns: 1fr; } }
+
         .calendar-container { background: white; padding: 16px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
         .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-weight: bold; font-size: 16px; }
         .cal-header button { background: none; border: 1px solid var(--border-color); padding: 4px 10px; border-radius: 4px; cursor: pointer; }
         .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
         .cal-day-name { font-size: 12px; font-weight: bold; color: var(--text-sub); padding: 6px 0; }
         .cal-day-name:first-child { color: #ef4444; }
-        .cal-day-name:last-child { color: #ef4444; }
+        .cal-day-name:last-child { color: #3b82f6; }
+
         .cal-cell {
             aspect-ratio: 1; display: flex; flex-direction: column; justify-content: flex-start;
             align-items: center; padding: 4px; font-size: 13px; border-radius: 4px; cursor: pointer; border: 1px solid transparent; position: relative;
@@ -38,29 +49,63 @@
         .cal-cell.other-month { color: #d1d5db; }
         .cal-cell.selected { background: #eff6ff; border-color: var(--primary); font-weight: bold; }
         .cal-cell.today { border: 1px dashed var(--primary); }
-        .cal-cell.holiday { color: #ef4444; font-weight: bold; }
         .dot-indicator { width: 5px; height: 5px; background-color: var(--primary); border-radius: 50%; margin-top: 2px; }
+
         .quick-action-panel { background: #ffffff; padding: 24px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 16px; }
         .quick-action-panel h3 { font-size: 16px; color: var(--text-main); }
         .quick-action-panel p { font-size: 13px; color: var(--text-sub); line-height: 1.5; }
         .open-form-btn { background-color: var(--primary); color: white; border: none; padding: 12px 24px; border-radius: 6px; font-size: 15px; font-weight: 600; cursor: pointer; transition: background 0.2s; box-shadow: 0 2px 4px rgba(37,99,235,0.2); }
         .open-form-btn:hover { background-color: var(--primary-hover); }
+
         .form-container { display: flex; flex-direction: column; gap: 10px; }
         .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
         .form-row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-        .form-container input, .form-container button { padding: 10px 12px; border: 1px solid var(--border-color); border-radius: 4px; font-size: 14px; width: 100%; }
+        .form-container input, .form-container select, .form-container button { padding: 10px 12px; border: 1px solid var(--border-color); border-radius: 4px; font-size: 14px; width: 100%; background: white; }
         .form-container label { font-size: 12px; font-weight: 600; color: var(--text-sub); margin-bottom: 2px; display: block; }
+
         .form-actions { display: flex; gap: 8px; margin-top: 4px; width: 100%; }
-        .submit-btn { background-color: var(--primary); color: white; border: none; cursor: pointer; font-weight: 600; flex: 1; padding: 10px; border-radius: 4px; white-space: nowrap; }
-        .cancel-btn { background-color: #6b7280; color: white; border: none; cursor: pointer; font-weight: 600; flex: 1; padding: 10px; border-radius: 4px; white-space: nowrap; }
+        .submit-btn { background-color: var(--primary) !important; color: white; border: none !important; cursor: pointer; font-weight: 600; flex: 1; padding: 10px; border-radius: 4px; white-space: nowrap; }
+        .cancel-btn { background-color: #6b7280 !important; color: white; border: none !important; cursor: pointer; font-weight: 600; flex: 1; padding: 10px; border-radius: 4px; white-space: nowrap; }
+
         .weekly-section { background: white; padding: 16px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
-        .weekly-title { font-size: 15px; font-weight: bold; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+        .weekly-title { font-size: 15px; font-weight: bold; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+
+        .worker-filter-bar {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+            align-items: center;
+        }
+        .worker-filter-btn {
+            padding: 5px 11px;
+            border: 1px solid var(--border-color);
+            background: #f8fafc;
+            color: var(--text-main);
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .worker-filter-btn:hover {
+            background: #eff6ff;
+            border-color: #93c5fd;
+        }
+        .worker-filter-btn.active {
+            background: var(--primary);
+            color: #ffffff;
+            border-color: var(--primary);
+        }
+
         .weekly-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
         @media (max-width: 900px) { .weekly-grid { grid-template-columns: 1fr; } }
+
         .weekly-day-box { background: #f8fafc; border: 1px solid var(--border-color); border-radius: 6px; padding: 8px; min-height: 180px; }
         .weekly-day-box.today-box { border-color: var(--primary); background: #f0f7ff; }
         .weekly-day-header { font-size: 12px; font-weight: bold; color: var(--text-main); margin-bottom: 6px; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px; cursor: pointer; }
         .weekly-day-header:hover { color: var(--primary); }
+
         .weekly-task-item {
             font-size: 15px; font-weight: 600; background: white; padding: 6px 10px; border-radius: 4px;
             margin-bottom: 5px; border-left: 3.5px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; gap: 4px; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,0.05);
@@ -70,6 +115,7 @@
         .weekly-task-item.completed { border-left-color: #10b981; text-decoration: line-through; color: #9ca3af; }
         .task-name-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex-grow: 1; }
         .task-status-badge { font-size: 11px; font-weight: 600; padding: 1px 4px; border-radius: 3px; background: #f3f4f6; color: #4b5563; }
+
         .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; z-index: 1000; padding: 16px; }
         .modal-content { background: white; padding: 20px; border-radius: 8px; width: 100%; max-width: 450px; max-height: 80vh; overflow-y: auto; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
         .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; border-bottom: 1px solid var(--border-color); padding-bottom: 8px; }
@@ -85,99 +131,40 @@
         .edit-btn { color: var(--primary); border-color: #93c5fd; background-color: #eff6ff; }
         .delete-btn { color: #ef4444; border-color: #fca5a5; background-color: #fff5f5; }
         .archive-item { background: #f9fafb; padding: 10px; border-radius: 6px; margin-bottom: 8px; border: 1px solid var(--border-color); font-size: 13px; }
-        .staff-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
-        .staff-tab-btn { padding: 6px 10px; font-size: 12px; font-weight: 600; border-radius: 6px; border: 1px solid var(--border-color); background: #f9fafb; color: var(--text-main); cursor: pointer; }
-        .staff-tab-btn.active { background: #0f766e; color: white; border-color: #0f766e; }
-        .role-badge-main { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 4px; background: #dbeafe; color: #1d4ed8; }
-        .role-badge-sub { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 4px; background: #f3f4f6; color: #4b5563; }
 
-        /* 상단 토스트 알림 배너 스타일 */
-        #toastBanner {
-            position: fixed; top: 20px; left: 50%; transform: translateX(-50%) translateY(-100px);
-            background: #1e293b; color: white; padding: 12px 20px; border-radius: 8px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.2); z-index: 9999; font-size: 14px; font-weight: bold;
-            display: flex; align-items: center; gap: 10px; transition: transform 0.3s ease-in-out;
+        .worker-list-item {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 8px 10px; background: #f8fafc; border: 1px solid var(--border-color);
+            border-radius: 6px; margin-bottom: 6px; font-size: 14px;
         }
-        #toastBanner.show { transform: translateX(-50%) translateY(0); }
+        .worker-del-btn {
+            background: #fee2e2; color: #dc2626; border: 1px solid #fca5a5;
+            padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: 600; cursor: pointer;
+        }
     </style>
 
     <!-- Firebase SDK -->
     <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
-    
-    <style>
-        #pwModalOverlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(3px); display: none; justify-content: center; align-items: center; z-index: 9999; padding: 16px; box-sizing: border-box; }
-        #pwModalContent { background: white; width: 100%; max-width: 360px; padding: 24px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); text-align: center; animation: modalFadeIn 0.3s ease-out; }
-        @keyframes modalFadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
-        #pwModalContent h3 { margin-bottom: 8px; font-size: 18px; color: #1f2937; }
-        #pwModalContent p { font-size: 13px; color: #6b7280; margin-bottom: 20px; }
-        #pwInput { width: 100%; padding: 12px; font-size: 16px; border: 1px solid #d1d5db; border-radius: 6px; box-sizing: border-box; margin-bottom: 12px; text-align: center; letter-spacing: 2px; }
-        #pwInput:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.15); }
-        #pwErrorMsg { font-size: 12px; color: #ef4444; margin-bottom: 12px; min-height: 16px; font-weight: 600; }
-        #pwSubmitBtn { width: 100%; background: #2563eb; color: white; border: none; padding: 12px; border-radius: 6px; font-size: 15px; font-weight: 600; cursor: pointer; transition: background 0.2s; }
-        #pwSubmitBtn:hover { background: #1d4ed8; }
-    </style>
-    <div id="pwModalOverlay">
-        <div id="pwModalContent">
-            <h3>🔒 보안 인증</h3>
-            <p>공장 전용 비밀번호를 입력해주세요.</p>
-            <input type="password" id="pwInput" placeholder="비밀번호 4자리" autofocus onkeydown="if(event.key==='Enter') checkPassword()">
-            <div id="pwErrorMsg"></div>
-            <button id="pwSubmitBtn" onclick="checkPassword()">확인</button>
-        </div>
-    </div>
-    <script>
-        function checkPassword() {
-            const ADMIN_PASSWORD = "8080";
-            const inputVal = document.getElementById('pwInput').value;
-            const errorMsg = document.getElementById('pwErrorMsg');
-            if (inputVal === ADMIN_PASSWORD) {
-                sessionStorage.setItem('factory_authenticated', 'true');
-                document.getElementById('pwModalOverlay').style.display = 'none';
-            } else {
-                errorMsg.innerText = "비밀번호가 일치하지 않습니다. 다시 시도해주세요.";
-                document.getElementById('pwInput').value = '';
-                document.getElementById('pwInput').focus();
-            }
-        }
-        (function() {
-            if (sessionStorage.getItem('factory_authenticated') === 'true') return;
-            window.addEventListener('DOMContentLoaded', () => { document.getElementById('pwModalOverlay').style.display = 'flex'; });
-        })();
-    </script>
 </head>
 <body>
-
-    <!-- 상단 토스트 알림 배너 -->
-    <div id="toastBanner"><span>🔔</span> <span id="toastText">새로운 업무 일정이 등록되었습니다!</span></div>
 
     <header>
         <div class="header-left">
             <h1>📅 주간 업무 일정</h1>
-            <div style="position: relative; display: inline-block;">
-                <button type="button" onclick="toggleIndexPageMenu(event)" style="padding: 6px 10px; border: 1px solid var(--border-color); border-radius: 4px; font-size: 13px; font-weight: 600; background-color: #f9fafb; cursor: pointer; color: var(--text-main); display: flex; align-items: center; gap: 4px;">
-                    📅 주간업무일정 ▼
-                </button>
-                <div id="indexPageDropdownMenu" style="display: none; position: absolute; left: 0; top: 100%; margin-top: 4px; background: white; border: 1px solid var(--border-color); border-radius: 4px; box-shadow: 0 2px 5px rgba(0,0,0,0.2); z-index: 1500; min-width: 140px;">
-                    <div onclick="location.href='index.html'" style="padding: 8px 12px; font-size: 13px; cursor: pointer; border-bottom: 1px solid #eee; font-weight: bold; color: var(--primary);">📅 주간업무일정</div>
-                    <div onclick="location.href='campingcar.html'" style="padding: 8px 12px; font-size: 13px; cursor: pointer; font-weight: bold;">🚐 캠핑카 제작현황판</div>
-                </div>
-            </div>
-            <button class="staff-btn" onclick="openStaffModal()">👤 직원별 업무</button>
+            <button class="worker-manage-btn" onclick="openWorkerManageModal()">👷 담당자 관리</button>
             <button class="archive-btn" onclick="openArchiveModal()">📂 아카이브</button>
         </div>
         <span class="header-date" id="header-today"></span>
     </header>
 
     <div class="main-layout">
+        <!-- 달력 영역 -->
         <div class="calendar-container">
-            <div class="cal-header" style="gap: 4px; font-size: 14px;">
-                <button onclick="changeYear(-1)" title="작년 같은 달" style="padding: 4px 6px; font-size: 11px; font-weight: bold; background: #f3f4f6;">&lt;&lt;</button>
-                <button onclick="changeMonth(-1)" title="이전 달" style="padding: 4px 8px;">&lt;</button>
-                <span id="cal-month-title" style="flex-grow: 1; text-align: center; cursor: pointer;" title="클릭하여 연도/월 직접 선택" onclick="openYearMonthPicker()">2026년 3월</span>
-                <button onclick="changeMonth(1)" title="다음 달" style="padding: 4px 8px;">&gt;</button>
-                <button onclick="changeYear(1)" title="내년 같은 달" style="padding: 4px 6px; font-size: 11px; font-weight: bold; background: #f3f4f6;">&gt;&gt;</button>
-                <button onclick="goToCurrentMonth()" title="당월(이번 달)로 이동" style="padding: 4px 8px; font-size: 11px; font-weight: bold; background: #eff6ff; color: var(--primary); border-color: #93c5fd;">당월</button>
+            <div class="cal-header">
+                <button onclick="changeMonth(-1)">&lt;</button>
+                <span id="cal-month-title">2026년 3월</span>
+                <button onclick="changeMonth(1)">&gt;</button>
             </div>
             <div class="cal-grid">
                 <div class="cal-day-name">일</div>
@@ -191,6 +178,7 @@
             <div class="cal-grid" id="cal-days-container" style="margin-top: 4px;"></div>
         </div>
 
+        <!-- 우측 빠른 업무 등록 패널 -->
         <div class="quick-action-panel">
             <h3>📝 새 업무 관리</h3>
             <p>버튼을 클릭하여 새로운 업무를 등록하거나<br>날짜별 일정을 간편하게 관리하세요.</p>
@@ -198,34 +186,42 @@
         </div>
     </div>
 
+    <!-- 주간 업무표 영역 -->
     <div class="weekly-section">
-        <div class="weekly-title"><span>📊 주간 업무표 (업무 클릭 시 상세 보기 및 수정)</span></div>
+        <div class="weekly-title">
+            <span>📊 주간 업무표 (업무 클릭 시 상세 보기 및 수정)</span>
+        </div>
+        <div class="worker-filter-bar" id="worker-filter-bar"></div>
         <div class="weekly-grid" id="weekly-grid-container"></div>
     </div>
 
     <!-- 모달 창들 -->
+    <!-- 1. 업무 등록/수정 팝업창 -->
     <div class="modal" id="taskFormModal">
         <div class="modal-content" style="max-width: 500px;">
-            <div class="modal-header"><h3 id="form-title" style="font-size: 15px; color: var(--text-main);">➕ 새 업무 등록</h3><button class="close-btn" onclick="closeTaskFormModal()">✕</button></div>
+            <div class="modal-header">
+                <h3 id="form-title" style="font-size: 15px; color: var(--text-main);">➕ 새 업무 등록</h3>
+                <button class="close-btn" onclick="closeTaskFormModal()">✕</button>
+            </div>
             <div class="form-container">
                 <div class="form-row">
                     <div><label>업무명 (필수)</label><input type="text" id="taskName" placeholder="예: 거실 수납장 제작"></div>
                     <div><label>세부사항 (선택)</label><input type="text" id="taskDetail" placeholder="예: 상부장 도어 경첩 부착"></div>
                 </div>
                 <div>
-                    <label>담당자 (최대 3명 — 첫 번째: 주담당, 두·세 번째: 부담당)</label>
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2px;">
+                        <label style="margin:0;">담당자 선택 (최대 3명)</label>
+                        <button type="button" onclick="openWorkerManageModal()" style="width:auto; padding:2px 8px; font-size:11px; background:#f0fdfa; color:#0f766e; border:1px solid #99f6e4; cursor:pointer;">+ 명단 편집</button>
+                    </div>
                     <div class="form-row-3">
-                        <input type="text" id="taskWorker1" placeholder="주담당 (필수)">
-                        <input type="text" id="taskWorker2" placeholder="부담당 1">
-                        <input type="text" id="taskWorker3" placeholder="부담당 2">
+                        <select id="taskWorker1"></select>
+                        <select id="taskWorker2"></select>
+                        <select id="taskWorker3"></select>
                     </div>
                 </div>
                 <div class="form-row">
                     <div><label>시작일</label><input type="date" id="taskStartDate" onchange="onStartDateChange()"></div>
                     <div><label>종료일 (기본: 시작일)</label><input type="date" id="taskEndDate"></div>
-                </div>
-                <div id="completedDateRow" class="form-row" style="grid-template-columns: 1fr; display: none;">
-                    <div><label>완료일 (수정 시 반영)</label><input type="date" id="taskCompletedDate"></div>
                 </div>
                 <div class="form-row" style="grid-template-columns: 1fr;">
                     <div><label>비고 / 특이사항 (선택)</label><input type="text" id="taskMemo" placeholder="특이사항 입력"></div>
@@ -237,6 +233,7 @@
         </div>
     </div>
 
+    <!-- 2. 업무 상세 보기 및 상태 변경 팝업창 -->
     <div class="modal" id="taskModal">
         <div class="modal-content">
             <div class="modal-header"><h3 id="modalTaskTitle">업무 카드</h3><button class="close-btn" onclick="closeTaskModal()">✕</button></div>
@@ -245,22 +242,7 @@
         </div>
     </div>
 
-    <div class="modal" id="staffModal">
-        <div class="modal-content" style="max-width: 520px;">
-            <div class="modal-header"><h3>👤 직원별 업무 목록</h3><button class="close-btn" onclick="closeStaffModal()">✕</button></div>
-            <div id="staff-tabs-container" class="staff-tabs"></div>
-            <div id="staff-tasks-container" style="display: flex; flex-direction: column; gap: 8px; max-height: 360px; overflow-y: auto;"></div>
-        </div>
-    </div>
-
-    <div class="modal" id="dayTaskListModal">
-        <div class="modal-content">
-            <div class="modal-header"><h3 id="dayTaskListTitle">해당 날짜 업무 목록</h3><button class="close-btn" onclick="closeDayTaskListModal()">✕</button></div>
-            <div id="dayTaskListBody" style="display: flex; flex-direction: column; gap: 8px; max-height: 350px; overflow-y: auto; margin-bottom: 12px;"></div>
-            <button onclick="openTaskFormModalFromDayList()" style="width: 100%; background: var(--primary); color: white; border: none; padding: 10px; border-radius: 6px; font-weight: bold; cursor: pointer;">➕ 이 날짜에 새 업무 추가하기</button>
-        </div>
-    </div>
-
+    <!-- 3. 아카이브 팝업창 -->
     <div class="modal" id="archiveModal">
         <div class="modal-content">
             <div class="modal-header"><h3>📂 완료 작업 아카이브함</h3><button class="close-btn" onclick="closeArchiveModal()">✕</button></div>
@@ -268,14 +250,19 @@
         </div>
     </div>
 
-    <div class="modal" id="yearMonthModal">
-        <div class="modal-content" style="max-width: 320px; text-align: center;">
-            <div class="modal-header"><h3 style="font-size: 15px;">📅 연도 및 월 선택</h3><button class="close-btn" onclick="closeYearMonthModal()">✕</button></div>
-            <div style="display: flex; flex-direction: column; gap: 12px; padding: 10px 0;">
-                <div><label style="font-size: 12px; font-weight: 600; color: var(--text-sub); margin-bottom: 4px; display: block;">연도 선택</label><select id="pickerYearSelect" style="width: 100%; padding: 10px; font-size: 15px; border: 1px solid var(--border-color); border-radius: 6px; background: #f9fafb; font-weight: bold;"></select></div>
-                <div><label style="font-size: 12px; font-weight: 600; color: var(--text-sub); margin-bottom: 4px; display: block;">월 선택</label><select id="pickerMonthSelect" style="width: 100%; padding: 10px; font-size: 15px; border: 1px solid var(--border-color); border-radius: 6px; background: #f9fafb; font-weight: bold;"></select></div>
-                <button onclick="applyYearMonthPicker()" style="background: var(--primary); color: white; border: none; padding: 12px; border-radius: 6px; font-size: 15px; font-weight: bold; cursor: pointer; margin-top: 6px;">이동하기</button>
+    <!-- 4. 담당자 목록 관리 팝업창 -->
+    <div class="modal" id="workerManageModal" style="z-index: 1100;">
+        <div class="modal-content" style="max-width: 400px;">
+            <div class="modal-header">
+                <h3>👷 담당자 목록 관리</h3>
+                <button class="close-btn" onclick="closeWorkerManageModal()">✕</button>
             </div>
+            <p style="font-size:12px; color:var(--text-sub); margin-bottom:10px;">여기서 등록한 담당자는 주간업무일정과 캠핑카 현황판에 공통 적용됩니다.</p>
+            <div style="display:flex; gap:6px; margin-bottom:12px;">
+                <input type="text" id="newWorkerNameInput" placeholder="새 담당자 이름 입력" style="flex:1; padding:8px 10px; border:1px solid var(--border-color); border-radius:4px; font-size:14px;" onkeydown="if(event.key==='Enter') addWorkerToList()">
+                <button type="button" onclick="addWorkerToList()" style="background:var(--primary); color:white; border:none; padding:8px 14px; border-radius:4px; font-weight:600; cursor:pointer; white-space:nowrap;">추가</button>
+            </div>
+            <div id="workerManageListContainer" style="max-height:260px; overflow-y:auto;"></div>
         </div>
     </div>
 
@@ -295,6 +282,18 @@
         const db = firebase.database();
         const carsRef = db.ref('factory_cars');
         const manualTasksRef = db.ref('schedule_manual_tasks');
+        const workersRef = db.ref('factory_workers');
+
+        const CAR_PROCESS_LIST = [
+            "1. 설계 및 설계변경검토",
+            "2. 차량전처리",
+            "3. CNC타공",
+            "4. 부속자재 샌딩",
+            "5. 엣지마감/도색",
+            "6. 가구조립",
+            "7. 가구시공",
+            "8. 출고"
+        ];
 
         function formatDate(d) {
             const year = d.getFullYear();
@@ -305,112 +304,174 @@
 
         const todayStr = formatDate(new Date());
         document.getElementById('header-today').innerText = new Date().toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'short' });
+
         document.getElementById('taskStartDate').value = todayStr;
         document.getElementById('taskEndDate').value = todayStr;
 
         function onStartDateChange() {
             const startVal = document.getElementById('taskStartDate').value;
             const endInput = document.getElementById('taskEndDate');
-            if (!endInput.value || endInput.value < startVal) endInput.value = startVal;
+            if (!endInput.value || endInput.value < startVal) {
+                endInput.value = startVal;
+            }
         }
 
         let manualTasks = [];
         let archives = JSON.parse(localStorage.getItem('schedule_archives')) || [];
         let factoryCars = [];
+        let workerList = [];
 
         let selectedDateStr = todayStr;
         let currentCalYear = new Date().getFullYear();
         let currentCalMonth = new Date().getMonth();
         let editingTaskId = null;
-        let selectedStaffName = null;
-        let isInitialLoad = true;
+        let selectedWorker = 'all';
 
-        function isKoreanHoliday(year, month, day) {
-            const m = month + 1;
-            const d = day;
-            const fixedHolidays = ["1-1", "3-1", "5-5", "6-6", "8-15", "10-3", "10-9", "12-25"];
-            if (fixedHolidays.includes(`${m}-${d}`)) return true;
-
-            const holidayMap = {
-                2026: ["2-16", "2-17", "2-18", "5-24", "9-24", "9-25", "9-26"],
-                2025: ["1-28", "1-29", "1-30", "5-5", "5-6", "10-5", "10-6", "10-7", "10-8"],
-                2027: ["2-6", "2-7", "2-8", "5-13", "9-14", "9-15", "9-16"]
-            };
-            if (holidayMap[year] && holidayMap[year].includes(`${m}-${d}`)) return true;
-
-            return false;
-        }
-
-        function triggerAlert(msg) {
-            try {
-                const ctx = new (window.AudioContext || window.webkitAudioContext)();
-                const osc = ctx.createOscillator();
-                const gain = ctx.createGain();
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(587.33, ctx.currentTime);
-                osc.frequency.setValueAtTime(880, ctx.currentTime + 0.15);
-                gain.gain.setValueAtTime(0.3, ctx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.5);
-                osc.connect(gain); gain.connect(ctx.destination);
-                osc.start(); osc.stop(ctx.currentTime + 0.5);
-            } catch(e) {}
-
-            const banner = document.getElementById('toastBanner');
-            document.getElementById('toastText').innerText = msg;
-            banner.classList.add('show');
-            setTimeout(() => { banner.classList.remove('show'); }, 4000);
-
-            if (window.Notification && Notification.permission === "granted") {
-                new Notification("주간 업무 일정 알림", { body: msg });
-            }
-        }
-
-        window.addEventListener('DOMContentLoaded', () => {
-            if (window.Notification && Notification.permission !== "granted") {
-                Notification.requestPermission();
-            }
-        });
-
+        // Firebase 실시간 리스너
         carsRef.on('value', (snapshot) => {
             const data = snapshot.val();
             factoryCars = data ? Object.values(data) : [];
-            renderCalendar(); renderWeeklySummary();
+            renderCalendar();
+            renderWeeklySummary();
         });
 
         manualTasksRef.on('value', (snapshot) => {
             const data = snapshot.val();
-            const newTasks = data ? Object.values(data) : [];
-
-            if (!isInitialLoad && newTasks.length > manualTasks.length) {
-                triggerAlert("📅 새로운 업무 일정이 등록되었습니다!");
-            }
-
-            manualTasks = newTasks;
-            isInitialLoad = false;
-            renderCalendar(); renderWeeklySummary();
+            manualTasks = data ? Object.values(data) : [];
+            renderCalendar();
+            renderWeeklySummary();
         });
+
+        workersRef.on('value', (snapshot) => {
+            const data = snapshot.val();
+            workerList = data ? Object.values(data).map(w => String(w).trim()).filter(Boolean) : [];
+            refreshTaskWorkerSelects();
+            renderWorkerManageList();
+            renderWeeklySummary();
+        });
+
+        function saveWorkerListToCloud() {
+            workersRef.set(workerList);
+        }
+
+        function openWorkerManageModal() {
+            renderWorkerManageList();
+            document.getElementById('workerManageModal').style.display = 'flex';
+            const input = document.getElementById('newWorkerNameInput');
+            if (input) {
+                input.value = '';
+                input.focus();
+            }
+        }
+
+        function closeWorkerManageModal() {
+            document.getElementById('workerManageModal').style.display = 'none';
+        }
+
+        function addWorkerToList() {
+            const input = document.getElementById('newWorkerNameInput');
+            const name = input ? input.value.trim() : '';
+            if (!name) {
+                alert('담당자 이름을 입력해 주세요.');
+                return;
+            }
+            if (workerList.includes(name)) {
+                alert('이미 등록된 담당자입니다.');
+                return;
+            }
+            workerList.push(name);
+            saveWorkerListToCloud();
+            input.value = '';
+            input.focus();
+        }
+
+        function removeWorkerFromList(index) {
+            const targetName = workerList[index];
+            if (!targetName) return;
+            if (!confirm(`'${targetName}' 담당자를 목록에서 삭제하시겠습니까?`)) return;
+            workerList.splice(index, 1);
+            saveWorkerListToCloud();
+        }
+
+        function renderWorkerManageList() {
+            const container = document.getElementById('workerManageListContainer');
+            if (!container) return;
+            if (workerList.length === 0) {
+                container.innerHTML = `<div style="text-align:center; color:var(--text-sub); font-size:13px; padding:16px;">등록된 담당자가 없습니다. 위 입력창에서 추가해 주세요.</div>`;
+                return;
+            }
+            let html = '';
+            workerList.forEach((name, idx) => {
+                html += `
+                    <div class="worker-list-item">
+                        <span><strong>${escapeHtml(name)}</strong></span>
+                        <button type="button" class="worker-del-btn" onclick="removeWorkerFromList(${idx})">삭제</button>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        function populateWorkerSelect(selectEl, placeholderText, selectedValue) {
+            if (!selectEl) return;
+            const currentVal = selectedValue !== undefined ? selectedValue : selectEl.value;
+            let options = [...workerList];
+            if (currentVal && !options.includes(currentVal)) {
+                options.unshift(currentVal);
+            }
+            let html = `<option value="">${escapeHtml(placeholderText)}</option>`;
+            options.forEach(w => {
+                const selectedAttr = w === currentVal ? 'selected' : '';
+                html += `<option value="${escapeHtml(w)}" ${selectedAttr}>${escapeHtml(w)}</option>`;
+            });
+            selectEl.innerHTML = html;
+        }
+
+        function refreshTaskWorkerSelects(w1Val, w2Val, w3Val) {
+            populateWorkerSelect(document.getElementById('taskWorker1'), '담당자 1 (필수)', w1Val);
+            populateWorkerSelect(document.getElementById('taskWorker2'), '담당자 2 (선택)', w2Val);
+            populateWorkerSelect(document.getElementById('taskWorker3'), '담당자 3 (선택)', w3Val);
+        }
 
         function saveManualTasksToCloud() {
             let tasksObj = {};
-            manualTasks.forEach(t => { tasksObj[t.id] = t; });
+            manualTasks.forEach(t => {
+                tasksObj[t.id] = t;
+            });
             manualTasksRef.set(tasksObj);
         }
 
         function getWorkerColor(name) {
             let hash = 0;
-            for (let i = 0; i < name.length; i++) hash = name.charCodeAt(i) + ((hash << 5) - hash);
+            for (let i = 0; i < name.length; i++) {
+                hash = name.charCodeAt(i) + ((hash << 5) - hash);
+            }
             const hue = Math.abs(hash) % 360;
             return `background-color: hsl(${hue}, 70%, 88%); border-color: hsl(${hue}, 70%, 75%); color: hsl(${hue}, 70%, 25%);`;
         }
 
+        function mapProcessStatus(statusText) {
+            if (statusText === '완료') return 'completed';
+            if (statusText === '진행중') return 'in-progress';
+            return 'pending';
+        }
+
         function computeCarStatus(processes) {
             if (!processes || processes.length === 0) return 'pending';
-            let allDone = true, hasAnyActivity = false;
+            let allDone = true;
+            let hasAnyActivity = false;
+
             processes.forEach(p => {
-                if (p.statusText === '완료') hasAnyActivity = true;
-                else if (p.statusText === '진행중') { hasAnyActivity = true; allDone = false; }
-                else allDone = false;
+                if (p.statusText === '완료') {
+                    hasAnyActivity = true;
+                } else if (p.statusText === '진행중') {
+                    hasAnyActivity = true;
+                    allDone = false;
+                } else {
+                    allDone = false;
+                }
             });
+
             if (allDone) return 'completed';
             if (hasAnyActivity) return 'in-progress';
             return 'pending';
@@ -420,25 +481,97 @@
             let carTasks = [];
             factoryCars.forEach((car, idx) => {
                 if (car.isArchived) return;
-                let status = computeCarStatus(car.processes);
-                carTasks.push({
-                    id: `car_task_${idx}`, name: `${car.model} (${car.number})`,
-                    workers: ["공장팀"], detail: car.memos ? car.memos.wood || '통합 현황판 연동 차량' : '통합 현황판 연동 차량',
-                    startDate: car.createdAt || todayStr, endDate: car.shipDate || (car.createdAt || todayStr),
-                    memo: '현황판 자동 연동 항목', status: status, isCar: true
-                });
+
+                let hasProcessWithDate = false;
+
+                if (Array.isArray(car.processes)) {
+                    car.processes.forEach((proc, pIdx) => {
+                        if (!proc || !proc.date) return;
+                        hasProcessWithDate = true;
+
+                        const procName = CAR_PROCESS_LIST[pIdx] || `${pIdx + 1}단계 공정`;
+                        const shortProcName = procName.replace(/^\d+\.\s*/, '');
+                        const workerName = proc.worker && String(proc.worker).trim() ? String(proc.worker).trim() : "공장팀";
+
+                        carTasks.push({
+                            id: `car_task_${idx}_${pIdx}`,
+                            name: `[${car.model} ${car.number}] ${shortProcName}`,
+                            workers: [workerName],
+                            detail: proc.desc || procName,
+                            startDate: proc.date,
+                            endDate: proc.date,
+                            memo: `${car.model} (${car.number}) - ${procName}`,
+                            status: mapProcessStatus(proc.statusText),
+                            isCar: true
+                        });
+                    });
+                }
+
+                if (!hasProcessWithDate) {
+                    let status = computeCarStatus(car.processes);
+                    carTasks.push({
+                        id: `car_task_${idx}`,
+                        name: `${car.model} (${car.number})`,
+                        workers: ["공장팀"],
+                        detail: car.memos ? car.memos.wood || '통합 현황판 연동 차량' : '통합 현황판 연동 차량',
+                        startDate: car.createdAt || todayStr,
+                        endDate: car.shipDate || (car.createdAt || todayStr),
+                        memo: '현황판 자동 연동 항목',
+                        status: status,
+                        isCar: true
+                    });
+                }
             });
             return [...manualTasks, ...carTasks];
         }
 
+        function getAvailableWorkers(allTasks) {
+            const workerSet = new Set(workerList);
+            allTasks.forEach(task => {
+                if (Array.isArray(task.workers)) {
+                    task.workers.forEach(w => {
+                        const cleaned = String(w || '').trim();
+                        if (cleaned) workerSet.add(cleaned);
+                    });
+                }
+            });
+            return Array.from(workerSet);
+        }
+
+        function renderWorkerFilterBar(allTasks) {
+            const bar = document.getElementById('worker-filter-bar');
+            if (!bar) return;
+
+            const workers = getAvailableWorkers(allTasks);
+            if (selectedWorker !== 'all' && !workers.includes(selectedWorker)) {
+                selectedWorker = 'all';
+            }
+
+            let html = `<button type="button" class="worker-filter-btn ${selectedWorker === 'all' ? 'active' : ''}" onclick="selectWorkerFilter('all')">전체</button>`;
+            workers.forEach(worker => {
+                const activeClass = selectedWorker === worker ? 'active' : '';
+                html += `<button type="button" class="worker-filter-btn ${activeClass}" onclick="selectWorkerFilter('${escapeHtml(worker)}')">${escapeHtml(worker)}</button>`;
+            });
+
+            bar.innerHTML = html;
+        }
+
+        function selectWorkerFilter(worker) {
+            selectedWorker = worker;
+            renderWeeklySummary();
+        }
+
         function openTaskFormModal() {
             if (!editingTaskId) {
-                document.getElementById('completedDateRow').style.display = 'none';
-                document.getElementById('taskCompletedDate').value = '';
+                refreshTaskWorkerSelects('', '', '');
             }
             document.getElementById('taskFormModal').style.display = 'flex';
         }
-        function closeTaskFormModal() { document.getElementById('taskFormModal').style.display = 'none'; if (editingTaskId) cancelEditMode(); }
+
+        function closeTaskFormModal() {
+            document.getElementById('taskFormModal').style.display = 'none';
+            if (editingTaskId) cancelEditMode();
+        }
 
         function processTaskSubmit() {
             const name = document.getElementById('taskName').value.trim();
@@ -448,35 +581,33 @@
             const detail = document.getElementById('taskDetail').value.trim();
             const startDate = document.getElementById('taskStartDate').value;
             let endDate = document.getElementById('taskEndDate').value;
-            const completedDateInput = document.getElementById('taskCompletedDate').value;
             const memo = document.getElementById('taskMemo').value.trim();
 
-            if (!name || !w1) { alert('업무명과 최소 첫 번째 담당자는 필수 입력사항입니다.'); return; }
+            if (!name || !w1) { alert('업무명과 최소 첫 번째 담당자는 필수 선택사항입니다.'); return; }
             if (!startDate) { alert('시작일을 입력해주세요.'); return; }
             if (!endDate) endDate = startDate;
             if (endDate < startDate) { alert('종료일은 시작일보다 빠를 수 없습니다.'); return; }
 
-            const workers = [w1, w2, w3].filter(w => w !== '');
+            const workers = Array.from(new Set([w1, w2, w3].filter(w => w !== '')));
 
             if (editingTaskId) {
                 const task = manualTasks.find(t => t.id === editingTaskId);
                 if (task) {
                     task.name = name; task.workers = workers; task.detail = detail;
                     task.startDate = startDate; task.endDate = endDate; task.memo = memo;
-                    task.completedDate = completedDateInput ? completedDateInput : null;
                 }
                 cancelEditMode();
             } else {
                 const taskId = 'task_' + Date.now();
-                const newTask = { id: taskId, name, workers, detail: detail || '', startDate, endDate, memo: memo || '', status: 'pending', completedDate: null, isCar: false };
+                const newTask = {
+                    id: taskId, name, workers, detail: detail || '',
+                    startDate, endDate, memo: memo || '', status: 'pending', isCar: false
+                };
                 manualTasks.push(newTask);
                 document.getElementById('taskName').value = '';
-                document.getElementById('taskWorker1').value = '';
-                document.getElementById('taskWorker2').value = '';
-                document.getElementById('taskWorker3').value = '';
+                refreshTaskWorkerSelects('', '', '');
                 document.getElementById('taskDetail').value = '';
                 document.getElementById('taskMemo').value = '';
-                document.getElementById('taskCompletedDate').value = '';
                 document.getElementById('taskStartDate').value = selectedDateStr;
                 document.getElementById('taskEndDate').value = selectedDateStr;
             }
@@ -488,20 +619,23 @@
             closeTaskModal();
             const task = manualTasks.find(t => t.id === id);
             if (!task) return;
+
             editingTaskId = id;
             document.getElementById('taskName').value = task.name;
             document.getElementById('taskDetail').value = task.detail || '';
-            document.getElementById('taskWorker1').value = task.workers[0] || '';
-            document.getElementById('taskWorker2').value = task.workers[1] || '';
-            document.getElementById('taskWorker3').value = task.workers[2] || '';
+            refreshTaskWorkerSelects(
+                task.workers[0] || '',
+                task.workers[1] || '',
+                task.workers[2] || ''
+            );
             document.getElementById('taskStartDate').value = task.startDate;
             document.getElementById('taskEndDate').value = task.endDate;
-            document.getElementById('completedDateRow').style.display = 'grid';
-            document.getElementById('taskCompletedDate').value = task.completedDate || '';
             document.getElementById('taskMemo').value = task.memo || '';
+
             document.getElementById('form-title').innerText = '✏️ 업무 정보 수정';
             document.getElementById('form-submit-btn').innerText = '수정 완료';
             document.getElementById('form-submit-btn').style.backgroundColor = 'var(--warning)';
+
             if (!document.getElementById('cancelEditBtn')) {
                 const cancelBtn = document.createElement('button');
                 cancelBtn.id = 'cancelEditBtn'; cancelBtn.className = 'cancel-btn';
@@ -516,20 +650,14 @@
             document.getElementById('form-title').innerText = '➕ 새 업무 등록';
             document.getElementById('form-submit-btn').innerText = '업무 추가';
             document.getElementById('form-submit-btn').style.backgroundColor = 'var(--primary)';
-            document.getElementById('completedDateRow').style.display = 'none';
             const cancelBtn = document.getElementById('cancelEditBtn');
             if (cancelBtn) cancelBtn.remove();
             document.getElementById('taskName').value = '';
-            document.getElementById('taskWorker1').value = '';
-            document.getElementById('taskWorker2').value = '';
-            document.getElementById('taskWorker3').value = '';
+            refreshTaskWorkerSelects('', '', '');
             document.getElementById('taskDetail').value = '';
             document.getElementById('taskMemo').value = '';
-            document.getElementById('taskCompletedDate').value = '';
             document.getElementById('taskStartDate').value = selectedDateStr;
             document.getElementById('taskEndDate').value = selectedDateStr;
-            closeTaskFormModal();
-            renderCalendar(); renderWeeklySummary();
         }
 
         function changeStatus(id, direction) {
@@ -539,13 +667,7 @@
             const currentIndex = stages.indexOf(task.status);
             const nextIndex = currentIndex + direction;
             if (nextIndex >= 0 && nextIndex < stages.length) {
-                const nextStatus = stages[nextIndex];
-                task.status = nextStatus;
-                if (nextStatus === 'completed') {
-                    task.completedDate = formatDate(new Date());
-                } else {
-                    task.completedDate = null;
-                }
+                task.status = stages[nextIndex];
                 saveManualTasksToCloud();
                 openTaskModal(id);
             }
@@ -560,92 +682,15 @@
             }
         }
 
-        // 💡 직원별 업무 목록 모달 열기 및 렌더링 (주담당/부담당 구분)
-        function openStaffModal() {
-            const staffSet = new Set();
-            manualTasks.forEach(t => {
-                if (Array.isArray(t.workers)) {
-                    t.workers.forEach(w => {
-                        if (w && w.trim()) staffSet.add(w.trim());
-                    });
-                }
-            });
-            const staffList = Array.from(staffSet);
-            const tabsContainer = document.getElementById('staff-tabs-container');
-            const tasksContainer = document.getElementById('staff-tasks-container');
-
-            if (staffList.length === 0) {
-                tabsContainer.innerHTML = '';
-                tasksContainer.innerHTML = `<div style="text-align:center; color:#9ca3af; padding:24px; font-size:13px;">등록된 담당자 업무가 없습니다.</div>`;
-                document.getElementById('staffModal').style.display = 'flex';
-                return;
-            }
-
-            if (!selectedStaffName || !staffList.includes(selectedStaffName)) {
-                selectedStaffName = staffList[0];
-            }
-
-            tabsContainer.innerHTML = staffList.map(name => {
-                const activeClass = name === selectedStaffName ? 'staff-tab-btn active' : 'staff-tab-btn';
-                return `<button type="button" class="${activeClass}" onclick="selectStaffTab('${escapeHtml(name)}')">${escapeHtml(name)}</button>`;
-            }).join('');
-
-            renderStaffTasks(selectedStaffName);
-            document.getElementById('staffModal').style.display = 'flex';
-        }
-
-        function selectStaffTab(name) {
-            selectedStaffName = name;
-            openStaffModal();
-        }
-
-        function renderStaffTasks(staffName) {
-            const container = document.getElementById('staff-tasks-container');
-            const matched = [];
-            manualTasks.forEach(t => {
-                if (!Array.isArray(t.workers)) return;
-                const idx = t.workers.findIndex(w => w && w.trim() === staffName);
-                if (idx !== -1) {
-                    matched.push({ task: t, role: idx === 0 ? '주담당' : '부담당' });
-                }
-            });
-
-            if (matched.length === 0) {
-                container.innerHTML = `<div style="text-align:center; color:#9ca3af; padding:20px; font-size:13px;">해당 직원의 업무가 없습니다.</div>`;
-                return;
-            }
-
-            container.innerHTML = matched.map(({ task, role }) => {
-                const statusBadge = task.status === 'completed' ? '✅ 완료' : (task.status === 'in-progress' ? '🔄 진행중' : '⏳ 대기');
-                const roleBadgeClass = role === '주담당' ? 'role-badge-main' : 'role-badge-sub';
-                const completedInfo = task.completedDate ? ` · 완료: ${escapeHtml(task.completedDate)}` : '';
-                return `
-                    <div onclick="closeStaffModal(); openTaskModal('${task.id}')" style="background:#f8fafc; border:1px solid var(--border-color); border-radius:6px; padding:10px 12px; display:flex; justify-content:space-between; align-items:center; gap:8px; cursor:pointer;">
-                        <div>
-                            <div style="display:flex; align-items:center; gap:6px; margin-bottom:3px;">
-                                <span class="${roleBadgeClass}">${role}</span>
-                                <strong style="font-size:14px; color:var(--text-main);">${escapeHtml(task.name)}</strong>
-                            </div>
-                            <div style="font-size:12px; color:var(--text-sub);">기간: ${escapeHtml(task.startDate)} ~ ${escapeHtml(task.endDate)}${completedInfo}</div>
-                        </div>
-                        <span class="task-status-badge">${statusBadge}</span>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        function closeStaffModal() {
-            document.getElementById('staffModal').style.display = 'none';
-        }
-
         function renderCalendar() {
             document.getElementById('cal-month-title').innerText = `${currentCalYear}년 ${currentCalMonth + 1}월`;
             const container = document.getElementById('cal-days-container');
             container.innerHTML = '';
+
             const firstDayIndex = new Date(currentCalYear, currentCalMonth, 1).getDay();
             const lastDay = new Date(currentCalYear, currentCalMonth + 1, 0).getDate();
             const prevLastDay = new Date(currentCalYear, currentCalMonth, 0).getDate();
-            
+
             for (let i = firstDayIndex; i > 0; i--) {
                 const cell = document.createElement('div');
                 cell.className = 'cal-cell other-month';
@@ -659,20 +704,15 @@
                 const monthStr = String(currentCalMonth + 1).padStart(2, '0');
                 const dayStr = String(i).padStart(2, '0');
                 const dateStr = `${currentCalYear}-${monthStr}-${dayStr}`;
+
                 const cell = document.createElement('div');
                 cell.className = 'cal-cell';
-                
-                const dayOfWeek = new Date(currentCalYear, currentCalMonth, i).getDay();
-                if (dayOfWeek === 0 || dayOfWeek === 6 || isKoreanHoliday(currentCalYear, currentCalMonth, i)) {
-                    cell.classList.add('holiday'); 
-                }
-
                 if (dateStr === todayStr) cell.classList.add('today');
                 if (dateStr === selectedDateStr) cell.classList.add('selected');
 
                 const hasTask = allTasks.some(t => dateStr >= t.startDate && dateStr <= t.endDate);
+
                 cell.innerHTML = `<span>${i}</span>${hasTask ? '<div class="dot-indicator"></div>' : ''}`;
-                
                 cell.onclick = () => {
                     selectedDateStr = dateStr;
                     currentCalYear = parseInt(dateStr.split('-')[0]);
@@ -681,8 +721,8 @@
                         document.getElementById('taskStartDate').value = selectedDateStr;
                         document.getElementById('taskEndDate').value = selectedDateStr;
                     }
-                    renderCalendar(); renderWeeklySummary();
-                    openDayTaskListModal(dateStr);
+                    renderCalendar();
+                    renderWeeklySummary();
                 };
                 container.appendChild(cell);
             }
@@ -697,135 +737,65 @@
             }
         }
 
-        function openDayTaskListModal(dateStr) {
-            document.getElementById('dayTaskListTitle').innerText = `📅 ${dateStr} 업무 목록`;
-            const container = document.getElementById('dayTaskListBody');
-            const allTasks = getAllTasks();
-            const matchingTasks = allTasks.filter(t => dateStr >= t.startDate && dateStr <= t.endDate);
-
-            let html = '';
-            if (matchingTasks.length === 0) {
-                html = `<div style="text-align:center; color:#9ca3af; padding:20px; font-size:13px;">등록된 업무가 없습니다.</div>`;
-            } else {
-                matchingTasks.forEach(t => {
-                    let statusBadge = t.status === 'completed' ? '✅ 완료' : (t.status === 'in-progress' ? '🔄 진행중' : '⏳ 대기');
-                    let clickAction = t.isCar ? `window.location.href = 'campingcar.html'` : `closeDayTaskListModal(); openTaskModal('${t.id}')`;
-                    html += `
-                        <div style="background:#f8fafc; border:1px solid var(--border-color); border-radius:6px; padding:10px; display:flex; justify-content:space-between; align-items:center; cursor:pointer;" onclick="${clickAction}">
-                            <div>
-                                <strong style="font-size:14px; color:var(--text-main);">${escapeHtml(t.name)}</strong>
-                                <div style="font-size:12px; color:var(--text-sub); margin-top:2px;">담당: ${t.workers ? t.workers.join(', ') : '공장팀'}</div>
-                            </div>
-                            <span class="task-status-badge">${statusBadge}</span>
-                        </div>
-                    `;
-                });
-            }
-            container.innerHTML = html;
-            document.getElementById('dayTaskListModal').style.display = 'flex';
-        }
-
-        function closeDayTaskListModal() {
-            document.getElementById('dayTaskListModal').style.display = 'none';
-        }
-
-        function openTaskFormModalFromDayList() {
-            closeDayTaskListModal();
-            openTaskFormModal();
-        }
-
         function changeMonth(dir) {
             currentCalMonth += dir;
             if (currentCalMonth > 11) { currentCalMonth = 0; currentCalYear++; }
             else if (currentCalMonth < 0) { currentCalMonth = 11; currentCalYear--; }
             renderCalendar();
         }
-        function changeYear(dir) { currentCalYear += dir; renderCalendar(); }
-
-        function openYearMonthPicker() {
-            const yearSelect = document.getElementById('pickerYearSelect');
-            yearSelect.innerHTML = '';
-            for (let y = 2000; y <= 2050; y++) {
-                const opt = document.createElement('option');
-                opt.value = y; opt.innerText = `${y}년`;
-                if (y === currentCalYear) opt.selected = true;
-                yearSelect.appendChild(opt);
-            }
-            const monthSelect = document.getElementById('pickerMonthSelect');
-            monthSelect.innerHTML = '';
-            for (let m = 1; m <= 12; m++) {
-                const opt = document.createElement('option');
-                opt.value = m; opt.innerText = `${m}월`;
-                if (m === (currentCalMonth + 1)) opt.selected = true;
-                monthSelect.appendChild(opt);
-            }
-            document.getElementById('yearMonthModal').style.display = 'flex';
-        }
-
-        function closeYearMonthModal() { document.getElementById('yearMonthModal').style.display = 'none'; }
-        function applyYearMonthPicker() {
-            currentCalYear = parseInt(document.getElementById('pickerYearSelect').value);
-            currentCalMonth = parseInt(document.getElementById('pickerMonthSelect').value) - 1;
-            closeYearMonthModal();
-            renderCalendar(); renderWeeklySummary();
-        }
-
-        function goToCurrentMonth() {
-            const now = new Date();
-            currentCalYear = now.getFullYear(); currentCalMonth = now.getMonth();
-            selectedDateStr = formatDate(now);
-            if (!editingTaskId) {
-                document.getElementById('taskStartDate').value = selectedDateStr;
-                document.getElementById('taskEndDate').value = selectedDateStr;
-            }
-            renderCalendar(); renderWeeklySummary();
-        }
 
         function renderWeeklySummary() {
             const gridContainer = document.getElementById('weekly-grid-container');
             gridContainer.innerHTML = '';
+
+            const allTasks = getAllTasks();
+            renderWorkerFilterBar(allTasks);
+
             const selDate = new Date(selectedDateStr);
-            const dayOfWeek = selDate.getDay(); 
+            const dayOfWeek = selDate.getDay();
             const diffToMon = selDate.getDate() - dayOfWeek + (dayOfWeek === 0 ? -6 : 1);
             const monday = new Date(selDate.setDate(diffToMon));
+
             const weekDays = ['월', '화', '수', '목', '금', '토', '일'];
-            const allTasks = getAllTasks();
-            
+
             for (let i = 0; i < 7; i++) {
                 const d = new Date(monday);
                 d.setDate(monday.getDate() + i);
                 const dStr = formatDate(d);
+
                 const dayBox = document.createElement('div');
                 dayBox.className = 'weekly-day-box';
                 if (dStr === todayStr) dayBox.classList.add('today-box');
                 if (dStr === selectedDateStr) { dayBox.style.borderWidth = '2px'; dayBox.style.borderColor = 'var(--primary)'; }
-                
-                dayBox.onclick = (e) => {
-                    if (e.target.closest('.weekly-task-item') || e.target.closest('.weekly-day-header')) return;
-                    selectedDateStr = dStr;
-                    currentCalYear = parseInt(dStr.split('-')[0]);
-                    currentCalMonth = parseInt(dStr.split('-')[1]) - 1;
-                    if (!editingTaskId) {
-                        document.getElementById('taskStartDate').value = selectedDateStr;
-                        document.getElementById('taskEndDate').value = selectedDateStr;
-                    }
-                    renderCalendar(); renderWeeklySummary(); openTaskFormModal();
-                };
 
                 const monthDay = `${d.getMonth() + 1}/${d.getDate()}`;
                 let dayHeaderHtml = `<div class="weekly-day-header" onclick="selectDateFromWeekly('${dStr}')">${weekDays[i]} (${monthDay})</div>`;
-                const matchingTasks = allTasks.filter(t => dStr >= t.startDate && dStr <= t.endDate);
+
+                const matchingTasks = allTasks.filter(t => {
+                    const onDate = dStr >= t.startDate && dStr <= t.endDate;
+                    if (!onDate) return false;
+                    if (selectedWorker === 'all') return true;
+                    return Array.isArray(t.workers) && t.workers.includes(selectedWorker);
+                });
+
                 let tasksHtml = '';
-                
+
                 if (matchingTasks.length === 0) {
                     tasksHtml = `<div style="font-size:11px; color:#9ca3af; text-align:center; margin-top:20px;">업무 없음</div>`;
                 } else {
                     matchingTasks.forEach(t => {
                         let statusBadge = t.status === 'completed' ? '✅ 완료' : (t.status === 'in-progress' ? '🔄 진행중' : '⏳ 대기');
                         let clickAction = t.isCar ? `window.location.href = 'campingcar.html'` : `openTaskModal('${t.id}')`;
-                        tasksHtml += `<div class="weekly-task-item ${t.status}" onclick="${clickAction}" title="클릭하여 상세 보기"><span class="task-name-text">${escapeHtml(t.name)}</span><span class="task-status-badge">${statusBadge}</span></div>`;
+
+                        tasksHtml += `
+                            <div class="weekly-task-item ${t.status}" onclick="${clickAction}" title="클릭하여 현황판 이동 또는 상세 보기">
+                                <span class="task-name-text">${escapeHtml(t.name)}</span>
+                                <span class="task-status-badge">${statusBadge}</span>
+                            </div>
+                        `;
                     });
                 }
+
                 dayBox.innerHTML = dayHeaderHtml + tasksHtml;
                 gridContainer.appendChild(dayBox);
             }
@@ -839,129 +809,48 @@
                 document.getElementById('taskStartDate').value = selectedDateStr;
                 document.getElementById('taskEndDate').value = selectedDateStr;
             }
-            renderCalendar(); renderWeeklySummary(); openTaskFormModal();
+            renderCalendar();
+            renderWeeklySummary();
         }
 
         function openTaskModal(id) {
             const task = manualTasks.find(t => t.id === id);
             if (!task) return;
+
             document.getElementById('modalTaskTitle').innerText = task.name;
             let statusText = task.status === 'completed' ? '완료' : (task.status === 'in-progress' ? '진행 중' : '작업 전');
-            let badgesHtml = '<div class="worker-badges-container">';
-            if (task.workers) {
-                task.workers.forEach((w, idx) => {
-                    const roleLabel = idx === 0 ? '주담당' : '부담당';
-                    badgesHtml += `<span class="worker-badge" style="${getWorkerColor(w)}">${escapeHtml(w)} (${roleLabel})</span>`;
-                });
-            }
-            badgesHtml += '</div>';
 
-            const completedRowHtml = task.completedDate
-                ? `<div class="card-detail-row"><span class="card-detail-label">완료일</span><span class="card-detail-value"><strong>${escapeHtml(task.completedDate)}</strong></span></div>`
-                : '';
+            let badgesHtml = '<div class="worker-badges-container">';
+            if (task.workers) task.workers.forEach(w => badgesHtml += `<span class="worker-badge" style="${getWorkerColor(w)}">${escapeHtml(w)}</span>`);
+            badgesHtml += '</div>';
 
             document.getElementById('modalTaskBody').innerHTML = `
                 <div class="card-detail-row"><span class="card-detail-label">상태</span><span class="card-detail-value"><strong>${statusText}</strong></span></div>
-                ${completedRowHtml}
                 <div class="card-detail-row"><span class="card-detail-label">담당자</span><div class="card-detail-value">${badgesHtml}</div></div>
-                <div class="card-detail-row"><span class="card-detail-label">세부사항</span><span class="card-detail-value">${task.detail ? escapeHtml(task.detail) : '<span style="color:#9ca3af; font-weight:normal;">없음</span>'}</span></div>
-                <div class="card-detail-row"><span class="card-detail-label">비고 / 특이사항</span><span class="card-detail-value">${task.memo ? escapeHtml(task.memo) : '<span style="color:#9ca3af; font-weight:normal;">없음</span>'}</span></div>
+                ${task.detail ? `<div class="card-detail-row"><span class="card-detail-label">세부사항</span><span class="card-detail-value">${escapeHtml(task.detail)}</span></div>` : ''}
                 <div class="card-detail-row"><span class="card-detail-label">기간</span><span class="card-detail-value">${task.startDate} ~ ${task.endDate}</span></div>
             `;
 
             let actionButtons = task.status === 'pending' ? `<button onclick="changeStatus('${task.id}', 1)">시작 ▶</button>` :
                                 (task.status === 'in-progress' ? `<button onclick="changeStatus('${task.id}', -1)">◀ 이전</button><button onclick="changeStatus('${task.id}', 1)">완료 ▶</button>` :
                                 `<button onclick="changeStatus('${task.id}', -1)">◀ 재작업</button>`);
-            let archiveBtnHtml = task.status === 'completed' ? `<button onclick="archiveTask('${task.id}')" style="background:#10b981; color:white; border:none; padding:6px 10px; border-radius:4px; font-weight:600; cursor:pointer;">📂 아카이브로 이동</button>` : '';
 
             document.getElementById('modalTaskFooter').innerHTML = `
-                <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">${actionButtons}${archiveBtnHtml}<button class="edit-btn" onclick="enterEditMode('${task.id}')">수정</button></div>
+                <div style="display:flex; gap:6px;">${actionButtons}<button class="edit-btn" onclick="enterEditMode('${task.id}')">수정</button></div>
                 <button class="delete-btn" onclick="deleteTask('${task.id}')">삭제</button>
             `;
             document.getElementById('taskModal').style.display = 'flex';
         }
 
-        function archiveTask(id) {
-            const task = manualTasks.find(t => t.id === id);
-            if (!task) return;
-            if (confirm(`'${task.name}' 업무를 아카이브함으로 이동하시겠습니까?`)) {
-                const recordDate = task.completedDate || task.endDate || task.startDate;
-                archives.push({ name: task.name, date: recordDate, completedDate: task.completedDate || '', workers: task.workers, detail: task.detail || '', memo: task.memo || '' });
-                localStorage.setItem('schedule_archives', JSON.stringify(archives));
-                manualTasks = manualTasks.filter(t => t.id !== id);
-                saveManualTasksToCloud();
-                closeTaskModal();
-                renderCalendar(); renderWeeklySummary();
-            }
-        }
-
-        function openArchiveModal() {
-            const container = document.getElementById('archive-list-container');
-            let html = `<div style="display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap;"><button onclick="downloadArchiveCSV()" style="flex:1; background:#2563eb; color:white; border:none; padding:8px 10px; border-radius:4px; font-weight:600; font-size:12px; cursor:pointer;">📥 아카이브 다운로드 (CSV)</button><button onclick="clearAllArchives()" style="flex:1; background:#ef4444; color:white; border:none; padding:8px 10px; border-radius:4px; font-weight:600; font-size:12px; cursor:pointer;">🗑️ 전체 삭제</button></div><div style="max-height:300px; overflow-y:auto; display:flex; flex-direction:column; gap:6px;">`;
-            if (archives.length === 0) {
-                html += `<div style="text-align:center; color:#6b7280; padding:20px;">아카이브된 항목이 없습니다.</div>`;
-            } else {
-                archives.forEach((item, index) => {
-                    html += `<div class="archive-item" style="display:flex; justify-content:space-between; align-items:center; background:#f9fafb; padding:10px; border-radius:6px; border:1px solid var(--border-color); font-size:13px;"><div><strong>${escapeHtml(item.name)}</strong> (${item.date || '날짜 없음'})<br><span style="color:#6b7280; font-size:12px;">담당: ${item.workers ? item.workers.join(', ') : '-'} ${item.detail ? ' | 세부: ' + escapeHtml(item.detail) : ''}</span></div><button onclick="deleteSingleArchive(${index})" style="background:#fee2e2; color:#dc2626; border:1px solid #fca5a5; padding:4px 8px; border-radius:4px; font-size:11px; cursor:pointer; font-weight:600;">삭제</button></div>`;
-                });
-            }
-            html += `</div>`;
-            container.innerHTML = html;
-            document.getElementById('archiveModal').style.display = 'flex';
-        }
-
-        function downloadArchiveCSV() {
-            if (archives.length === 0) { alert("다운로드할 아카이브 데이터가 없습니다."); return; }
-            let csvContent = "\uFEFF업무명,완료일(날짜),담당자,세부사항,비고\n";
-            archives.forEach(item => {
-                const name = `"${(item.name || '').replace(/"/g, '""')}"`;
-                const date = `"${(item.date || '').replace(/"/g, '""')}"`;
-                const workers = `"${(item.workers ? item.workers.join(', ') : '').replace(/"/g, '""')}"`;
-                const detail = `"${(item.detail || '').replace(/"/g, '""')}"`;
-                const memo = `"${(item.memo || '').replace(/"/g, '""')}"`;
-                csvContent += `${name},${date},${workers},${detail},${memo}\n`;
-            });
-            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const downloadAnchor = document.createElement('a');
-            downloadAnchor.setAttribute("href", url);
-            downloadAnchor.setAttribute("download", `업무일정_아카이브_${new Date().toISOString().split('T')[0]}.csv`);
-            document.body.appendChild(downloadAnchor);
-            downloadAnchor.click();
-            downloadAnchor.remove();
-        }
-
-        function deleteSingleArchive(index) {
-            if (confirm("이 아카이브 항목을 삭제하시겠습니까?")) {
-                archives.splice(index, 1);
-                localStorage.setItem('schedule_archives', JSON.stringify(archives));
-                openArchiveModal();
-            }
-        }
-
-        function clearAllArchives() {
-            if (confirm("정말 모든 아카이브 데이터를 삭제하시겠습니까?")) {
-                archives = [];
-                localStorage.setItem('schedule_archives', JSON.stringify(archives));
-                openArchiveModal();
-            }
-        }
-
         function closeTaskModal() { document.getElementById('taskModal').style.display = 'none'; }
+        function openArchiveModal() { document.getElementById('archiveModal').style.display = 'flex'; }
         function closeArchiveModal() { document.getElementById('archiveModal').style.display = 'none'; }
-        function escapeHtml(str) { return String(str).replace(/[&<>'"]/g, tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)); }
 
-        function toggleIndexPageMenu(e) {
-            e.stopPropagation();
-            const menu = document.getElementById('indexPageDropdownMenu');
-            if (menu) menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
+        function escapeHtml(str) {
+            return String(str).replace(/[&<>'"]/g, tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag));
         }
 
-        window.addEventListener('click', function() {
-            const menu = document.getElementById('indexPageDropdownMenu');
-            if (menu) menu.style.display = 'none';
-        });
-
+        refreshTaskWorkerSelects('', '', '');
         renderCalendar();
         renderWeeklySummary();
     </script>
