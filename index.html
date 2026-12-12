@@ -70,7 +70,21 @@
         .cancel-btn { background-color: #6b7280 !important; color: white; border: none !important; cursor: pointer; font-weight: 600; flex: 1; padding: 10px; border-radius: 4px; white-space: nowrap; }
 
         .weekly-section { background: white; padding: 16px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
-        .weekly-title { font-size: 15px; font-weight: bold; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+        .weekly-title { font-size: 15px; font-weight: bold; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .week-nav-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+        .week-nav-btn {
+            padding: 5px 10px;
+            border: 1px solid var(--border-color);
+            background: #f8fafc;
+            color: var(--text-main);
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .week-nav-btn:hover { background: #eff6ff; border-color: #93c5fd; color: var(--primary); }
+        .week-range-label { font-size: 12px; font-weight: 600; color: var(--text-sub); padding: 0 4px; white-space: nowrap; }
 
         .weekly-filter-controls {
             display: flex;
@@ -188,7 +202,7 @@
     <header>
         <div class="header-left">
             <h1>📅 주간 업무 일정</h1>
-            <button class="nav-car-btn" onclick="window.location.href='campingcar.html'">🚐 캠핑카 제작현황판</button>
+            <button class="nav-car-btn" onclick="window.location.href='campingcar_2.html'">🚐 캠핑카 제작현황판</button>
             <button class="worker-manage-btn" onclick="openWorkerManageModal()">👷 담당자 관리</button>
             <button class="archive-btn" onclick="openDriveArchive()">📂 아카이브</button>
         </div>
@@ -227,6 +241,12 @@
     <div class="weekly-section">
         <div class="weekly-title">
             <span>📊 주간 업무표 (업무 클릭 시 상세 보기 및 시트 저장)</span>
+            <div class="week-nav-group">
+                <button type="button" class="week-nav-btn" onclick="shiftWeek(-1)" title="이전 주 이동">◀ 이전 주</button>
+                <span class="week-range-label" id="week-range-label"></span>
+                <button type="button" class="week-nav-btn" onclick="goCurrentWeek()" title="이번 주로 이동">이번 주</button>
+                <button type="button" class="week-nav-btn" onclick="shiftWeek(1)" title="다음 주 이동">다음 주 ▶</button>
+            </div>
         </div>
         <div class="weekly-filter-controls">
             <div class="worker-filter-bar" id="worker-filter-bar"></div>
@@ -404,6 +424,35 @@
         function refreshViews() {
             try { renderCalendar(); } catch (e) { console.error('renderCalendar error:', e); }
             try { renderWeeklySummary(); } catch (e) { console.error('renderWeeklySummary error:', e); }
+        }
+
+        function shiftWeek(deltaWeeks) {
+            const parts = selectedDateStr.split('-');
+            const d = new Date(
+                parseInt(parts[0], 10),
+                parseInt(parts[1], 10) - 1,
+                parseInt(parts[2], 10) + deltaWeeks * 7
+            );
+            selectedDateStr = formatDate(d);
+            currentCalYear = d.getFullYear();
+            currentCalMonth = d.getMonth();
+            if (!editingTaskId) {
+                document.getElementById('taskStartDate').value = selectedDateStr;
+                document.getElementById('taskEndDate').value = selectedDateStr;
+            }
+            refreshViews();
+        }
+
+        function goCurrentWeek() {
+            selectedDateStr = todayStr;
+            const parts = todayStr.split('-');
+            currentCalYear = parseInt(parts[0], 10);
+            currentCalMonth = parseInt(parts[1], 10) - 1;
+            if (!editingTaskId) {
+                document.getElementById('taskStartDate').value = selectedDateStr;
+                document.getElementById('taskEndDate').value = selectedDateStr;
+            }
+            refreshViews();
         }
 
         carsRef.on('value', (snapshot) => {
@@ -933,6 +982,12 @@
             const dayOfWeek = selDate.getDay();
             const diffToMon = selDate.getDate() - dayOfWeek + (dayOfWeek === 0 ? -6 : 1);
             const monday = new Date(selDate.getFullYear(), selDate.getMonth(), diffToMon);
+            const sunday = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 6);
+
+            const rangeLabel = document.getElementById('week-range-label');
+            if (rangeLabel) {
+                rangeLabel.innerText = `${formatDate(monday)} ~ ${formatDate(sunday)}`;
+            }
 
             const weekDays = ['월', '화', '수', '목', '금', '토', '일'];
 
@@ -1053,7 +1108,7 @@
 
             document.getElementById('modalCarTaskFooter').innerHTML = `
                 <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                    <button class="edit-btn" onclick="window.location.href='campingcar.html'">🚐 현황판 이동</button>
+                    <button class="edit-btn" onclick="window.location.href='campingcar_2.html'">🚐 현황판 이동</button>
                     <button class="sheet-save-btn" onclick="archiveCarTaskToSheet(this)">📦 공정 저장</button>
                     <button class="sheet-save-btn" onclick="archiveCarStatusToSheet(this)">🚐 현황 저장</button>
                 </div>
