@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>주간 업무 일정 관리 (클라우드 실시간 연동)</title>
+    <title>캠핑카 공장 통합 관리 시스템</title>
     <style>
         :root {
             --bg-color: #f4f6f9;
             --card-bg: #ffffff;
-            --border-color: #d1d5db;
+            --border-color: #cbd5e1;
             --primary: #2563eb;
             --primary-hover: #1d4ed8;
             --warning: #d97706;
@@ -16,63 +16,268 @@
             --text-sub: #6b7280;
         }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        body { background-color: var(--bg-color); color: var(--text-main); padding: 16px; }
-
-        header {
-            display: flex; justify-content: space-between; align-items: center;
-            margin-bottom: 16px; background: #ffffff; padding: 14px 18px;
-            border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); gap: 10px; flex-wrap: wrap;
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Malgun Gothic', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 12px;
         }
-        .header-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-        h1 { font-size: 18px; color: var(--text-main); white-space: nowrap; }
-        .nav-car-btn { background-color: #2563eb; color: white; border: none; padding: 6px 10px; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: 600; }
-        .nav-car-btn:hover { background-color: #1d4ed8; }
-        .archive-btn { background-color: #4b5563; color: white; border: none; padding: 6px 10px; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: 600; }
-        .worker-manage-btn { background-color: #0f766e; color: white; border: none; padding: 6px 10px; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: 600; }
-        .header-date { font-size: 13px; font-weight: 600; color: var(--text-sub); }
 
-        .main-layout { display: grid; grid-template-columns: 380px 1fr; gap: 16px; margin-bottom: 16px; }
-        @media (max-width: 1024px) { .main-layout { grid-template-columns: 1fr; } }
-
-        .calendar-container { background: white; padding: 16px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
-        .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-weight: bold; font-size: 16px; }
-        .cal-header button { background: none; border: 1px solid var(--border-color); padding: 4px 10px; border-radius: 4px; cursor: pointer; }
-        .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
-        .cal-day-name { font-size: 12px; font-weight: bold; color: var(--text-sub); padding: 6px 0; }
-        .cal-day-name:first-child { color: #ef4444; }
-        .cal-day-name:last-child { color: #3b82f6; }
-
-        .cal-cell {
-            aspect-ratio: 1; display: flex; flex-direction: column; justify-content: flex-start;
-            align-items: center; padding: 4px; font-size: 13px; border-radius: 4px; cursor: pointer; border: 1px solid transparent; position: relative;
+        .app-shell {
+            max-width: 1280px;
+            margin: 0 auto;
         }
-        .cal-cell:hover { background: #f3f4f6; }
-        .cal-cell.other-month { color: #d1d5db; }
-        .cal-cell.selected { background: #eff6ff; border-color: var(--primary); font-weight: bold; }
-        .cal-cell.today { border: 1px dashed var(--primary); }
-        .dot-indicator { width: 5px; height: 5px; background-color: var(--primary); border-radius: 50%; margin-top: 2px; }
 
-        .quick-action-panel { background: #ffffff; padding: 24px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 16px; }
-        .quick-action-panel h3 { font-size: 16px; color: var(--text-main); }
-        .quick-action-panel p { font-size: 13px; color: var(--text-sub); line-height: 1.5; }
-        .open-form-btn { background-color: var(--primary); color: white; border: none; padding: 12px 24px; border-radius: 6px; font-size: 15px; font-weight: 600; cursor: pointer; transition: background 0.2s; box-shadow: 0 2px 4px rgba(37,99,235,0.2); }
-        .open-form-btn:hover { background-color: var(--primary-hover); }
+        .top-bar {
+            background: #ffffff;
+            border-radius: 10px;
+            padding: 12px 16px;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+            margin-bottom: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
 
-        .form-container { display: flex; flex-direction: column; gap: 10px; }
-        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-        .form-row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-        .form-container input, .form-container select, .form-container button { padding: 10px 12px; border: 1px solid var(--border-color); border-radius: 4px; font-size: 14px; width: 100%; background: white; }
-        .form-container label { font-size: 12px; font-weight: 600; color: var(--text-sub); margin-bottom: 2px; display: block; }
+        .brand-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
 
-        .form-actions { display: flex; gap: 8px; margin-top: 4px; width: 100%; }
-        .submit-btn { background-color: var(--primary) !important; color: white; border: none !important; cursor: pointer; font-weight: 600; flex: 1; padding: 10px; border-radius: 4px; white-space: nowrap; }
-        .cancel-btn { background-color: #6b7280 !important; color: white; border: none !important; cursor: pointer; font-weight: 600; flex: 1; padding: 10px; border-radius: 4px; white-space: nowrap; }
+        .brand-title {
+            font-size: 18px;
+            font-weight: 800;
+            color: #0f172a;
+            margin: 0;
+        }
 
-        .weekly-section { background: white; padding: 16px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
-        .weekly-title { font-size: 15px; font-weight: bold; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-        .week-nav-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-        .week-nav-btn {
+        .top-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .top-sub-btn {
+            border: none;
+            padding: 6px 11px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 700;
+            color: #ffffff;
+        }
+        .btn-worker { background-color: #0f766e; }
+        .btn-worker:hover { background-color: #115e59; }
+        .btn-archive { background-color: #4b5563; }
+        .btn-archive:hover { background-color: #374151; }
+
+        .header-date {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-sub);
+        }
+
+        .main-tab-nav {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+
+        .main-tab-btn {
+            flex: 1;
+            min-width: 160px;
+            padding: 11px 14px;
+            border: 1px solid var(--border-color);
+            background: #ffffff;
+            color: #334155;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+            transition: all 0.15s ease;
+        }
+
+        .main-tab-btn:hover {
+            background: #eff6ff;
+            border-color: #93c5fd;
+        }
+
+        .main-tab-btn.active {
+            background: var(--primary);
+            color: #ffffff;
+            border-color: var(--primary);
+            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+        }
+
+        .tab-panel {
+            display: none;
+        }
+        .tab-panel.active {
+            display: block;
+        }
+
+        /* ================= 1. 주간 업무 일정 스타일 ================= */
+        .wk-main-layout {
+            display: grid;
+            grid-template-columns: 380px 1fr;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+        @media (max-width: 1024px) {
+            .wk-main-layout { grid-template-columns: 1fr; }
+        }
+
+        .wk-calendar-container {
+            background: white;
+            padding: 16px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .wk-cal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            font-weight: bold;
+            font-size: 16px;
+        }
+        .wk-cal-header button {
+            background: none;
+            border: 1px solid var(--border-color);
+            padding: 4px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .wk-cal-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+            text-align: center;
+        }
+        .wk-cal-day-name {
+            font-size: 12px;
+            font-weight: bold;
+            color: var(--text-sub);
+            padding: 6px 0;
+        }
+        .wk-cal-day-name:first-child { color: #ef4444; }
+        .wk-cal-day-name:last-child { color: #3b82f6; }
+
+        .wk-cal-cell {
+            aspect-ratio: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: center;
+            padding: 4px;
+            font-size: 13px;
+            border-radius: 4px;
+            cursor: pointer;
+            border: 1px solid transparent;
+        }
+        .wk-cal-cell:hover { background: #f3f4f6; }
+        .wk-cal-cell.other-month { color: #d1d5db; }
+        .wk-cal-cell.selected { background: #eff6ff; border-color: var(--primary); font-weight: bold; }
+        .wk-cal-cell.today { border: 1px dashed var(--primary); }
+        .wk-dot-indicator { width: 5px; height: 5px; background-color: var(--primary); border-radius: 50%; margin-top: 2px; }
+
+        .wk-quick-panel {
+            background: #ffffff;
+            padding: 24px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            gap: 16px;
+        }
+        .wk-quick-panel h3 { font-size: 16px; color: var(--text-main); margin: 0; }
+        .wk-quick-panel p { font-size: 13px; color: var(--text-sub); line-height: 1.5; margin: 0; }
+        .wk-open-form-btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(37,99,235,0.2);
+        }
+        .wk-open-form-btn:hover { background-color: var(--primary-hover); }
+
+        .wk-form-container { display: flex; flex-direction: column; gap: 10px; }
+        .wk-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .wk-form-row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+        .wk-form-container input, .wk-form-container select, .wk-form-container button {
+            padding: 10px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 14px;
+            width: 100%;
+            background: white;
+        }
+        .wk-form-container label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-sub);
+            margin-bottom: 2px;
+            display: block;
+            text-align: left;
+        }
+        .wk-form-actions { display: flex; gap: 8px; margin-top: 4px; width: 100%; }
+        .wk-submit-btn {
+            background-color: var(--primary) !important;
+            color: white;
+            border: none !important;
+            cursor: pointer;
+            font-weight: 600;
+            flex: 1;
+            padding: 10px;
+            border-radius: 4px;
+            white-space: nowrap;
+        }
+        .wk-cancel-btn {
+            background-color: #6b7280 !important;
+            color: white;
+            border: none !important;
+            cursor: pointer;
+            font-weight: 600;
+            flex: 1;
+            padding: 10px;
+            border-radius: 4px;
+            white-space: nowrap;
+        }
+
+        .wk-weekly-section {
+            background: white;
+            padding: 16px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .wk-weekly-title {
+            font-size: 15px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .wk-week-nav-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+        .wk-week-nav-btn {
             padding: 5px 10px;
             border: 1px solid var(--border-color);
             background: #f8fafc;
@@ -81,12 +286,11 @@
             font-size: 12px;
             font-weight: 600;
             cursor: pointer;
-            transition: all 0.15s;
         }
-        .week-nav-btn:hover { background: #eff6ff; border-color: #93c5fd; color: var(--primary); }
-        .week-range-label { font-size: 12px; font-weight: 600; color: var(--text-sub); padding: 0 4px; white-space: nowrap; }
+        .wk-week-nav-btn:hover { background: #eff6ff; border-color: #93c5fd; color: var(--primary); }
+        .wk-week-range-label { font-size: 12px; font-weight: 600; color: var(--text-sub); padding: 0 4px; white-space: nowrap; }
 
-        .weekly-filter-controls {
+        .wk-filter-controls {
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -94,13 +298,8 @@
             flex-wrap: wrap;
             margin-bottom: 12px;
         }
-        .worker-filter-bar {
-            display: flex;
-            gap: 6px;
-            flex-wrap: wrap;
-            align-items: center;
-        }
-        .worker-filter-btn {
+        .wk-worker-filter-bar { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+        .wk-worker-filter-btn {
             padding: 5px 11px;
             border: 1px solid var(--border-color);
             background: #f8fafc;
@@ -109,29 +308,15 @@
             font-size: 12px;
             font-weight: 600;
             cursor: pointer;
-            transition: all 0.15s;
         }
-        .worker-filter-btn:hover {
-            background: #eff6ff;
-            border-color: #93c5fd;
-        }
-        .worker-filter-btn.active {
+        .wk-worker-filter-btn.active {
             background: var(--primary);
             color: #ffffff;
             border-color: var(--primary);
         }
-        .car-filter-wrap {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-        .car-filter-label {
-            font-size: 12px;
-            font-weight: 600;
-            color: var(--text-sub);
-            white-space: nowrap;
-        }
-        .car-filter-select {
+        .wk-car-filter-wrap { display: flex; align-items: center; gap: 6px; }
+        .wk-car-filter-label { font-size: 12px; font-weight: 600; color: var(--text-sub); white-space: nowrap; }
+        .wk-car-filter-select {
             padding: 6px 10px;
             border: 1px solid var(--border-color);
             border-radius: 6px;
@@ -142,45 +327,556 @@
             min-width: 185px;
             cursor: pointer;
         }
-        .car-filter-select:focus {
-            outline: none;
-            border-color: var(--primary);
+
+        .wk-weekly-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+        @media (max-width: 900px) { .wk-weekly-grid { grid-template-columns: 1fr; } }
+
+        .wk-day-box {
+            background: #f8fafc;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 8px;
+            min-height: 180px;
+        }
+        .wk-day-box.today-box { border-color: var(--primary); background: #f0f7ff; }
+        .wk-day-header {
+            font-size: 12px;
+            font-weight: bold;
+            color: var(--text-main);
+            margin-bottom: 6px;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 4px;
+            cursor: pointer;
+        }
+        .wk-day-header:hover { color: var(--primary); }
+
+        .wk-task-item {
+            font-size: 14px;
+            font-weight: 600;
+            background: white;
+            padding: 6px 10px;
+            border-radius: 4px;
+            margin-bottom: 5px;
+            border-left: 3.5px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+        .wk-task-item.pending { border-left-color: #f59e0b; }
+        .wk-task-item.in-progress { border-left-color: #3b82f6; }
+        .wk-task-item.completed { border-left-color: #10b981; text-decoration: line-through; color: #9ca3af; }
+        .wk-task-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex-grow: 1; }
+        .wk-task-badge { font-size: 11px; font-weight: 600; padding: 1px 4px; border-radius: 3px; background: #f3f4f6; color: #4b5563; }
+
+        /* ================= 2. 캠핑카 생산 현황판 스타일 ================= */
+        .cc-container {
+            max-width: 640px;
+            margin: 0 auto;
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+        }
+        .cc-section {
+            margin-bottom: 18px;
+            padding: 12px;
+            background: #f9f9f9;
+            border-radius: 6px;
+            border: 1px solid #ddd;
+        }
+        .cc-section h3 { font-size: 15px; margin-top: 0; color: #007bff; }
+        .cc-form-group { margin-bottom: 10px; }
+        .cc-form-group:last-child { margin-bottom: 0; }
+        .cc-label { display: block; font-weight: bold; font-size: 12px; margin-bottom: 4px; color: #4b5563; }
+        .cc-input, .cc-select {
+            width: 100%;
+            padding: 9px 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 14px;
+            background: white;
+        }
+
+        .cc-form-block {
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 14px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+        }
+        .cc-block-basic { border-left: 5px solid #2563eb; }
+        .cc-block-furniture { border-left: 5px solid #16a34a; }
+        .cc-block-process { border-left: 5px solid #4f46e5; }
+
+        .cc-block-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 7px 10px;
+            border-radius: 6px;
+            margin-bottom: 12px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+        .cc-block-basic .cc-block-header { background: #eff6ff; color: #1d4ed8; border-bottom: 1px solid #bfdbfe; }
+        .cc-block-furniture .cc-block-header { background: #f0fdf4; color: #15803d; border-bottom: 1px solid #bbf7d0; }
+        .cc-block-process .cc-block-header { background: #eef2ff; color: #4338ca; border-bottom: 1px solid #c7d2fe; }
+
+        .cc-filter-bar { display: flex; gap: 6px; margin-bottom: 15px; overflow-x: auto; padding-bottom: 4px; }
+        .cc-filter-btn {
+            padding: 6px 12px;
+            border: 1px solid #ccc;
+            background: #f8f9fa;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+        .cc-filter-btn.active { background: #007bff; color: white; border-color: #007bff; }
+
+        .cc-furniture-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 8px 10px;
+            margin-bottom: 8px;
+        }
+        .cc-furniture-box:last-child { margin-bottom: 0; }
+        .cc-furniture-box label { color: #166534; font-size: 12px; font-weight: bold; display: block; margin-bottom: 4px; }
+
+        .cc-process-input-row {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 8px;
+            margin-bottom: 6px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        .cc-process-input-row label { font-size: 12px; color: #312e81; font-weight: bold; margin: 0; }
+        .cc-process-inputs-grid { display: flex; gap: 5px; }
+        .cc-process-inputs-grid input, .cc-process-inputs-grid select { padding: 6px; font-size: 12px; }
+
+        .cc-action-btn {
+            width: 100%;
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 15px;
+            margin-top: 6px;
+        }
+        .cc-action-btn:hover { background: #0056b3; }
+
+        .cc-car-card {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            overflow: hidden;
+        }
+        .cc-car-card.in-progress { border-left: 6px solid #2196F3; }
+        .cc-car-card.completed { border-left: 6px solid #4CAF50; background-color: #fafafa; }
+
+        .cc-car-header {
+            background: #e9ecef;
+            padding: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .cc-car-title { font-size: 15px; color: #222; }
+        .cc-car-body { padding: 12px; display: none; border-top: 1px solid #ddd; font-size: 13px; color: #444; line-height: 1.6; }
+        .cc-car-body.active { display: block; }
+
+        .cc-proc-wrap {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 10px;
+            margin-top: 8px;
+        }
+        .cc-proc-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            user-select: none;
+        }
+        .cc-proc-title {
+            font-weight: bold;
+            color: #007bff;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .cc-progress-badge {
+            background: #e0f2fe;
+            color: #0369a1;
+            border: 1px solid #bae6fd;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+        .cc-progress-badge.all-done { background: #dcfce7; color: #15803d; border-color: #bbf7d0; }
+        .cc-collapsed-summary {
+            margin-top: 8px;
+            padding: 8px 10px;
+            background: #ffffff;
+            border: 1px dashed #cbd5e1;
+            border-radius: 6px;
+            font-size: 12px;
+            color: #334155;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .cc-bar-track { width: 100%; height: 6px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+        .cc-bar-fill { height: 100%; background: #2563eb; border-radius: 999px; transition: width 0.2s ease; }
+        .cc-bar-fill.all-done { background: #16a34a; }
+        .cc-proc-body { margin-top: 10px; }
+
+        .cc-process-box {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 8px;
+            margin-bottom: 8px;
+        }
+        .cc-process-box:last-child { margin-bottom: 0; }
+        .cc-process-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+            font-size: 13px;
+        }
+        .cc-process-details { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; }
+        .cc-process-details-row { display: flex; gap: 5px; align-items: center; }
+        .cc-process-details input, .cc-process-details select { padding: 4px; font-size: 11px; }
+
+        .cc-status-btn { padding: 5px 8px; font-size: 11px; cursor: pointer; border-radius: 4px; border: none; font-weight: bold; }
+        .btn-ready { background: #ffc107; color: black; }
+        .btn-ing { background: #17a2b8; color: white; }
+        .btn-done { background: #28a745; color: white; }
+
+        .badge-in-progress { background-color: #2196F3; color: white; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; }
+        .badge-completed { background-color: #4CAF50; color: white; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; }
+
+        .cc-photo-btn {
+            background: #6f42c1;
+            color: white;
+            border: none;
+            padding: 3px 6px;
+            font-size: 10px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-left: 5px;
+        }
+        .cc-photo-btn.has-photo { background: #20c997; }
+
+        .cc-card-footer { display: flex; gap: 6px; margin-top: 10px; padding-top: 8px; border-top: 1px solid #eee; flex-wrap: wrap; }
+        .cc-sub-btn { padding: 8px 10px; font-size: 12px; border-radius: 4px; border: none; cursor: pointer; font-weight: bold; flex: 1; }
+        .cc-edit-btn { background: #6c757d; color: white; }
+        .cc-report-btn { background: #dc3545; color: white; }
+        .cc-archive-btn { background: #17a2b8; color: white; }
+        .cc-delete-btn { background: #343a40; color: white; }
+
+        .cc-issue-title { font-weight: bold; color: #c92a2a; font-size: 13px; margin: 12px 0 6px 0; border-top: 1px dashed #ff8787; padding-top: 8px; }
+        .cc-issue-item {
+            background: #fff5f5;
+            border: 1px solid #ffa8a8;
+            padding: 8px;
+            border-radius: 4px;
+            margin-bottom: 6px;
+            font-size: 12px;
+            color: #c92a2a;
+            cursor: pointer;
+        }
+        .cc-file-tag-box { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+        .cc-file-tag {
+            background: #e9ecef;
+            border: 1px solid #ced4da;
+            border-radius: 4px;
+            padding: 4px 8px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .cc-file-tag span { max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #333; }
+        .cc-file-tag button { background: #dc3545; color: white; border: none; border-radius: 3px; cursor: pointer; font-size: 10px; padding: 2px 5px; font-weight: bold; }
+        .cc-download-link {
+            color: #007bff;
+            text-decoration: none;
+            font-weight: bold;
+            background: #e7f5ff;
+            padding: 4px 10px;
+            border-radius: 4px;
+            border: 1px solid #74c0fc;
+            display: inline-block;
+            margin: 2px;
+            font-size: 12px;
+        }
+
+        /* ================= 3. 자재/소모품 관리 스타일 ================= */
+        .mat-layout {
+            display: grid;
+            grid-template-columns: 360px 1fr;
+            gap: 16px;
+            align-items: start;
+        }
+        @media (max-width: 960px) {
+            .mat-layout { grid-template-columns: 1fr; }
+        }
+
+        .mat-panel {
+            background: #ffffff;
+            border-radius: 8px;
+            padding: 16px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .mat-panel h3 {
+            font-size: 15px;
+            margin: 0 0 12px 0;
+            color: #0f172a;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 8px;
+        }
+        .mat-field { margin-bottom: 10px; }
+        .mat-field label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: #334155;
+            margin-bottom: 4px;
+        }
+        .mat-field input, .mat-field select {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            font-size: 13px;
             background: #ffffff;
         }
-
-        .weekly-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
-        @media (max-width: 900px) { .weekly-grid { grid-template-columns: 1fr; } }
-
-        .weekly-day-box { background: #f8fafc; border: 1px solid var(--border-color); border-radius: 6px; padding: 8px; min-height: 180px; }
-        .weekly-day-box.today-box { border-color: var(--primary); background: #f0f7ff; }
-        .weekly-day-header { font-size: 12px; font-weight: bold; color: var(--text-main); margin-bottom: 6px; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px; cursor: pointer; }
-        .weekly-day-header:hover { color: var(--primary); }
-
-        .weekly-task-item {
-            font-size: 15px; font-weight: 600; background: white; padding: 6px 10px; border-radius: 4px;
-            margin-bottom: 5px; border-left: 3.5px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; gap: 4px; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        .mat-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .mat-submit-btn {
+            width: 100%;
+            padding: 10px;
+            border: none;
+            border-radius: 6px;
+            background: #16a34a;
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 4px;
         }
-        .weekly-task-item.pending { border-left-color: #f59e0b; }
-        .weekly-task-item.in-progress { border-left-color: #3b82f6; }
-        .weekly-task-item.completed { border-left-color: #10b981; text-decoration: line-through; color: #9ca3af; }
-        .task-name-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex-grow: 1; }
-        .task-status-badge { font-size: 11px; font-weight: 600; padding: 1px 4px; border-radius: 3px; background: #f3f4f6; color: #4b5563; }
+        .mat-submit-btn:hover { background: #15803d; }
 
-        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; z-index: 1000; padding: 16px; }
-        .modal-content { background: white; padding: 20px; border-radius: 8px; width: 100%; max-width: 450px; max-height: 80vh; overflow-y: auto; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
-        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; border-bottom: 1px solid var(--border-color); padding-bottom: 8px; }
-        .close-btn { background: none; border: none; font-size: 18px; cursor: pointer; }
-        .card-detail-view { font-size: 14px; display: flex; flex-direction: column; gap: 10px; }
-        .card-detail-row { display: flex; flex-direction: column; gap: 2px; }
-        .card-detail-label { font-size: 11px; font-weight: 600; color: var(--text-sub); }
-        .card-detail-value { font-size: 14px; color: var(--text-main); font-weight: 500; }
-        .worker-badges-container { display: flex; gap: 4px; flex-wrap: wrap; }
-        .worker-badge { font-size: 11px; font-weight: 600; padding: 2px 6px; border-radius: 12px; border: 1px solid rgba(0,0,0,0.1); }
-        .card-modal-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; border-top: 1px solid var(--border-color); padding-top: 12px; gap: 6px; flex-wrap: wrap; }
-        .card-modal-actions button { padding: 6px 10px; font-size: 12px; border-radius: 4px; cursor: pointer; border: 1px solid var(--border-color); background: white; font-weight: 600; }
-        .edit-btn { color: var(--primary); border-color: #93c5fd !important; background-color: #eff6ff !important; }
-        .sheet-save-btn { color: #065f46; border-color: #6ee7b7 !important; background-color: #ecfdf5 !important; }
-        .delete-btn { color: #ef4444; border-color: #fca5a5 !important; background-color: #fff5f5 !important; }
+        .mat-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+        .mat-cat-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+        .mat-cat-btn {
+            padding: 5px 11px;
+            border: 1px solid var(--border-color);
+            background: #f8fafc;
+            color: #334155;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .mat-cat-btn.active {
+            background: #16a34a;
+            color: #ffffff;
+            border-color: #16a34a;
+        }
+        .mat-search-input {
+            padding: 6px 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 12px;
+            min-width: 190px;
+        }
+
+        .mat-table-wrap { width: 100%; overflow-x: auto; }
+        .mat-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        .mat-table th, .mat-table td {
+            border-bottom: 1px solid #e2e8f0;
+            padding: 9px 8px;
+            text-align: left;
+            vertical-align: middle;
+        }
+        .mat-table th {
+            background: #f8fafc;
+            font-size: 12px;
+            font-weight: 700;
+            color: #475569;
+            white-space: nowrap;
+        }
+
+        .cat-pill {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        .cat-목재 { background: #dcfce7; color: #166534; }
+        .cat-가구철물 { background: #dbeafe; color: #1e40af; }
+        .cat-소모품 { background: #fef3c7; color: #92400e; }
+
+        .qty-badge {
+            font-weight: 800;
+            padding: 2px 7px;
+            border-radius: 4px;
+            background: #f1f5f9;
+            color: #0f172a;
+            white-space: nowrap;
+        }
+        .qty-badge.low {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+        .mat-qty-btns { display: inline-flex; gap: 4px; margin-left: 6px; }
+        .mat-mini-btn {
+            padding: 3px 7px;
+            border-radius: 4px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .mat-mini-btn:hover { background: #f1f5f9; }
+        .mat-mini-btn.del {
+            color: #dc2626;
+            border-color: #fca5a5;
+            background: #fff5f5;
+        }
+
+        /* ================= 공통 모달 / 사진 확대 ================= */
+        .app-modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 14px;
+        }
+        .app-modal-box {
+            background: white;
+            padding: 18px;
+            border-radius: 8px;
+            width: 100%;
+            max-width: 480px;
+            max-height: 86vh;
+            overflow-y: auto;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+        }
+        .app-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 8px;
+            font-weight: 700;
+        }
+        .app-close-btn { background: none; border: none; font-size: 18px; cursor: pointer; }
+        .app-close-full-btn {
+            width: 100%;
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 13px;
+            cursor: pointer;
+            margin-top: 12px;
+        }
+
+        .wk-detail-view { font-size: 14px; display: flex; flex-direction: column; gap: 10px; }
+        .wk-detail-row { display: flex; flex-direction: column; gap: 2px; }
+        .wk-detail-label { font-size: 11px; font-weight: 600; color: var(--text-sub); }
+        .wk-detail-value { font-size: 14px; color: var(--text-main); font-weight: 500; }
+        .wk-worker-badges { display: flex; gap: 4px; flex-wrap: wrap; }
+        .wk-worker-badge { font-size: 11px; font-weight: 600; padding: 2px 6px; border-radius: 12px; border: 1px solid rgba(0,0,0,0.1); }
+        .wk-modal-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 16px;
+            border-top: 1px solid var(--border-color);
+            padding-top: 12px;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .wk-modal-actions button {
+            padding: 6px 10px;
+            font-size: 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            border: 1px solid var(--border-color);
+            background: white;
+            font-weight: 600;
+        }
+        .wk-edit-btn { color: var(--primary); border-color: #93c5fd !important; background-color: #eff6ff !important; }
+        .wk-sheet-btn { color: #065f46; border-color: #6ee7b7 !important; background-color: #ecfdf5 !important; }
+        .wk-del-btn { color: #ef4444; border-color: #fca5a5 !important; background-color: #fff5f5 !important; }
+
+        .cc-photo-grid { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 10px; }
+        .cc-photo-card { background: #f8f9fa; border: 1px solid #ddd; border-radius: 6px; padding: 6px; width: 110px; text-align: center; }
+        .cc-photo-thumb { width: 100px; height: 100px; object-fit: cover; cursor: pointer; border-radius: 4px; border: 1px solid #ccc; display: block; margin: 0 auto; }
+        .cc-photo-del { width: 100%; background: #dc3545; color: white; border: none; padding: 5px; font-size: 11px; border-radius: 3px; cursor: pointer; font-weight: bold; margin-top: 6px; }
+
+        .zoom-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9); display: none; justify-content: center; align-items: center;
+            z-index: 2000; padding: 10px;
+        }
+        .zoom-img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 4px; }
+        .zoom-close {
+            position: absolute; top: 15px; right: 20px; background: white; color: black;
+            border: none; font-size: 18px; font-weight: bold; padding: 8px 12px; border-radius: 50%; cursor: pointer;
+        }
 
         .worker-list-item {
             display: flex; justify-content: space-between; align-items: center;
@@ -198,658 +894,900 @@
     <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
 </head>
 <body>
-
-    <header>
-        <div class="header-left">
-            <h1>📅 주간 업무 일정</h1>
-            <button class="nav-car-btn" onclick="window.location.href='campingcar.html'">🚐 캠핑카 제작현황판</button>
-            <button class="worker-manage-btn" onclick="openWorkerManageModal()">👷 담당자 관리</button>
-            <button class="archive-btn" onclick="openDriveArchive()">📂 아카이브</button>
+<div class="app-shell">
+    <div class="top-bar">
+        <div class="brand-wrap">
+            <h1 class="brand-title">🚐 캠핑카 공장 통합 관리</h1>
+            <div class="top-actions">
+                <button type="button" class="top-sub-btn btn-worker" onclick="openWorkerManageModal()">👷 담당자 관리</button>
+                <button type="button" class="top-sub-btn btn-archive" onclick="openDriveArchive()">📊 시트 아카이브</button>
+                <button type="button" class="top-sub-btn btn-archive" onclick="openCarArchiveModal()">📂 차량 보관함</button>
+            </div>
         </div>
         <span class="header-date" id="header-today"></span>
-    </header>
-
-    <div class="main-layout">
-        <!-- 달력 영역 -->
-        <div class="calendar-container">
-            <div class="cal-header">
-                <button onclick="changeMonth(-1)">&lt;</button>
-                <span id="cal-month-title">2026년 3월</span>
-                <button onclick="changeMonth(1)">&gt;</button>
-            </div>
-            <div class="cal-grid">
-                <div class="cal-day-name">일</div>
-                <div class="cal-day-name">월</div>
-                <div class="cal-day-name">화</div>
-                <div class="cal-day-name">수</div>
-                <div class="cal-day-name">목</div>
-                <div class="cal-day-name">금</div>
-                <div class="cal-day-name">토</div>
-            </div>
-            <div class="cal-grid" id="cal-days-container" style="margin-top: 4px;"></div>
-        </div>
-
-        <!-- 우측 빠른 업무 등록 패널 -->
-        <div class="quick-action-panel">
-            <h3>📝 새 업무 관리</h3>
-            <p>버튼을 클릭하여 새로운 업무를 등록하거나<br>날짜별 일정을 간편하게 관리하세요.</p>
-            <button class="open-form-btn" onclick="openTaskFormModal()">➕ 새 업무 등록하기</button>
-        </div>
     </div>
 
-    <!-- 주간 업무표 영역 -->
-    <div class="weekly-section">
-        <div class="weekly-title">
-            <span>📊 주간 업무표 (업무 클릭 시 상세 보기 및 시트 저장)</span>
-            <div class="week-nav-group">
-                <button type="button" class="week-nav-btn" onclick="shiftWeek(-1)" title="이전 주 이동">◀ 이전 주</button>
-                <span class="week-range-label" id="week-range-label"></span>
-                <button type="button" class="week-nav-btn" onclick="goCurrentWeek()" title="이번 주로 이동">이번 주</button>
-                <button type="button" class="week-nav-btn" onclick="shiftWeek(1)" title="다음 주 이동">다음 주 ▶</button>
-            </div>
-        </div>
-        <div class="weekly-filter-controls">
-            <div class="worker-filter-bar" id="worker-filter-bar"></div>
-            <div class="car-filter-wrap">
-                <label for="activeCarSelect" class="car-filter-label">🚐 진행중 차량:</label>
-                <select id="activeCarSelect" class="car-filter-select" onchange="selectCarFilter(this.value)">
-                    <option value="all">전체 차량</option>
-                </select>
-            </div>
-        </div>
-        <div class="weekly-grid" id="weekly-grid-container"></div>
+    <div class="main-tab-nav" role="tablist">
+        <button type="button" id="tab-btn-weekly" class="main-tab-btn active" onclick="switchMainTab('weekly')">📅 주간 업무 일정</button>
+        <button type="button" id="tab-btn-car" class="main-tab-btn" onclick="switchMainTab('car')">🚐 캠핑카 생산 현황판</button>
+        <button type="button" id="tab-btn-material" class="main-tab-btn" onclick="switchMainTab('material')">📦 자재/소모품 관리</button>
     </div>
 
-    <!-- 모달 창들 -->
-    <div class="modal" id="taskFormModal">
-        <div class="modal-content" style="max-width: 500px;">
-            <div class="modal-header">
-                <h3 id="form-title" style="font-size: 15px; color: var(--text-main);">➕ 새 업무 등록</h3>
-                <button class="close-btn" onclick="closeTaskFormModal()">✕</button>
-            </div>
-            <div class="form-container">
-                <div class="form-row">
-                    <div><label>업무명 (필수)</label><input type="text" id="taskName" placeholder="예: 거실 수납장 제작"></div>
-                    <div><label>세부사항 (선택)</label><input type="text" id="taskDetail" placeholder="예: 상부장 도어 경첩 부착"></div>
+    <!-- ==================== TAB 1: 주간 업무 일정 ==================== -->
+    <section id="panel-weekly" class="tab-panel active">
+        <div class="wk-main-layout">
+            <div class="wk-calendar-container">
+                <div class="wk-cal-header">
+                    <button type="button" onclick="wkChangeMonth(-1)">&lt;</button>
+                    <span id="wk-cal-month-title">2026년 12월</span>
+                    <button type="button" onclick="wkChangeMonth(1)">&gt;</button>
                 </div>
-                <div>
-                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2px;">
-                        <label style="margin:0;">담당자 선택 (최대 3명)</label>
-                        <button type="button" onclick="openWorkerManageModal()" style="width:auto; padding:2px 8px; font-size:11px; background:#f0fdfa; color:#0f766e; border:1px solid #99f6e4; cursor:pointer;">+ 명단 편집</button>
+                <div class="wk-cal-grid">
+                    <div class="wk-cal-day-name">일</div>
+                    <div class="wk-cal-day-name">월</div>
+                    <div class="wk-cal-day-name">화</div>
+                    <div class="wk-cal-day-name">수</div>
+                    <div class="wk-cal-day-name">목</div>
+                    <div class="wk-cal-day-name">금</div>
+                    <div class="wk-cal-day-name">토</div>
+                </div>
+                <div class="wk-cal-grid" id="wk-cal-days-container" style="margin-top: 4px;"></div>
+            </div>
+
+            <div class="wk-quick-panel">
+                <h3>📝 새 업무 관리</h3>
+                <p>버튼을 클릭하여 새로운 업무를 등록하거나<br>날짜별 일정을 간편하게 관리하세요.</p>
+                <button type="button" class="wk-open-form-btn" onclick="openTaskFormModal()">➕ 새 업무 등록하기</button>
+            </div>
+        </div>
+
+        <div class="wk-weekly-section">
+            <div class="wk-weekly-title">
+                <span>📊 주간 업무표 (업무 클릭 시 상세 보기 및 시트 저장)</span>
+                <div class="wk-week-nav-group">
+                    <button type="button" class="wk-week-nav-btn" onclick="shiftWeek(-1)">◀ 이전 주</button>
+                    <span class="wk-week-range-label" id="wk-week-range-label"></span>
+                    <button type="button" class="wk-week-nav-btn" onclick="goCurrentWeek()">이번 주</button>
+                    <button type="button" class="wk-week-nav-btn" onclick="shiftWeek(1)">다음 주 ▶</button>
+                </div>
+            </div>
+
+            <div class="wk-filter-controls">
+                <div class="wk-worker-filter-bar" id="wk-worker-filter-bar"></div>
+                <div class="wk-car-filter-wrap">
+                    <label for="wk-active-car-select" class="wk-car-filter-label">🚐 진행중 차량:</label>
+                    <select id="wk-active-car-select" class="wk-car-filter-select" onchange="selectCarFilter(this.value)">
+                        <option value="all">전체 차량</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="wk-weekly-grid" id="wk-weekly-grid-container"></div>
+        </div>
+    </section>
+
+    <!-- ==================== TAB 2: 캠핑카 생산 현황판 ==================== -->
+    <section id="panel-car" class="tab-panel">
+        <div class="cc-container">
+            <div class="cc-section">
+                <h3>1. 차량별 공정 현황판</h3>
+                <div class="cc-filter-bar">
+                    <button type="button" onclick="filterCars('all', this)" class="cc-filter-btn active">전체 보기</button>
+                    <button type="button" onclick="filterCars('progress', this)" class="cc-filter-btn">진행중</button>
+                    <button type="button" onclick="filterCars('completed', this)" class="cc-filter-btn">완료건</button>
+                    <button type="button" onclick="filterCars('archived', this)" class="cc-filter-btn">아카이브함</button>
+                </div>
+                <div id="cc-car-card-list"></div>
+            </div>
+
+            <div class="cc-section">
+                <h3 onclick="toggleRegisterForm()" style="cursor: pointer; display: flex; justify-content: space-between; align-items: center; margin: 0; user-select: none;">
+                    <span>➕ 신규 작업 지시 등록</span>
+                    <span id="cc-reg-toggle-icon" style="font-size: 14px; color: #555;">▼</span>
+                </h3>
+                <div id="cc-register-form-body" style="display: none; margin-top: 15px; border-top: 1px dashed #ccc; padding-top: 12px;">
+                    <div class="cc-form-block cc-block-basic">
+                        <div class="cc-block-header">
+                            <span>🚗 기본정보</span>
+                            <span style="font-size:11px; font-weight:600;">차량 · 일정</span>
+                        </div>
+                        <div class="cc-form-group">
+                            <label class="cc-label">차종:</label>
+                            <input type="text" id="cc-car-model" class="cc-input" list="cc-car-model-list" placeholder="예: 스타리아">
+                            <datalist id="cc-car-model-list"></datalist>
+                        </div>
+                        <div class="cc-form-group">
+                            <label class="cc-label">차량번호:</label>
+                            <input type="text" id="cc-car-number" class="cc-input" list="cc-car-number-list" placeholder="예: 1234호">
+                            <datalist id="cc-car-number-list"></datalist>
+                        </div>
+                        <div class="cc-form-group">
+                            <label class="cc-label">등록날짜:</label>
+                            <input type="date" id="cc-created-at" class="cc-input">
+                        </div>
+                        <div class="cc-form-group">
+                            <label class="cc-label">최종 출고예정일:</label>
+                            <input type="date" id="cc-ship-due-date" class="cc-input">
+                        </div>
                     </div>
-                    <div class="form-row-3">
-                        <select id="taskWorker1"></select>
-                        <select id="taskWorker2"></select>
-                        <select id="taskWorker3"></select>
+
+                    <div class="cc-form-block cc-block-furniture">
+                        <div class="cc-block-header">
+                            <span>🗂️ 가구 세부사항</span>
+                            <span style="font-size:11px; font-weight:600;">목재 · 품목별 지시</span>
+                        </div>
+                        <div class="cc-furniture-box">
+                            <label>🪵 목재종류:</label>
+                            <input type="text" id="cc-memo-wood" class="cc-input" placeholder="예: 자작나무 합판 15mm, 원목집성목 등">
+                        </div>
+                        <div class="cc-furniture-box">
+                            <label>🛏️ 침상 지시사항:</label>
+                            <input type="text" id="cc-memo-bed" class="cc-input" placeholder="예: 침상 하단 서랍 추가 등">
+                        </div>
+                        <div class="cc-furniture-box">
+                            <label>📦 사이드수납장 지시사항:</label>
+                            <input type="text" id="cc-memo-side" class="cc-input" placeholder="예: 우측 깊이 5cm 축소 등">
+                        </div>
+                        <div class="cc-furniture-box">
+                            <label>🚰 싱크장 지시사항:</label>
+                            <input type="text" id="cc-memo-sink" class="cc-input" placeholder="예: 수전 위치 변경 등">
+                        </div>
+                        <div class="cc-furniture-box">
+                            <label>🏷️ 기타 가구 지시사항:</label>
+                            <input type="text" id="cc-memo-etc" class="cc-input" placeholder="예: 천장 테이블 별도 제작 등">
+                        </div>
+                    </div>
+
+                    <div class="cc-form-block cc-block-process">
+                        <div class="cc-block-header">
+                            <span>📋 공정 단계 일정 (8단계)</span>
+                            <button type="button" onclick="openWorkerManageModal()" style="padding:3px 8px; font-size:11px; background:#ffffff; color:#0f766e; border:1px solid #99f6e4; border-radius:4px; font-weight:bold; cursor:pointer;">+ 담당자 명단 편집</button>
+                        </div>
+                        <div id="cc-register-process-container" style="margin-bottom:10px;"></div>
+
+                        <div class="cc-form-group">
+                            <label class="cc-label">📁 CNC 가공 파일 첨부 (직원 다운로드용):</label>
+                            <button type="button" onclick="document.getElementById('cc-reg-file-input').click()" style="width:100%; background:#17a2b8; color:white; border:none; padding:10px; border-radius:4px; font-weight:bold; font-size:13px; cursor:pointer;">
+                                📂 내 파일 앱에서 CNC 파일 선택 (<span id="cc-reg-file-count">0개 선택됨</span>)
+                            </button>
+                            <input type="file" id="cc-reg-file-input" multiple style="display:none;" onchange="handleFileChange(this, 'reg')">
+                            <div id="cc-reg-file-tag-box" class="cc-file-tag-box"></div>
+                        </div>
+                    </div>
+
+                    <button type="button" class="cc-action-btn" onclick="addWorkOrder()">작업 지시 등록하기</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== TAB 3: 자재/소모품 관리 ==================== -->
+    <section id="panel-material" class="tab-panel">
+        <div class="mat-layout">
+            <div class="mat-panel">
+                <h3 id="mat-form-title">➕ 자재/소모품 등록</h3>
+                <div class="mat-field">
+                    <label for="mat-category">자재구분 (필수)</label>
+                    <select id="mat-category">
+                        <option value="목재">목재 (합판 · 원목집성목 등)</option>
+                        <option value="가구철물">가구철물 (경첩 · 레일 등)</option>
+                        <option value="소모품">소모품 (엣지 · 스테인 · 피스 등)</option>
+                    </select>
+                </div>
+                <div class="mat-field">
+                    <label for="mat-name">자재명 (필수)</label>
+                    <input type="text" id="mat-name" placeholder="예: 자작나무합판, 댐퍼경첩, PVC엣지">
+                </div>
+                <div class="mat-field">
+                    <label for="mat-spec">규격 (필수)</label>
+                    <input type="text" id="mat-spec" placeholder="예: 15T 1220×2440, 300mm, 0.8T×22mm">
+                </div>
+                <div class="mat-row-2">
+                    <div class="mat-field">
+                        <label for="mat-unit">단위</label>
+                        <input type="text" id="mat-unit" placeholder="장, 개, 롤, 통">
+                    </div>
+                    <div class="mat-field">
+                        <label for="mat-qty">현재수량</label>
+                        <input type="number" id="mat-qty" min="0" value="0">
                     </div>
                 </div>
-                <div class="form-row">
-                    <div><label>시작일</label><input type="date" id="taskStartDate" onchange="onStartDateChange()"></div>
-                    <div><label>종료일 (기본: 시작일)</label><input type="date" id="taskEndDate"></div>
+                <div class="mat-row-2">
+                    <div class="mat-field">
+                        <label for="mat-min-qty">최소기준(안전재고)</label>
+                        <input type="number" id="mat-min-qty" min="0" value="0">
+                    </div>
+                    <div class="mat-field">
+                        <label for="mat-note">비고</label>
+                        <input type="text" id="mat-note" placeholder="보관위치·특이사항">
+                    </div>
                 </div>
-                <div class="form-row" style="grid-template-columns: 1fr;">
-                    <div><label>비고 / 특이사항 (선택)</label><input type="text" id="taskMemo" placeholder="특이사항 입력"></div>
+                <div style="display:flex; gap:6px;">
+                    <button type="button" id="mat-submit-btn" class="mat-submit-btn" onclick="saveMaterialItem()">자재 등록</button>
+                    <button type="button" id="mat-cancel-btn" class="wk-cancel-btn" style="display:none; margin-top:4px;" onclick="resetMaterialForm()">취소</button>
                 </div>
-                <div class="form-actions" id="form-actions-container">
-                    <button class="submit-btn" id="form-submit-btn" onclick="processTaskSubmit()">업무 추가</button>
+            </div>
+
+            <div class="mat-panel">
+                <h3>📋 자재/소모품 현황</h3>
+                <div class="mat-toolbar">
+                    <div class="mat-cat-tabs" id="mat-cat-filter-bar">
+                        <button type="button" class="mat-cat-btn active" onclick="setMaterialCategoryFilter('all', this)">전체</button>
+                        <button type="button" class="mat-cat-btn" onclick="setMaterialCategoryFilter('목재', this)">목재</button>
+                        <button type="button" class="mat-cat-btn" onclick="setMaterialCategoryFilter('가구철물', this)">가구철물</button>
+                        <button type="button" class="mat-cat-btn" onclick="setMaterialCategoryFilter('소모품', this)">소모품</button>
+                    </div>
+                    <input type="text" id="mat-search-input" class="mat-search-input" placeholder="자재명·규격·비고 검색" oninput="renderMaterials()">
+                </div>
+                <div class="mat-table-wrap">
+                    <table class="mat-table">
+                        <thead>
+                            <tr>
+                                <th>구분</th>
+                                <th>자재명</th>
+                                <th>규격</th>
+                                <th>수량</th>
+                                <th>비고</th>
+                                <th>관리</th>
+                            </tr>
+                        </thead>
+                        <tbody id="mat-table-body"></tbody>
+                    </table>
                 </div>
             </div>
         </div>
-    </div>
+    </section>
+</div>
 
-    <div class="modal" id="taskModal">
-        <div class="modal-content">
-            <div class="modal-header"><h3 id="modalTaskTitle">업무 카드</h3><button class="close-btn" onclick="closeTaskModal()">✕</button></div>
-            <div class="card-detail-view" id="modalTaskBody"></div>
-            <div class="card-modal-actions" id="modalTaskFooter"></div>
+<!-- ==================== 공용 및 화면별 모달 ==================== -->
+<div class="app-modal" id="taskFormModal" onclick="preventBgClose(event)">
+    <div class="app-modal-box" style="max-width: 500px;">
+        <div class="app-modal-header">
+            <h3 id="wk-form-title" style="font-size: 15px; margin: 0;">➕ 새 업무 등록</h3>
+            <button type="button" class="app-close-btn" onclick="closeTaskFormModal()">✕</button>
         </div>
-    </div>
-
-    <div class="modal" id="carTaskModal">
-        <div class="modal-content">
-            <div class="modal-header"><h3 id="modalCarTaskTitle">캠핑카 공정 일정</h3><button class="close-btn" onclick="closeCarTaskModal()">✕</button></div>
-            <div class="card-detail-view" id="modalCarTaskBody"></div>
-            <div class="card-modal-actions" id="modalCarTaskFooter"></div>
-        </div>
-    </div>
-
-    <div class="modal" id="workerManageModal" style="z-index: 1100;">
-        <div class="modal-content" style="max-width: 400px;">
-            <div class="modal-header">
-                <h3>👷 담당자 목록 관리</h3>
-                <button class="close-btn" onclick="closeWorkerManageModal()">✕</button>
+        <div class="wk-form-container">
+            <div class="wk-form-row">
+                <div><label>업무명 (필수)</label><input type="text" id="taskName" placeholder="예: 거실 수납장 제작"></div>
+                <div><label>세부사항 (선택)</label><input type="text" id="taskDetail" placeholder="예: 상부장 도어 경첩 부착"></div>
             </div>
-            <p style="font-size:12px; color:var(--text-sub); margin-bottom:10px;">여기서 등록한 담당자는 주간업무일정과 캠핑카 현황판에 공통 적용됩니다.</p>
-            <div style="display:flex; gap:6px; margin-bottom:12px;">
-                <input type="text" id="newWorkerNameInput" placeholder="새 담당자 이름 입력" style="flex:1; padding:8px 10px; border:1px solid var(--border-color); border-radius:4px; font-size:14px;" onkeydown="if(event.key==='Enter') addWorkerToList()">
-                <button type="button" onclick="addWorkerToList()" style="background:var(--primary); color:white; border:none; padding:8px 14px; border-radius:4px; font-weight:600; cursor:pointer; white-space:nowrap;">추가</button>
+            <div>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2px;">
+                    <label style="margin:0;">담당자 선택 (최대 3명)</label>
+                    <button type="button" onclick="openWorkerManageModal()" style="width:auto; padding:2px 8px; font-size:11px; background:#f0fdfa; color:#0f766e; border:1px solid #99f6e4; cursor:pointer;">+ 명단 편집</button>
+                </div>
+                <div class="wk-form-row-3">
+                    <select id="taskWorker1"></select>
+                    <select id="taskWorker2"></select>
+                    <select id="taskWorker3"></select>
+                </div>
             </div>
-            <div id="workerManageListContainer" style="max-height:260px; overflow-y:auto;"></div>
+            <div class="wk-form-row">
+                <div><label>시작일</label><input type="date" id="taskStartDate" onchange="onStartDateChange()"></div>
+                <div><label>종료일 (기본: 시작일)</label><input type="date" id="taskEndDate"></div>
+            </div>
+            <div>
+                <label>비고 / 특이사항 (선택)</label>
+                <input type="text" id="taskMemo" placeholder="특이사항 입력">
+            </div>
+            <div class="wk-form-actions" id="wk-form-actions">
+                <button type="button" class="wk-submit-btn" id="wk-form-submit-btn" onclick="processTaskSubmit()">업무 추가</button>
+            </div>
         </div>
     </div>
+</div>
 
-    <script>
-        const ARCHIVE_SHEET_URL = 'https://docs.google.com/spreadsheets/d/1bDJuqA23BVkaMWR8rCl9AavrMVvk02TWpdohjG12G4c/edit?usp=drivesdk';
-        const ARCHIVE_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbxTcBibBTaqCZb4Xck2h-4zFzt_S17tNUpvEoIhDPLpcqnsv6_H8PfPPTD9X7zhEoMj/exec';
+<div class="app-modal" id="taskModal" onclick="preventBgClose(event)">
+    <div class="app-modal-box">
+        <div class="app-modal-header">
+            <h3 id="modalTaskTitle" style="font-size:15px; margin:0;">업무 카드</h3>
+            <button type="button" class="app-close-btn" onclick="closeTaskModal()">✕</button>
+        </div>
+        <div class="wk-detail-view" id="modalTaskBody"></div>
+        <div class="wk-modal-actions" id="modalTaskFooter"></div>
+    </div>
+</div>
 
-        const firebaseConfig = {
-            apiKey: "AIzaSyAf-9eF-Qf-aIffLGGZbQ76Hs_uzlSBcT0",
-            authDomain: "campingcarnow-4b9a9.firebaseapp.com",
-            databaseURL: "https://campingcarnow-4b9a9-default-rtdb.firebaseio.com",
-            projectId: "campingcarnow-4b9a9",
-            storageBucket: "campingcarnow-4b9a9.firebasestorage.app",
-            messagingSenderId: "523870851303",
-            appId: "1:523870851303:web:f43a82e942f421b79a1242",
-            measurementId: "G-LMHVBDZRMP"
-        };
+<div class="app-modal" id="carTaskModal" onclick="preventBgClose(event)">
+    <div class="app-modal-box">
+        <div class="app-modal-header">
+            <h3 id="modalCarTaskTitle" style="font-size:15px; margin:0;">캠핑카 공정 일정</h3>
+            <button type="button" class="app-close-btn" onclick="closeCarTaskModal()">✕</button>
+        </div>
+        <div class="wk-detail-view" id="modalCarTaskBody"></div>
+        <div class="wk-modal-actions" id="modalCarTaskFooter"></div>
+    </div>
+</div>
 
-        firebase.initializeApp(firebaseConfig);
-        const db = firebase.database();
-        const carsRef = db.ref('factory_cars');
-        const manualTasksRef = db.ref('schedule_manual_tasks');
-        const workersRef = db.ref('factory_workers');
+<div class="app-modal" id="editCarModal" onclick="preventBgClose(event)">
+    <div class="app-modal-box">
+        <div class="app-modal-header" style="color:#334155;">
+            <span>✏️ 차량 전체 정보 수정</span>
+            <button type="button" class="app-close-btn" onclick="closeEditCarModal()">✕</button>
+        </div>
+        <div>
+            <div class="cc-form-block cc-block-basic">
+                <div class="cc-block-header"><span>🚗 기본정보</span></div>
+                <div class="cc-form-group"><label class="cc-label">차종:</label><input type="text" id="editCarModelInput" class="cc-input"></div>
+                <div class="cc-form-group"><label class="cc-label">차량번호:</label><input type="text" id="editCarNumberInput" class="cc-input"></div>
+                <div class="cc-form-group"><label class="cc-label">등록날짜:</label><input type="date" id="editCreatedAtInput" class="cc-input"></div>
+                <div class="cc-form-group"><label class="cc-label">최종 출고예정일:</label><input type="date" id="editCarShipDateInput" class="cc-input"></div>
+            </div>
+            <div class="cc-form-block cc-block-furniture">
+                <div class="cc-block-header"><span>🗂️ 가구 세부사항</span></div>
+                <div class="cc-furniture-box"><label>🪵 목재종류:</label><input type="text" id="editMemoWood" class="cc-input"></div>
+                <div class="cc-furniture-box"><label>🛏️ 침상:</label><input type="text" id="editMemoBed" class="cc-input"></div>
+                <div class="cc-furniture-box"><label>📦 사이드수납장:</label><input type="text" id="editMemoSide" class="cc-input"></div>
+                <div class="cc-furniture-box"><label>🚰 싱크장:</label><input type="text" id="editMemoSink" class="cc-input"></div>
+                <div class="cc-furniture-box"><label>🏷️ 기타 가구:</label><input type="text" id="editMemoEtc" class="cc-input"></div>
+            </div>
+            <div class="cc-form-block cc-block-process" style="margin-bottom:0;">
+                <div class="cc-block-header"><span>📋 공정 단계 일정 (8단계)</span></div>
+                <div id="editProcessContainer" style="margin-bottom:10px;"></div>
+                <div class="cc-form-group">
+                    <label class="cc-label">📁 CNC 가공 파일 수정/추가:</label>
+                    <button type="button" onclick="document.getElementById('editFileHiddenInput').click()" style="width:100%; background:#17a2b8; color:white; border:none; padding:10px; border-radius:4px; font-weight:bold; font-size:13px; cursor:pointer;">
+                        📂 내 파일 앱에서 파일 추가 (<span id="editFileCount">0개 선택됨</span>)
+                    </button>
+                    <input type="file" id="editFileHiddenInput" multiple style="display:none;" onchange="handleFileChange(this, 'edit')">
+                    <div id="editFileTagBox" class="cc-file-tag-box"></div>
+                </div>
+            </div>
+        </div>
+        <div style="display:flex; gap:6px; margin-top:12px;">
+            <button type="button" onclick="saveEditedCarInfo()" style="flex:1; background:#28a745; color:white; border:none; padding:10px; border-radius:4px; font-weight:bold; font-size:14px; cursor:pointer;">저장하기</button>
+            <button type="button" onclick="closeEditCarModal()" style="flex:1; background:#6c757d; color:white; border:none; padding:10px; border-radius:4px; font-weight:bold; font-size:14px; cursor:pointer;">취소</button>
+        </div>
+    </div>
+</div>
 
-        const CAR_PROCESS_LIST = [
-            "1. 설계 및 설계변경검토",
-            "2. 차량전처리",
-            "3. CNC타공",
-            "4. 부속자재 샌딩",
-            "5. 엣지마감/도색",
-            "6. 가구조립",
-            "7. 가구시공",
-            "8. 출고"
-        ];
+<div class="app-modal" id="processPhotoModal" onclick="preventBgClose(event)">
+    <div class="app-modal-box">
+        <div class="app-modal-header">
+            <span>📷 공정 완료 사진 관리</span>
+            <button type="button" class="app-close-btn" onclick="closeProcessPhotoModal()">✕</button>
+        </div>
+        <div id="processModalBodyText" style="font-size:13px; margin-bottom:10px;"></div>
+        <div id="processModalPhotoContainer"></div>
+        <button type="button" class="app-close-full-btn" onclick="closeProcessPhotoModal()">닫기</button>
+    </div>
+</div>
 
-        function openDriveArchive() {
-            window.open(ARCHIVE_SHEET_URL, '_blank', 'noopener,noreferrer');
+<div class="app-modal" id="reportInputModal" onclick="preventBgClose(event)">
+    <div class="app-modal-box">
+        <div class="app-modal-header" style="color:#c92a2a;">
+            <span>🚨 문제 보고 등록</span>
+            <button type="button" class="app-close-btn" onclick="closeReportInputModal()">✕</button>
+        </div>
+        <div style="text-align:left;">
+            <label style="display:block; font-size:12px; font-weight:bold; margin-bottom:5px;">📝 문제 내용 입력:</label>
+            <textarea id="reportTextContent" rows="4" placeholder="발생한 문제 내용을 자세히 입력하세요..." style="width:100%; padding:10px; border:1px solid #ccc; border-radius:4px; font-size:14px; resize:vertical;"></textarea>
+            <label style="display:block; font-size:12px; font-weight:bold; margin-top:12px; margin-bottom:5px;">📷 현장 사진 첨부 (선택):</label>
+            <button type="button" onclick="triggerReportPhotoSelect()" style="width:100%; background:#6f42c1; color:white; border:none; padding:10px; border-radius:4px; font-weight:bold; font-size:13px; cursor:pointer;">
+                📸 사진 선택하기 (<span id="reportPhotoCount">0장 선택됨</span>)
+            </button>
+            <input type="file" id="reportPhotoHiddenInput" accept="image/*" multiple style="display:none;" onchange="handleReportPhotoSelect(this)">
+            <div id="reportPhotoPreviewGrid" class="cc-photo-grid"></div>
+        </div>
+        <div style="display:flex; gap:6px; margin-top:12px;">
+            <button type="button" onclick="submitReportIssue()" style="flex:1; background:#dc3545; color:white; border:none; padding:10px; border-radius:4px; font-weight:bold; font-size:14px; cursor:pointer;">등록하기</button>
+            <button type="button" onclick="closeReportInputModal()" style="flex:1; background:#6c757d; color:white; border:none; padding:10px; border-radius:4px; font-weight:bold; font-size:14px; cursor:pointer;">취소</button>
+        </div>
+    </div>
+</div>
+
+<div class="app-modal" id="issueModal" onclick="preventBgClose(event)">
+    <div class="app-modal-box">
+        <div class="app-modal-header" style="color:#c92a2a;">
+            <span>🚨 문제 보고 상세 내용</span>
+            <button type="button" class="app-close-btn" onclick="closeIssueModal()">✕</button>
+        </div>
+        <div id="modalBodyText" style="font-size:14px; line-height:1.5; word-break:break-all;"></div>
+        <div id="modalBodyPhotoContainer"></div>
+        <button type="button" class="app-close-full-btn" onclick="closeIssueModal()">닫기</button>
+    </div>
+</div>
+
+<div class="app-modal" id="carArchiveModal" onclick="preventBgClose(event)">
+    <div class="app-modal-box">
+        <div class="app-modal-header">
+            <span>📂 캠핑카 아카이브함</span>
+            <button type="button" class="app-close-btn" onclick="closeCarArchiveModal()">✕</button>
+        </div>
+        <div id="car-archive-list-container"></div>
+        <button type="button" class="app-close-full-btn" onclick="closeCarArchiveModal()">닫기</button>
+    </div>
+</div>
+
+<div class="app-modal" id="workerManageModal" style="z-index: 1200;" onclick="preventBgClose(event)">
+    <div class="app-modal-box" style="max-width: 400px;">
+        <div class="app-modal-header" style="color:#0f766e;">
+            <span>👷 담당자 목록 관리</span>
+            <button type="button" class="app-close-btn" onclick="closeWorkerManageModal()">✕</button>
+        </div>
+        <p style="font-size:12px; color:#666; margin-top:0; margin-bottom:10px;">등록된 담당자는 주간업무일정과 캠핑카 현황판에 공통 적용됩니다.</p>
+        <div style="display:flex; gap:6px; margin-bottom:12px;">
+            <input type="text" id="newWorkerNameInput" placeholder="새 담당자 이름 입력" style="flex:1; padding:8px 10px; border:1px solid #cbd5e1; border-radius:4px; font-size:14px;" onkeydown="if(event.key==='Enter') addWorkerToList()">
+            <button type="button" onclick="addWorkerToList()" style="background:#007bff; color:white; border:none; padding:8px 14px; border-radius:4px; font-weight:bold; cursor:pointer; white-space:nowrap;">추가</button>
+        </div>
+        <div id="workerManageListContainer" style="max-height:250px; overflow-y:auto;"></div>
+        <button type="button" class="app-close-full-btn" onclick="closeWorkerManageModal()">닫기</button>
+    </div>
+</div>
+
+<div class="zoom-overlay" id="zoomOverlay" onclick="closeZoom()">
+    <button type="button" class="zoom-close" onclick="closeZoom()">✕</button>
+    <img id="zoomImg" class="zoom-img" alt="확대 사진">
+</div>
+
+<script>
+    const ARCHIVE_SHEET_URL = 'https://docs.google.com/spreadsheets/d/1bDJuqA23BVkaMWR8rCl9AavrMVvk02TWpdohjG12G4c/edit?usp=drivesdk';
+    const ARCHIVE_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbxTcBibBTaqCZb4Xck2h-4zFzt_S17tNUpvEoIhDPLpcqnsv6_H8PfPPTD9X7zhEoMj/exec';
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyAf-9eF-Qf-aIffLGGZbQ76Hs_uzlSBcT0",
+        authDomain: "campingcarnow-4b9a9.firebaseapp.com",
+        databaseURL: "https://campingcarnow-4b9a9-default-rtdb.firebaseio.com",
+        projectId: "campingcarnow-4b9a9",
+        storageBucket: "campingcarnow-4b9a9.firebasestorage.app",
+        messagingSenderId: "523870851303",
+        appId: "1:523870851303:web:f43a82e942f421b79a1242",
+        measurementId: "G-LMHVBDZRMP"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+    const carsRef = db.ref('factory_cars');
+    const manualTasksRef = db.ref('schedule_manual_tasks');
+    const workersRef = db.ref('factory_workers');
+    const materialsRef = db.ref('factory_materials');
+
+    const PROCESS_LIST = [
+        "1. 설계 및 설계변경검토",
+        "2. 차량전처리",
+        "3. CNC타공",
+        "4. 부속자재 샌딩",
+        "5. 엣지마감/도색",
+        "6. 가구조립",
+        "7. 가구시공",
+        "8. 출고"
+    ];
+
+    function formatDate(d) {
+        const year = d.getFullYear();
+        const month = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+    }
+
+    const todayStr = formatDate(new Date());
+    document.getElementById('header-today').innerText = new Date().toLocaleDateString('ko-KR', {
+        year: 'numeric', month: 'long', day: 'numeric', weekday: 'short'
+    });
+    document.getElementById('taskStartDate').value = todayStr;
+    document.getElementById('taskEndDate').value = todayStr;
+    document.getElementById('cc-created-at').value = todayStr;
+
+    let manualTasks = [];
+    let factoryCars = [];
+    let workerList = [];
+    let materialList = [];
+
+    let selectedDateStr = todayStr;
+    let currentCalYear = new Date().getFullYear();
+    let currentCalMonth = new Date().getMonth();
+    let editingTaskId = null;
+    let selectedWorker = 'all';
+    let selectedCarKey = 'all';
+
+    let recentValues = {
+        carModel: JSON.parse(localStorage.getItem('recent_carModel') || '[]'),
+        carNumber: JSON.parse(localStorage.getItem('recent_carNumber') || '[]')
+    };
+    let openCards = new Set();
+    let openProcessSections = new Set();
+    let activeReportCarIndex = null;
+    let activeEditCarIndex = null;
+    let tempReportPhotos = [];
+    let regFiles = [];
+    let editFiles = [];
+    let currentCarFilter = 'all';
+
+    let currentMatCategory = 'all';
+    let editingMaterialId = null;
+
+    function switchMainTab(tabName) {
+        const validTab = ['weekly', 'car', 'material'].includes(tabName) ? tabName : 'weekly';
+        localStorage.setItem('active_main_tab', validTab);
+
+        ['weekly', 'car', 'material'].forEach(key => {
+            const panel = document.getElementById(`panel-${key}`);
+            const btn = document.getElementById(`tab-btn-${key}`);
+            if (panel) panel.classList.toggle('active', key === validTab);
+            if (btn) btn.classList.toggle('active', key === validTab);
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function preventBgClose(e) {
+        e.stopPropagation();
+    }
+
+    function openDriveArchive() {
+        window.open(ARCHIVE_SHEET_URL, '_blank', 'noopener,noreferrer');
+    }
+
+    async function sendArchiveToSheet(recordPayload, buttonEl) {
+        const origText = buttonEl ? buttonEl.innerText : '';
+        if (buttonEl) {
+            buttonEl.disabled = true;
+            buttonEl.innerText = '⏳ 저장 중...';
         }
-
-        async function sendArchiveToSheet(recordPayload, buttonEl) {
-            const origText = buttonEl ? buttonEl.innerText : '';
+        try {
+            await fetch(ARCHIVE_WEBHOOK_URL, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(recordPayload)
+            });
+            return true;
+        } catch (err) {
+            alert('구글 시트 전송 중 네트워크 오류: ' + err.message);
+            return false;
+        } finally {
             if (buttonEl) {
-                buttonEl.disabled = true;
-                buttonEl.innerText = '⏳ 저장 중...';
-            }
-            try {
-                await fetch(ARCHIVE_WEBHOOK_URL, {
-                    method: 'POST',
-                    mode: 'no-cors',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify(recordPayload)
-                });
-                return true;
-            } catch (err) {
-                alert('구글 시트 전송 중 네트워크 오류: ' + err.message);
-                return false;
-            } finally {
-                if (buttonEl) {
-                    buttonEl.disabled = false;
-                    buttonEl.innerText = origText;
-                }
+                buttonEl.disabled = false;
+                buttonEl.innerText = origText;
             }
         }
+    }
 
-        function formatDate(d) {
-            const year = d.getFullYear();
-            const month = String(d.getMonth() + 1).padStart(2, '0');
-            const day = String(d.getDate()).padStart(2, '0');
-            return `${year}-${month}-${day}`;
-        }
+    function refreshAll() {
+        try { renderCalendar(); } catch (e) { console.error(e); }
+        try { renderWeeklySummary(); } catch (e) { console.error(e); }
+        try { renderCarCards(); } catch (e) { console.error(e); }
+        try { renderMaterials(); } catch (e) { console.error(e); }
+    }
 
-        const todayStr = formatDate(new Date());
-        document.getElementById('header-today').innerText = new Date().toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'short' });
+    carsRef.on('value', (snap) => {
+        const data = snap.val();
+        factoryCars = data && typeof data === 'object' ? Object.values(data).filter(Boolean) : [];
+        refreshAll();
+    });
 
-        document.getElementById('taskStartDate').value = todayStr;
-        document.getElementById('taskEndDate').value = todayStr;
+    manualTasksRef.on('value', (snap) => {
+        const data = snap.val();
+        manualTasks = data && typeof data === 'object' ? Object.values(data).filter(Boolean) : [];
+        refreshAll();
+    });
 
-        function onStartDateChange() {
-            const startVal = document.getElementById('taskStartDate').value;
-            const endInput = document.getElementById('taskEndDate');
-            if (!endInput.value || endInput.value < startVal) {
-                endInput.value = startVal;
-            }
-        }
+    workersRef.on('value', (snap) => {
+        const data = snap.val();
+        workerList = data && typeof data === 'object' ? Object.values(data).map(w => String(w || '').trim()).filter(Boolean) : [];
+        refreshTaskWorkerSelects();
+        refreshRegisterProcessSelects();
+        refreshEditProcessSelects();
+        renderWorkerManageList();
+        refreshAll();
+    });
 
-        let manualTasks = [];
-        let factoryCars = [];
-        let workerList = [];
+    materialsRef.on('value', (snap) => {
+        const data = snap.val();
+        materialList = data && typeof data === 'object' ? Object.values(data).filter(Boolean) : [];
+        renderMaterials();
+    });
 
-        let selectedDateStr = todayStr;
-        let currentCalYear = new Date().getFullYear();
-        let currentCalMonth = new Date().getMonth();
-        let editingTaskId = null;
-        let selectedWorker = 'all';
-        let selectedCarKey = 'all';
+    /* ================= 담당자 공용 관리 ================= */
+    function saveWorkerListToCloud() {
+        workersRef.set(workerList);
+    }
 
-        function refreshViews() {
-            try { renderCalendar(); } catch (e) { console.error('renderCalendar error:', e); }
-            try { renderWeeklySummary(); } catch (e) { console.error('renderWeeklySummary error:', e); }
-        }
-
-        function shiftWeek(deltaWeeks) {
-            const parts = selectedDateStr.split('-');
-            const d = new Date(
-                parseInt(parts[0], 10),
-                parseInt(parts[1], 10) - 1,
-                parseInt(parts[2], 10) + deltaWeeks * 7
-            );
-            selectedDateStr = formatDate(d);
-            currentCalYear = d.getFullYear();
-            currentCalMonth = d.getMonth();
-            if (!editingTaskId) {
-                document.getElementById('taskStartDate').value = selectedDateStr;
-                document.getElementById('taskEndDate').value = selectedDateStr;
-            }
-            refreshViews();
-        }
-
-        function goCurrentWeek() {
-            selectedDateStr = todayStr;
-            const parts = todayStr.split('-');
-            currentCalYear = parseInt(parts[0], 10);
-            currentCalMonth = parseInt(parts[1], 10) - 1;
-            if (!editingTaskId) {
-                document.getElementById('taskStartDate').value = selectedDateStr;
-                document.getElementById('taskEndDate').value = selectedDateStr;
-            }
-            refreshViews();
-        }
-
-        carsRef.on('value', (snapshot) => {
-            const data = snapshot.val();
-            factoryCars = data && typeof data === 'object' ? Object.values(data).filter(Boolean) : [];
-            refreshViews();
-        });
-
-        manualTasksRef.on('value', (snapshot) => {
-            const data = snapshot.val();
-            manualTasks = data && typeof data === 'object' ? Object.values(data).filter(Boolean) : [];
-            refreshViews();
-        });
-
-        workersRef.on('value', (snapshot) => {
-            const data = snapshot.val();
-            workerList = data && typeof data === 'object' ? Object.values(data).map(w => String(w || '').trim()).filter(Boolean) : [];
-            refreshTaskWorkerSelects();
-            renderWorkerManageList();
-            refreshViews();
-        });
-
-        function saveWorkerListToCloud() {
-            workersRef.set(workerList);
-        }
-
-        function openWorkerManageModal() {
-            renderWorkerManageList();
-            document.getElementById('workerManageModal').style.display = 'flex';
-            const input = document.getElementById('newWorkerNameInput');
-            if (input) {
-                input.value = '';
-                input.focus();
-            }
-        }
-
-        function closeWorkerManageModal() {
-            document.getElementById('workerManageModal').style.display = 'none';
-        }
-
-        function addWorkerToList() {
-            const input = document.getElementById('newWorkerNameInput');
-            const name = input ? input.value.trim() : '';
-            if (!name) {
-                alert('담당자 이름을 입력해 주세요.');
-                return;
-            }
-            if (workerList.includes(name)) {
-                alert('이미 등록된 담당자입니다.');
-                return;
-            }
-            workerList.push(name);
-            saveWorkerListToCloud();
+    function openWorkerManageModal() {
+        renderWorkerManageList();
+        document.getElementById('workerManageModal').style.display = 'flex';
+        const input = document.getElementById('newWorkerNameInput');
+        if (input) {
             input.value = '';
             input.focus();
         }
+    }
 
-        function removeWorkerFromList(index) {
-            const targetName = workerList[index];
-            if (!targetName) return;
-            if (!confirm(`'${targetName}' 담당자를 목록에서 삭제하시겠습니까?`)) return;
-            workerList.splice(index, 1);
-            saveWorkerListToCloud();
+    function closeWorkerManageModal() {
+        document.getElementById('workerManageModal').style.display = 'none';
+    }
+
+    function addWorkerToList() {
+        const input = document.getElementById('newWorkerNameInput');
+        const name = input ? input.value.trim() : '';
+        if (!name) { alert('담당자 이름을 입력해 주세요.'); return; }
+        if (workerList.includes(name)) { alert('이미 등록된 담당자입니다.'); return; }
+        workerList.push(name);
+        saveWorkerListToCloud();
+        input.value = '';
+        input.focus();
+    }
+
+    function removeWorkerFromList(index) {
+        const targetName = workerList[index];
+        if (!targetName) return;
+        if (!confirm(`'${targetName}' 담당자를 목록에서 삭제하시겠습니까?`)) return;
+        workerList.splice(index, 1);
+        saveWorkerListToCloud();
+    }
+
+    function renderWorkerManageList() {
+        const container = document.getElementById('workerManageListContainer');
+        if (!container) return;
+        if (workerList.length === 0) {
+            container.innerHTML = `<div style="text-align:center; color:#777; font-size:13px; padding:16px;">등록된 담당자가 없습니다.</div>`;
+            return;
         }
+        container.innerHTML = workerList.map((name, idx) => `
+            <div class="worker-list-item">
+                <span><strong>${escapeHtml(name)}</strong></span>
+                <button type="button" class="worker-del-btn" onclick="removeWorkerFromList(${idx})">삭제</button>
+            </div>
+        `).join('');
+    }
 
-        function renderWorkerManageList() {
-            const container = document.getElementById('workerManageListContainer');
-            if (!container) return;
-            if (workerList.length === 0) {
-                container.innerHTML = `<div style="text-align:center; color:var(--text-sub); font-size:13px; padding:16px;">등록된 담당자가 없습니다. 위 입력창에서 추가해 주세요.</div>`;
-                return;
-            }
-            let html = '';
-            workerList.forEach((name, idx) => {
-                html += `
-                    <div class="worker-list-item">
-                        <span><strong>${escapeHtml(name)}</strong></span>
-                        <button type="button" class="worker-del-btn" onclick="removeWorkerFromList(${idx})">삭제</button>
-                    </div>
-                `;
-            });
-            container.innerHTML = html;
-        }
+    function buildWorkerOptionsHtml(selectedValue, placeholderText) {
+        const currentVal = (selectedValue || '').trim();
+        let options = [...workerList];
+        if (currentVal && !options.includes(currentVal)) options.unshift(currentVal);
+        let html = `<option value="">${escapeHtml(placeholderText)}</option>`;
+        options.forEach(w => {
+            html += `<option value="${escapeHtml(w)}" ${w === currentVal ? 'selected' : ''}>${escapeHtml(w)}</option>`;
+        });
+        return html;
+    }
 
-        function populateWorkerSelect(selectEl, placeholderText, selectedValue) {
-            if (!selectEl) return;
-            const currentVal = selectedValue !== undefined ? selectedValue : selectEl.value;
-            let options = [...workerList];
-            if (currentVal && !options.includes(currentVal)) {
-                options.unshift(currentVal);
-            }
-            let html = `<option value="">${escapeHtml(placeholderText)}</option>`;
-            options.forEach(w => {
-                const selectedAttr = w === currentVal ? 'selected' : '';
-                html += `<option value="${escapeHtml(w)}" ${selectedAttr}>${escapeHtml(w)}</option>`;
-            });
-            selectEl.innerHTML = html;
-        }
+    function populateWorkerSelect(selectEl, placeholderText, selectedValue) {
+        if (!selectEl) return;
+        selectEl.innerHTML = buildWorkerOptionsHtml(selectedValue !== undefined ? selectedValue : selectEl.value, placeholderText);
+    }
 
-        function refreshTaskWorkerSelects(w1Val, w2Val, w3Val) {
-            populateWorkerSelect(document.getElementById('taskWorker1'), '담당자 1 (필수)', w1Val);
-            populateWorkerSelect(document.getElementById('taskWorker2'), '담당자 2 (선택)', w2Val);
-            populateWorkerSelect(document.getElementById('taskWorker3'), '담당자 3 (선택)', w3Val);
-        }
+    function refreshTaskWorkerSelects(w1Val, w2Val, w3Val) {
+        populateWorkerSelect(document.getElementById('taskWorker1'), '담당자 1 (필수)', w1Val);
+        populateWorkerSelect(document.getElementById('taskWorker2'), '담당자 2 (선택)', w2Val);
+        populateWorkerSelect(document.getElementById('taskWorker3'), '담당자 3 (선택)', w3Val);
+    }
 
-        function saveManualTasksToCloud() {
-            let tasksObj = {};
-            manualTasks.forEach(t => {
-                tasksObj[t.id] = t;
-            });
-            manualTasksRef.set(tasksObj);
-        }
+    function getWorkerColor(name) {
+        const safeName = String(name || '');
+        let hash = 0;
+        for (let i = 0; i < safeName.length; i++) hash = safeName.charCodeAt(i) + ((hash << 5) - hash);
+        const hue = Math.abs(hash) % 360;
+        return `background-color: hsl(${hue}, 70%, 88%); border-color: hsl(${hue}, 70%, 75%); color: hsl(${hue}, 70%, 25%);`;
+    }
 
-        function getWorkerColor(name) {
-            const safeName = String(name || '');
-            let hash = 0;
-            for (let i = 0; i < safeName.length; i++) {
-                hash = safeName.charCodeAt(i) + ((hash << 5) - hash);
-            }
-            const hue = Math.abs(hash) % 360;
-            return `background-color: hsl(${hue}, 70%, 88%); border-color: hsl(${hue}, 70%, 75%); color: hsl(${hue}, 70%, 25%);`;
-        }
+    /* ================= 주간 업무 일정 로직 ================= */
+    function onStartDateChange() {
+        const startVal = document.getElementById('taskStartDate').value;
+        const endInput = document.getElementById('taskEndDate');
+        if (!endInput.value || endInput.value < startVal) endInput.value = startVal;
+    }
 
-        function mapProcessStatus(statusText) {
-            if (statusText === '완료') return 'completed';
-            if (statusText === '진행중') return 'in-progress';
-            return 'pending';
-        }
+    function saveManualTasksToCloud() {
+        const tasksObj = {};
+        manualTasks.forEach(t => { tasksObj[t.id] = t; });
+        manualTasksRef.set(tasksObj);
+    }
 
-        function isCarCompletedAll(processes) {
-            const list = Array.isArray(processes) ? processes : Object.values(processes || {});
-            if (list.length < CAR_PROCESS_LIST.length) return false;
-            return CAR_PROCESS_LIST.every((_, idx) => list[idx] && list[idx].statusText === '완료');
-        }
+    function mapProcessStatus(statusText) {
+        if (statusText === '완료') return 'completed';
+        if (statusText === '진행중') return 'in-progress';
+        return 'pending';
+    }
 
-        function computeCarStatus(processes) {
-            const list = Array.isArray(processes) ? processes : Object.values(processes || {});
-            if (list.length === 0) return 'pending';
-            let allDone = true;
-            let hasAnyActivity = false;
+    function isCarCompletedAll(processes) {
+        const list = Array.isArray(processes) ? processes : Object.values(processes || {});
+        if (list.length < PROCESS_LIST.length) return false;
+        return PROCESS_LIST.every((_, idx) => list[idx] && list[idx].statusText === '완료');
+    }
 
-            list.forEach(p => {
-                if (!p) return;
-                if (p.statusText === '완료') {
-                    hasAnyActivity = true;
-                } else if (p.statusText === '진행중') {
-                    hasAnyActivity = true;
-                    allDone = false;
-                } else {
-                    allDone = false;
-                }
-            });
+    function computeCarStatus(processes) {
+        const list = Array.isArray(processes) ? processes : Object.values(processes || {});
+        if (list.length === 0) return 'pending';
+        let allDone = true;
+        let hasActivity = false;
+        list.forEach(p => {
+            if (!p) return;
+            if (p.statusText === '완료') hasActivity = true;
+            else if (p.statusText === '진행중') { hasActivity = true; allDone = false; }
+            else allDone = false;
+        });
+        if (allDone) return 'completed';
+        if (hasActivity) return 'in-progress';
+        return 'pending';
+    }
 
-            if (allDone) return 'completed';
-            if (hasAnyActivity) return 'in-progress';
-            return 'pending';
-        }
+    function buildCarStatusSummary(car) {
+        const list = car && Array.isArray(car.processes) ? car.processes : Object.values((car && car.processes) || {});
+        if (list.length === 0) return '공정 정보 없음';
+        return list.map((proc, idx) => {
+            const label = (PROCESS_LIST[idx] || `${idx + 1}단계`).replace(/^\d+\.\s*/, '');
+            return `${label}(${proc && proc.statusText ? proc.statusText : '대기중'})`;
+        }).join(' / ');
+    }
 
-        function buildCarStatusSummary(car) {
-            const list = car && Array.isArray(car.processes) ? car.processes : Object.values((car && car.processes) || {});
-            if (list.length === 0) return '공정 정보 없음';
-            return list.map((proc, idx) => {
-                const label = (CAR_PROCESS_LIST[idx] || `${idx + 1}단계`).replace(/^\d+\.\s*/, '');
-                const st = proc && proc.statusText ? proc.statusText : '대기중';
-                return `${label}(${st})`;
-            }).join(' / ');
-        }
+    function getInProgressCars() {
+        const cars = [];
+        factoryCars.forEach((car, idx) => {
+            if (!car || car.isArchived) return;
+            const procList = Array.isArray(car.processes) ? car.processes : Object.values(car.processes || {});
+            if (isCarCompletedAll(procList)) return;
+            const carModel = String(car.model || '차량').trim();
+            const carNumber = String(car.number || '').trim();
+            const key = `car_${idx}_${carModel}_${carNumber}`;
+            const label = carNumber ? `${carModel} (${carNumber})` : carModel;
+            cars.push({ key, label, idx, car });
+        });
+        return cars;
+    }
 
-        function getInProgressCars() {
-            const cars = [];
-            factoryCars.forEach((car, idx) => {
-                if (!car || car.isArchived) return;
-                const procList = Array.isArray(car.processes) ? car.processes : Object.values(car.processes || {});
-                if (isCarCompletedAll(procList)) return;
+    function renderCarFilterSelect() {
+        const selectEl = document.getElementById('wk-active-car-select');
+        if (!selectEl) return;
+        const activeCars = getInProgressCars();
+        if (selectedCarKey !== 'all' && !activeCars.some(c => c.key === selectedCarKey)) selectedCarKey = 'all';
+        let html = `<option value="all">전체 차량 (${activeCars.length}대 진행중)</option>`;
+        activeCars.forEach(item => {
+            html += `<option value="${escapeHtml(item.key)}" ${item.key === selectedCarKey ? 'selected' : ''}>${escapeHtml(item.label)}</option>`;
+        });
+        selectEl.innerHTML = html;
+    }
 
-                const carModel = String(car.model || '차량').trim();
-                const carNumber = String(car.number || '').trim();
-                const key = `car_${idx}_${carModel}_${carNumber}`;
-                const label = carNumber ? `${carModel} (${carNumber})` : carModel;
-                cars.push({ key, label, idx, car });
-            });
-            return cars;
-        }
+    function selectCarFilter(carKey) {
+        selectedCarKey = carKey || 'all';
+        renderWeeklySummary();
+    }
 
-        function renderCarFilterSelect() {
-            const selectEl = document.getElementById('activeCarSelect');
-            if (!selectEl) return;
+    function getAllTasks() {
+        const carTasks = [];
+        factoryCars.forEach((car, idx) => {
+            if (!car || car.isArchived) return;
+            const carModel = String(car.model || '차량');
+            const carNumber = String(car.number || '');
+            const carKey = `car_${idx}_${carModel.trim()}_${carNumber.trim()}`;
+            const procList = Array.isArray(car.processes) ? car.processes : Object.values(car.processes || {});
+            let hasDated = false;
 
-            const activeCars = getInProgressCars();
-            if (selectedCarKey !== 'all' && !activeCars.some(c => c.key === selectedCarKey)) {
-                selectedCarKey = 'all';
-            }
-
-            let html = `<option value="all">전체 차량 (${activeCars.length}대 진행중)</option>`;
-            activeCars.forEach(item => {
-                const selAttr = item.key === selectedCarKey ? 'selected' : '';
-                html += `<option value="${escapeHtml(item.key)}" ${selAttr}>${escapeHtml(item.label)}</option>`;
-            });
-            selectEl.innerHTML = html;
-        }
-
-        function selectCarFilter(carKey) {
-            selectedCarKey = carKey || 'all';
-            renderWeeklySummary();
-        }
-
-        function getAllTasks() {
-            let carTasks = [];
-            factoryCars.forEach((car, idx) => {
-                if (!car || car.isArchived) return;
-
-                const carModel = String(car.model || '차량');
-                const carNumber = String(car.number || '');
-                const carKey = `car_${idx}_${carModel.trim()}_${carNumber.trim()}`;
-                const procList = Array.isArray(car.processes) ? car.processes : Object.values(car.processes || {});
-                let hasProcessWithDate = false;
-
-                procList.forEach((proc, pIdx) => {
-                    if (!proc || !proc.date) return;
-                    hasProcessWithDate = true;
-
-                    const procName = CAR_PROCESS_LIST[pIdx] || `${pIdx + 1}단계 공정`;
-                    const shortProcName = procName.replace(/^\d+\.\s*/, '');
-                    const workerName = proc.worker && String(proc.worker).trim() ? String(proc.worker).trim() : "공장팀";
-                    const rawStatus = proc.statusText || '대기중';
-
-                    carTasks.push({
-                        id: `car_task_${idx}_${pIdx}`,
-                        name: `[${carModel} ${carNumber}] ${shortProcName}`,
-                        workers: [workerName],
-                        detail: proc.desc || procName,
-                        startDate: String(proc.date),
-                        endDate: String(proc.date),
-                        memo: `${carModel} (${carNumber}) - ${procName}`,
-                        status: mapProcessStatus(rawStatus),
-                        statusLabel: rawStatus,
-                        carKey,
-                        carModel,
-                        carNumber,
-                        processName: procName,
-                        carObj: car,
-                        isCar: true
-                    });
+            procList.forEach((proc, pIdx) => {
+                if (!proc || !proc.date) return;
+                hasDated = true;
+                const procName = PROCESS_LIST[pIdx] || `${pIdx + 1}단계 공정`;
+                const shortProcName = procName.replace(/^\d+\.\s*/, '');
+                const workerName = proc.worker && String(proc.worker).trim() ? String(proc.worker).trim() : "공장팀";
+                const rawStatus = proc.statusText || '대기중';
+                carTasks.push({
+                    id: `car_task_${idx}_${pIdx}`,
+                    name: `[${carModel} ${carNumber}] ${shortProcName}`,
+                    workers: [workerName],
+                    detail: proc.desc || procName,
+                    startDate: String(proc.date),
+                    endDate: String(proc.date),
+                    memo: `${carModel} (${carNumber}) - ${procName}`,
+                    status: mapProcessStatus(rawStatus),
+                    statusLabel: rawStatus,
+                    carKey, carModel, carNumber,
+                    processName: procName,
+                    carObj: car,
+                    isCar: true
                 });
-
-                if (!hasProcessWithDate) {
-                    const status = computeCarStatus(procList);
-                    const woodMemo = car.memos && typeof car.memos === 'object' ? (car.memos.wood || car.memos.etc || '') : '';
-                    carTasks.push({
-                        id: `car_task_${idx}`,
-                        name: `${carModel} (${carNumber})`,
-                        workers: ["공장팀"],
-                        detail: woodMemo || '통합 현황판 연동 차량',
-                        startDate: String(car.createdAt || todayStr),
-                        endDate: String(car.shipDate || car.createdAt || todayStr),
-                        memo: '현황판 자동 연동 항목',
-                        status,
-                        statusLabel: status === 'completed' ? '완료' : (status === 'in-progress' ? '진행중' : '대기중'),
-                        carKey,
-                        carModel,
-                        carNumber,
-                        processName: '전체 공정',
-                        carObj: car,
-                        isCar: true
-                    });
-                }
-            });
-            return [...manualTasks, ...carTasks];
-        }
-
-        function getAvailableWorkers(allTasks) {
-            const workerSet = new Set(workerList);
-            allTasks.forEach(task => {
-                if (Array.isArray(task.workers)) {
-                    task.workers.forEach(w => {
-                        const cleaned = String(w || '').trim();
-                        if (cleaned) workerSet.add(cleaned);
-                    });
-                }
-            });
-            return Array.from(workerSet);
-        }
-
-        function renderWorkerFilterBar(allTasks) {
-            const bar = document.getElementById('worker-filter-bar');
-            if (!bar) return;
-
-            const workers = getAvailableWorkers(allTasks);
-            if (selectedWorker !== 'all' && !workers.includes(selectedWorker)) {
-                selectedWorker = 'all';
-            }
-
-            let html = `<button type="button" class="worker-filter-btn ${selectedWorker === 'all' ? 'active' : ''}" onclick="selectWorkerFilter('all')">전체</button>`;
-            workers.forEach(worker => {
-                const activeClass = selectedWorker === worker ? 'active' : '';
-                html += `<button type="button" class="worker-filter-btn ${activeClass}" onclick="selectWorkerFilter('${escapeHtml(worker)}')">${escapeHtml(worker)}</button>`;
             });
 
-            bar.innerHTML = html;
-        }
-
-        function selectWorkerFilter(worker) {
-            selectedWorker = worker;
-            renderWeeklySummary();
-        }
-
-        function openTaskFormModal() {
-            if (!editingTaskId) {
-                refreshTaskWorkerSelects('', '', '');
+            if (!hasDated) {
+                const status = computeCarStatus(procList);
+                const woodMemo = car.memos && typeof car.memos === 'object' ? (car.memos.wood || car.memos.etc || '') : '';
+                carTasks.push({
+                    id: `car_task_${idx}`,
+                    name: `${carModel} (${carNumber})`,
+                    workers: ["공장팀"],
+                    detail: woodMemo || '통합 현황판 연동 차량',
+                    startDate: String(car.createdAt || todayStr),
+                    endDate: String(car.shipDate || car.createdAt || todayStr),
+                    memo: '현황판 자동 연동 항목',
+                    status,
+                    statusLabel: status === 'completed' ? '완료' : (status === 'in-progress' ? '진행중' : '대기중'),
+                    carKey, carModel, carNumber,
+                    processName: '전체 공정',
+                    carObj: car,
+                    isCar: true
+                });
             }
-            document.getElementById('taskFormModal').style.display = 'flex';
+        });
+        return [...manualTasks, ...carTasks];
+    }
+
+    function getAvailableWorkers(allTasks) {
+        const set = new Set(workerList);
+        allTasks.forEach(t => {
+            if (Array.isArray(t.workers)) t.workers.forEach(w => { if (String(w || '').trim()) set.add(String(w).trim()); });
+        });
+        return Array.from(set);
+    }
+
+    function renderWorkerFilterBar(allTasks) {
+        const bar = document.getElementById('wk-worker-filter-bar');
+        if (!bar) return;
+        const workers = getAvailableWorkers(allTasks);
+        if (selectedWorker !== 'all' && !workers.includes(selectedWorker)) selectedWorker = 'all';
+        let html = `<button type="button" class="wk-worker-filter-btn ${selectedWorker === 'all' ? 'active' : ''}" onclick="selectWorkerFilter('all')">전체</button>`;
+        workers.forEach(w => {
+            html += `<button type="button" class="wk-worker-filter-btn ${selectedWorker === w ? 'active' : ''}" onclick="selectWorkerFilter('${escapeHtml(w)}')">${escapeHtml(w)}</button>`;
+        });
+        bar.innerHTML = html;
+    }
+
+    function selectWorkerFilter(worker) {
+        selectedWorker = worker;
+        renderWeeklySummary();
+    }
+
+    function shiftWeek(deltaWeeks) {
+        const parts = selectedDateStr.split('-');
+        const d = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10) + deltaWeeks * 7);
+        selectedDateStr = formatDate(d);
+        currentCalYear = d.getFullYear();
+        currentCalMonth = d.getMonth();
+        if (!editingTaskId) {
+            document.getElementById('taskStartDate').value = selectedDateStr;
+            document.getElementById('taskEndDate').value = selectedDateStr;
         }
+        refreshAll();
+    }
 
-        function closeTaskFormModal() {
-            document.getElementById('taskFormModal').style.display = 'none';
-            if (editingTaskId) cancelEditMode();
+    function goCurrentWeek() {
+        selectedDateStr = todayStr;
+        const parts = todayStr.split('-');
+        currentCalYear = parseInt(parts[0], 10);
+        currentCalMonth = parseInt(parts[1], 10) - 1;
+        if (!editingTaskId) {
+            document.getElementById('taskStartDate').value = selectedDateStr;
+            document.getElementById('taskEndDate').value = selectedDateStr;
         }
+        refreshAll();
+    }
 
-        function processTaskSubmit() {
-            const name = document.getElementById('taskName').value.trim();
-            const w1 = document.getElementById('taskWorker1').value.trim();
-            const w2 = document.getElementById('taskWorker2').value.trim();
-            const w3 = document.getElementById('taskWorker3').value.trim();
-            const detail = document.getElementById('taskDetail').value.trim();
-            const startDate = document.getElementById('taskStartDate').value;
-            let endDate = document.getElementById('taskEndDate').value;
-            const memo = document.getElementById('taskMemo').value.trim();
+    function openTaskFormModal() {
+        if (!editingTaskId) refreshTaskWorkerSelects('', '', '');
+        document.getElementById('taskFormModal').style.display = 'flex';
+    }
 
-            if (!name || !w1) { alert('업무명과 최소 첫 번째 담당자는 필수 선택사항입니다.'); return; }
-            if (!startDate) { alert('시작일을 입력해주세요.'); return; }
-            if (!endDate) endDate = startDate;
-            if (endDate < startDate) { alert('종료일은 시작일보다 빠를 수 없습니다.'); return; }
+    function closeTaskFormModal() {
+        document.getElementById('taskFormModal').style.display = 'none';
+        if (editingTaskId) cancelEditMode();
+    }
 
-            const workers = Array.from(new Set([w1, w2, w3].filter(w => w !== '')));
+    function processTaskSubmit() {
+        const name = document.getElementById('taskName').value.trim();
+        const w1 = document.getElementById('taskWorker1').value.trim();
+        const w2 = document.getElementById('taskWorker2').value.trim();
+        const w3 = document.getElementById('taskWorker3').value.trim();
+        const detail = document.getElementById('taskDetail').value.trim();
+        const startDate = document.getElementById('taskStartDate').value;
+        let endDate = document.getElementById('taskEndDate').value;
+        const memo = document.getElementById('taskMemo').value.trim();
 
-            if (editingTaskId) {
-                const task = manualTasks.find(t => t.id === editingTaskId);
-                if (task) {
-                    task.name = name; task.workers = workers; task.detail = detail;
-                    task.startDate = startDate; task.endDate = endDate; task.memo = memo;
-                }
-                cancelEditMode();
-            } else {
-                const taskId = 'task_' + Date.now();
-                const newTask = {
-                    id: taskId, name, workers, detail: detail || '',
-                    startDate, endDate, memo: memo || '', status: 'pending', isCar: false
-                };
-                manualTasks.push(newTask);
-                document.getElementById('taskName').value = '';
-                refreshTaskWorkerSelects('', '', '');
-                document.getElementById('taskDetail').value = '';
-                document.getElementById('taskMemo').value = '';
-                document.getElementById('taskStartDate').value = selectedDateStr;
-                document.getElementById('taskEndDate').value = selectedDateStr;
+        if (!name || !w1) { alert('업무명과 최소 첫 번째 담당자는 필수 선택사항입니다.'); return; }
+        if (!startDate) { alert('시작일을 입력해주세요.'); return; }
+        if (!endDate) endDate = startDate;
+        if (endDate < startDate) { alert('종료일은 시작일보다 빠를 수 없습니다.'); return; }
+
+        const workers = Array.from(new Set([w1, w2, w3].filter(Boolean)));
+        if (editingTaskId) {
+            const task = manualTasks.find(t => t.id === editingTaskId);
+            if (task) {
+                task.name = name; task.workers = workers; task.detail = detail;
+                task.startDate = startDate; task.endDate = endDate; task.memo = memo;
             }
-            saveManualTasksToCloud();
-            closeTaskFormModal();
-        }
-
-        function enterEditMode(id) {
-            closeTaskModal();
-            const task = manualTasks.find(t => t.id === id);
-            if (!task) return;
-
-            editingTaskId = id;
-            document.getElementById('taskName').value = task.name;
-            document.getElementById('taskDetail').value = task.detail || '';
-            refreshTaskWorkerSelects(
-                task.workers[0] || '',
-                task.workers[1] || '',
-                task.workers[2] || ''
-            );
-            document.getElementById('taskStartDate').value = task.startDate;
-            document.getElementById('taskEndDate').value = task.endDate;
-            document.getElementById('taskMemo').value = task.memo || '';
-
-            document.getElementById('form-title').innerText = '✏️ 업무 정보 수정';
-            document.getElementById('form-submit-btn').innerText = '수정 완료';
-            document.getElementById('form-submit-btn').style.backgroundColor = 'var(--warning)';
-
-            if (!document.getElementById('cancelEditBtn')) {
-                const cancelBtn = document.createElement('button');
-                cancelBtn.id = 'cancelEditBtn'; cancelBtn.className = 'cancel-btn';
-                cancelBtn.innerText = '취소'; cancelBtn.onclick = cancelEditMode;
-                document.getElementById('form-actions-container').appendChild(cancelBtn);
-            }
-            openTaskFormModal();
-        }
-
-        function cancelEditMode() {
-            editingTaskId = null;
-            document.getElementById('form-title').innerText = '➕ 새 업무 등록';
-            document.getElementById('form-submit-btn').innerText = '업무 추가';
-            document.getElementById('form-submit-btn').style.backgroundColor = 'var(--primary)';
-            const cancelBtn = document.getElementById('cancelEditBtn');
-            if (cancelBtn) cancelBtn.remove();
+            cancelEditMode();
+        } else {
+            manualTasks.push({
+                id: 'task_' + Date.now(),
+                name, workers, detail, startDate, endDate, memo,
+                status: 'pending', isCar: false
+            });
             document.getElementById('taskName').value = '';
             refreshTaskWorkerSelects('', '', '');
             document.getElementById('taskDetail').value = '';
@@ -857,324 +1795,1109 @@
             document.getElementById('taskStartDate').value = selectedDateStr;
             document.getElementById('taskEndDate').value = selectedDateStr;
         }
+        saveManualTasksToCloud();
+        closeTaskFormModal();
+    }
 
-        function changeStatus(id, direction) {
-            const task = manualTasks.find(t => t.id === id);
-            if (!task) return;
-            const stages = ['pending', 'in-progress', 'completed'];
-            const currentIndex = stages.indexOf(task.status);
-            const nextIndex = currentIndex + direction;
-            if (nextIndex >= 0 && nextIndex < stages.length) {
-                task.status = stages[nextIndex];
-                saveManualTasksToCloud();
-                openTaskModal(id);
-            }
+    function enterEditMode(id) {
+        closeTaskModal();
+        const task = manualTasks.find(t => t.id === id);
+        if (!task) return;
+        editingTaskId = id;
+        document.getElementById('taskName').value = task.name;
+        document.getElementById('taskDetail').value = task.detail || '';
+        refreshTaskWorkerSelects(task.workers[0] || '', task.workers[1] || '', task.workers[2] || '');
+        document.getElementById('taskStartDate').value = task.startDate;
+        document.getElementById('taskEndDate').value = task.endDate;
+        document.getElementById('taskMemo').value = task.memo || '';
+        document.getElementById('wk-form-title').innerText = '✏️ 업무 정보 수정';
+        document.getElementById('wk-form-submit-btn').innerText = '수정 완료';
+        document.getElementById('wk-form-submit-btn').style.backgroundColor = 'var(--warning)';
+        if (!document.getElementById('wkCancelEditBtn')) {
+            const btn = document.createElement('button');
+            btn.id = 'wkCancelEditBtn';
+            btn.type = 'button';
+            btn.className = 'wk-cancel-btn';
+            btn.innerText = '취소';
+            btn.onclick = cancelEditMode;
+            document.getElementById('wk-form-actions').appendChild(btn);
         }
+        openTaskFormModal();
+    }
 
-        async function archiveManualTaskToSheet(id, btnEl) {
-            const task = manualTasks.find(t => t.id === id);
-            if (!task) return;
-
-            const statusText = task.status === 'completed' ? '완료' : (task.status === 'in-progress' ? '진행 중' : '작업 전');
-            const ok = await sendArchiveToSheet({
-                category: '일반업무',
-                name: task.name,
-                workers: task.workers || [],
-                detail: task.detail || '',
-                startDate: task.startDate || '',
-                endDate: task.endDate || '',
-                status: statusText,
-                memo: task.memo || ''
-            }, btnEl);
-
-            if (ok) {
-                manualTasks = manualTasks.filter(t => t.id !== id);
-                saveManualTasksToCloud();
-                closeTaskModal();
-                alert('일반업무가 구글 스프레드시트에 저장되었습니다.');
-            }
-        }
-
-        function deleteTask(id) {
-            if (confirm('해당 업무를 삭제하시겠습니까?')) {
-                manualTasks = manualTasks.filter(t => t.id !== id);
-                closeTaskModal();
-                if (editingTaskId === id) cancelEditMode();
-                saveManualTasksToCloud();
-            }
-        }
-
-        function renderCalendar() {
-            document.getElementById('cal-month-title').innerText = `${currentCalYear}년 ${currentCalMonth + 1}월`;
-            const container = document.getElementById('cal-days-container');
-            container.innerHTML = '';
-
-            const firstDayIndex = new Date(currentCalYear, currentCalMonth, 1).getDay();
-            const lastDay = new Date(currentCalYear, currentCalMonth + 1, 0).getDate();
-            const prevLastDay = new Date(currentCalYear, currentCalMonth, 0).getDate();
-
-            for (let i = firstDayIndex; i > 0; i--) {
-                const cell = document.createElement('div');
-                cell.className = 'cal-cell other-month';
-                cell.innerText = prevLastDay - i + 1;
-                container.appendChild(cell);
-            }
-
-            const allTasks = getAllTasks();
-
-            for (let i = 1; i <= lastDay; i++) {
-                const monthStr = String(currentCalMonth + 1).padStart(2, '0');
-                const dayStr = String(i).padStart(2, '0');
-                const dateStr = `${currentCalYear}-${monthStr}-${dayStr}`;
-
-                const cell = document.createElement('div');
-                cell.className = 'cal-cell';
-                if (dateStr === todayStr) cell.classList.add('today');
-                if (dateStr === selectedDateStr) cell.classList.add('selected');
-
-                const hasTask = allTasks.some(t => dateStr >= t.startDate && dateStr <= t.endDate);
-
-                cell.innerHTML = `<span>${i}</span>${hasTask ? '<div class="dot-indicator"></div>' : ''}`;
-                cell.onclick = () => {
-                    selectedDateStr = dateStr;
-                    currentCalYear = parseInt(dateStr.split('-')[0], 10);
-                    currentCalMonth = parseInt(dateStr.split('-')[1], 10) - 1;
-                    if (!editingTaskId) {
-                        document.getElementById('taskStartDate').value = selectedDateStr;
-                        document.getElementById('taskEndDate').value = selectedDateStr;
-                    }
-                    refreshViews();
-                };
-                container.appendChild(cell);
-            }
-
-            const totalCells = firstDayIndex + lastDay;
-            const nextDays = totalCells <= 35 ? 35 - totalCells : 42 - totalCells;
-            for (let i = 1; i <= nextDays; i++) {
-                const cell = document.createElement('div');
-                cell.className = 'cal-cell other-month';
-                cell.innerText = i;
-                container.appendChild(cell);
-            }
-        }
-
-        function changeMonth(dir) {
-            currentCalMonth += dir;
-            if (currentCalMonth > 11) { currentCalMonth = 0; currentCalYear++; }
-            else if (currentCalMonth < 0) { currentCalMonth = 11; currentCalYear--; }
-            renderCalendar();
-        }
-
-        function renderWeeklySummary() {
-            const gridContainer = document.getElementById('weekly-grid-container');
-            gridContainer.innerHTML = '';
-
-            const allTasks = getAllTasks();
-            renderWorkerFilterBar(allTasks);
-            renderCarFilterSelect();
-
-            const parts = selectedDateStr.split('-');
-            const selDate = new Date(
-                parseInt(parts[0], 10),
-                parseInt(parts[1], 10) - 1,
-                parseInt(parts[2], 10)
-            );
-            const dayOfWeek = selDate.getDay();
-            const diffToMon = selDate.getDate() - dayOfWeek + (dayOfWeek === 0 ? -6 : 1);
-            const monday = new Date(selDate.getFullYear(), selDate.getMonth(), diffToMon);
-            const sunday = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 6);
-
-            const rangeLabel = document.getElementById('week-range-label');
-            if (rangeLabel) {
-                rangeLabel.innerText = `${formatDate(monday)} ~ ${formatDate(sunday)}`;
-            }
-
-            const weekDays = ['월', '화', '수', '목', '금', '토', '일'];
-
-            for (let i = 0; i < 7; i++) {
-                const d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
-                const dStr = formatDate(d);
-
-                const dayBox = document.createElement('div');
-                dayBox.className = 'weekly-day-box';
-                if (dStr === todayStr) dayBox.classList.add('today-box');
-                if (dStr === selectedDateStr) { dayBox.style.borderWidth = '2px'; dayBox.style.borderColor = 'var(--primary)'; }
-
-                const monthDay = `${d.getMonth() + 1}/${d.getDate()}`;
-                let dayHeaderHtml = `<div class="weekly-day-header" onclick="selectDateFromWeekly('${dStr}')">${weekDays[i]} (${monthDay})</div>`;
-
-                const matchingTasks = allTasks.filter(t => {
-                    const onDate = dStr >= t.startDate && dStr <= t.endDate;
-                    if (!onDate) return false;
-
-                    if (selectedCarKey !== 'all') {
-                        if (!t.isCar || t.carKey !== selectedCarKey) return false;
-                    }
-
-                    if (selectedWorker === 'all') return true;
-                    return Array.isArray(t.workers) && t.workers.includes(selectedWorker);
-                });
-
-                let tasksHtml = '';
-
-                if (matchingTasks.length === 0) {
-                    tasksHtml = `<div style="font-size:11px; color:#9ca3af; text-align:center; margin-top:20px;">업무 없음</div>`;
-                } else {
-                    matchingTasks.forEach(t => {
-                        let statusBadge = t.status === 'completed' ? '✅ 완료' : (t.status === 'in-progress' ? '🔄 진행중' : '⏳ 대기');
-                        let clickAction = t.isCar ? `openCarTaskModal('${t.id}')` : `openTaskModal('${t.id}')`;
-
-                        tasksHtml += `
-                            <div class="weekly-task-item ${t.status}" onclick="${clickAction}" title="클릭하여 상세 보기 및 시트 저장">
-                                <span class="task-name-text">${escapeHtml(t.name)}</span>
-                                <span class="task-status-badge">${statusBadge}</span>
-                            </div>
-                        `;
-                    });
-                }
-
-                dayBox.innerHTML = dayHeaderHtml + tasksHtml;
-                gridContainer.appendChild(dayBox);
-            }
-        }
-
-        function selectDateFromWeekly(dStr) {
-            selectedDateStr = dStr;
-            currentCalYear = parseInt(dStr.split('-')[0], 10);
-            currentCalMonth = parseInt(dStr.split('-')[1], 10) - 1;
-            if (!editingTaskId) {
-                document.getElementById('taskStartDate').value = selectedDateStr;
-                document.getElementById('taskEndDate').value = selectedDateStr;
-            }
-            refreshViews();
-        }
-
-        function openTaskModal(id) {
-            const task = manualTasks.find(t => t.id === id);
-            if (!task) return;
-
-            document.getElementById('modalTaskTitle').innerText = task.name;
-            let statusText = task.status === 'completed' ? '완료' : (task.status === 'in-progress' ? '진행 중' : '작업 전');
-
-            let badgesHtml = '<div class="worker-badges-container">';
-            if (task.workers) task.workers.forEach(w => badgesHtml += `<span class="worker-badge" style="${getWorkerColor(w)}">${escapeHtml(w)}</span>`);
-            badgesHtml += '</div>';
-
-            document.getElementById('modalTaskBody').innerHTML = `
-                <div class="card-detail-row"><span class="card-detail-label">구분</span><span class="card-detail-value">일반업무</span></div>
-                <div class="card-detail-row"><span class="card-detail-label">상태</span><span class="card-detail-value"><strong>${statusText}</strong></span></div>
-                <div class="card-detail-row"><span class="card-detail-label">담당자</span><div class="card-detail-value">${badgesHtml}</div></div>
-                ${task.detail ? `<div class="card-detail-row"><span class="card-detail-label">세부사항</span><span class="card-detail-value">${escapeHtml(task.detail)}</span></div>` : ''}
-                ${task.memo ? `<div class="card-detail-row"><span class="card-detail-label">비고</span><span class="card-detail-value">${escapeHtml(task.memo)}</span></div>` : ''}
-                <div class="card-detail-row"><span class="card-detail-label">기간</span><span class="card-detail-value">${task.startDate} ~ ${task.endDate}</span></div>
-            `;
-
-            let actionButtons = task.status === 'pending' ? `<button onclick="changeStatus('${task.id}', 1)">시작 ▶</button>` :
-                                (task.status === 'in-progress' ? `<button onclick="changeStatus('${task.id}', -1)">◀ 이전</button><button onclick="changeStatus('${task.id}', 1)">완료 ▶</button>` :
-                                `<button onclick="changeStatus('${task.id}', -1)">◀ 재작업</button>`);
-
-            document.getElementById('modalTaskFooter').innerHTML = `
-                <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                    ${actionButtons}
-                    <button class="edit-btn" onclick="enterEditMode('${task.id}')">수정</button>
-                    <button class="sheet-save-btn" onclick="archiveManualTaskToSheet('${task.id}', this)">📦 시트 저장</button>
-                </div>
-                <button class="delete-btn" onclick="deleteTask('${task.id}')">삭제</button>
-            `;
-            document.getElementById('taskModal').style.display = 'flex';
-        }
-
-        function closeTaskModal() { document.getElementById('taskModal').style.display = 'none'; }
-
-        function openCarTaskModal(carTaskId) {
-            const carTask = getAllTasks().find(t => t.id === carTaskId && t.isCar);
-            if (!carTask) return;
-
-            document.getElementById('modalCarTaskTitle').innerText = carTask.name;
-            let badgesHtml = '<div class="worker-badges-container">';
-            if (carTask.workers) carTask.workers.forEach(w => badgesHtml += `<span class="worker-badge" style="${getWorkerColor(w)}">${escapeHtml(w)}</span>`);
-            badgesHtml += '</div>';
-
-            document.getElementById('modalCarTaskBody').innerHTML = `
-                <div class="card-detail-row"><span class="card-detail-label">차량</span><span class="card-detail-value">${escapeHtml(carTask.carModel || '')} (${escapeHtml(carTask.carNumber || '')})</span></div>
-                <div class="card-detail-row"><span class="card-detail-label">공정</span><span class="card-detail-value">${escapeHtml(carTask.processName || '')}</span></div>
-                <div class="card-detail-row"><span class="card-detail-label">상태</span><span class="card-detail-value"><strong>${escapeHtml(carTask.statusLabel || '')}</strong></span></div>
-                <div class="card-detail-row"><span class="card-detail-label">담당자</span><div class="card-detail-value">${badgesHtml}</div></div>
-                ${carTask.detail ? `<div class="card-detail-row"><span class="card-detail-label">세부사항</span><span class="card-detail-value">${escapeHtml(carTask.detail)}</span></div>` : ''}
-                <div class="card-detail-row"><span class="card-detail-label">기한</span><span class="card-detail-value">${carTask.startDate}</span></div>
-            `;
-
-            window.__selectedCarArchiveTask = carTask;
-
-            document.getElementById('modalCarTaskFooter').innerHTML = `
-                <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                    <button class="edit-btn" onclick="window.location.href='campingcar.html'">🚐 현황판 이동</button>
-                    <button class="sheet-save-btn" onclick="archiveCarTaskToSheet(this)">📦 공정 저장</button>
-                    <button class="sheet-save-btn" onclick="archiveCarStatusToSheet(this)">🚐 현황 저장</button>
-                </div>
-                <button onclick="closeCarTaskModal()">닫기</button>
-            `;
-            document.getElementById('carTaskModal').style.display = 'flex';
-        }
-
-        function closeCarTaskModal() {
-            document.getElementById('carTaskModal').style.display = 'none';
-            window.__selectedCarArchiveTask = null;
-        }
-
-        async function archiveCarTaskToSheet(btnEl) {
-            const carTask = window.__selectedCarArchiveTask;
-            if (!carTask) return;
-
-            const ok = await sendArchiveToSheet({
-                category: '캠핑카공정',
-                name: carTask.name,
-                workers: carTask.workers || ['공장팀'],
-                detail: carTask.detail || '',
-                startDate: carTask.startDate || '',
-                endDate: carTask.endDate || '',
-                status: carTask.statusLabel || '',
-                memo: carTask.memo || ''
-            }, btnEl);
-
-            if (ok) {
-                closeCarTaskModal();
-                alert('캠핑카 공정 일정이 구글 스프레드시트에 기록되었습니다.');
-            }
-        }
-
-        async function archiveCarStatusToSheet(btnEl) {
-            const carTask = window.__selectedCarArchiveTask;
-            if (!carTask || !carTask.carObj) return;
-            const car = carTask.carObj;
-
-            const ok = await sendArchiveToSheet({
-                category: '캠핑카현황',
-                name: `${car.model || ''} (${car.number || ''})`.trim(),
-                workers: Array.from(new Set(
-                    (Array.isArray(car.processes) ? car.processes : [])
-                        .map(p => p && String(p.worker || '').trim())
-                        .filter(Boolean)
-                )).join(', ') || '공장팀',
-                detail: buildCarStatusSummary(car),
-                startDate: car.createdAt || '',
-                endDate: car.shipDate || '',
-                status: car.isArchived ? '보관완료' : (carTask.statusLabel || '진행중'),
-                memo: (car.memos && (car.memos.wood || car.memos.etc)) || ''
-            }, btnEl);
-
-            if (ok) {
-                closeCarTaskModal();
-                alert('캠핑카 현황이 구글 스프레드시트에 기록되었습니다.');
-            }
-        }
-
-        function escapeHtml(str) {
-            return String(str).replace(/[&<>'"]/g, tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag));
-        }
-
+    function cancelEditMode() {
+        editingTaskId = null;
+        document.getElementById('wk-form-title').innerText = '➕ 새 업무 등록';
+        document.getElementById('wk-form-submit-btn').innerText = '업무 추가';
+        document.getElementById('wk-form-submit-btn').style.backgroundColor = 'var(--primary)';
+        const btn = document.getElementById('wkCancelEditBtn');
+        if (btn) btn.remove();
+        document.getElementById('taskName').value = '';
         refreshTaskWorkerSelects('', '', '');
-        refreshViews();
-    </script>
+        document.getElementById('taskDetail').value = '';
+        document.getElementById('taskMemo').value = '';
+        document.getElementById('taskStartDate').value = selectedDateStr;
+        document.getElementById('taskEndDate').value = selectedDateStr;
+    }
+
+    function wkChangeTaskStatus(id, direction) {
+        const task = manualTasks.find(t => t.id === id);
+        if (!task) return;
+        const stages = ['pending', 'in-progress', 'completed'];
+        const nextIdx = stages.indexOf(task.status) + direction;
+        if (nextIdx >= 0 && nextIdx < stages.length) {
+            task.status = stages[nextIdx];
+            saveManualTasksToCloud();
+            openTaskModal(id);
+        }
+    }
+
+    async function archiveManualTaskToSheet(id, btnEl) {
+        const task = manualTasks.find(t => t.id === id);
+        if (!task) return;
+        const statusText = task.status === 'completed' ? '완료' : (task.status === 'in-progress' ? '진행 중' : '작업 전');
+        const ok = await sendArchiveToSheet({
+            category: '일반업무',
+            name: task.name,
+            workers: task.workers || [],
+            detail: task.detail || '',
+            startDate: task.startDate || '',
+            endDate: task.endDate || '',
+            status: statusText,
+            memo: task.memo || ''
+        }, btnEl);
+        if (ok) {
+            manualTasks = manualTasks.filter(t => t.id !== id);
+            saveManualTasksToCloud();
+            closeTaskModal();
+            alert('일반업무가 구글 스프레드시트에 저장되었습니다.');
+        }
+    }
+
+    function deleteTask(id) {
+        if (confirm('해당 업무를 삭제하시겠습니까?')) {
+            manualTasks = manualTasks.filter(t => t.id !== id);
+            closeTaskModal();
+            if (editingTaskId === id) cancelEditMode();
+            saveManualTasksToCloud();
+        }
+    }
+
+    function renderCalendar() {
+        document.getElementById('wk-cal-month-title').innerText = `${currentCalYear}년 ${currentCalMonth + 1}월`;
+        const container = document.getElementById('wk-cal-days-container');
+        container.innerHTML = '';
+
+        const firstDayIndex = new Date(currentCalYear, currentCalMonth, 1).getDay();
+        const lastDay = new Date(currentCalYear, currentCalMonth + 1, 0).getDate();
+        const prevLastDay = new Date(currentCalYear, currentCalMonth, 0).getDate();
+
+        for (let i = firstDayIndex; i > 0; i--) {
+            const cell = document.createElement('div');
+            cell.className = 'wk-cal-cell other-month';
+            cell.innerText = prevLastDay - i + 1;
+            container.appendChild(cell);
+        }
+
+        const allTasks = getAllTasks();
+        for (let i = 1; i <= lastDay; i++) {
+            const dateStr = `${currentCalYear}-${String(currentCalMonth + 1).padStart(2, '0')}-${String(i).padStart(2, '0')}`;
+            const cell = document.createElement('div');
+            cell.className = 'wk-cal-cell';
+            if (dateStr === todayStr) cell.classList.add('today');
+            if (dateStr === selectedDateStr) cell.classList.add('selected');
+            const hasTask = allTasks.some(t => dateStr >= t.startDate && dateStr <= t.endDate);
+            cell.innerHTML = `<span>${i}</span>${hasTask ? '<div class="wk-dot-indicator"></div>' : ''}`;
+            cell.onclick = () => selectDateFromWeekly(dateStr);
+            container.appendChild(cell);
+        }
+
+        const totalCells = firstDayIndex + lastDay;
+        const nextDays = totalCells <= 35 ? 35 - totalCells : 42 - totalCells;
+        for (let i = 1; i <= nextDays; i++) {
+            const cell = document.createElement('div');
+            cell.className = 'wk-cal-cell other-month';
+            cell.innerText = i;
+            container.appendChild(cell);
+        }
+    }
+
+    function wkChangeMonth(dir) {
+        currentCalMonth += dir;
+        if (currentCalMonth > 11) { currentCalMonth = 0; currentCalYear++; }
+        else if (currentCalMonth < 0) { currentCalMonth = 11; currentCalYear--; }
+        renderCalendar();
+    }
+
+    function renderWeeklySummary() {
+        const gridContainer = document.getElementById('wk-weekly-grid-container');
+        gridContainer.innerHTML = '';
+
+        const allTasks = getAllTasks();
+        renderWorkerFilterBar(allTasks);
+        renderCarFilterSelect();
+
+        const parts = selectedDateStr.split('-');
+        const selDate = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+        const dayOfWeek = selDate.getDay();
+        const diffToMon = selDate.getDate() - dayOfWeek + (dayOfWeek === 0 ? -6 : 1);
+        const monday = new Date(selDate.getFullYear(), selDate.getMonth(), diffToMon);
+        const sunday = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 6);
+
+        const rangeLabel = document.getElementById('wk-week-range-label');
+        if (rangeLabel) rangeLabel.innerText = `${formatDate(monday)} ~ ${formatDate(sunday)}`;
+
+        const weekDays = ['월', '화', '수', '목', '금', '토', '일'];
+        for (let i = 0; i < 7; i++) {
+            const d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
+            const dStr = formatDate(d);
+            const dayBox = document.createElement('div');
+            dayBox.className = 'wk-day-box';
+            if (dStr === todayStr) dayBox.classList.add('today-box');
+            if (dStr === selectedDateStr) { dayBox.style.borderWidth = '2px'; dayBox.style.borderColor = 'var(--primary)'; }
+
+            const matchingTasks = allTasks.filter(t => {
+                if (!(dStr >= t.startDate && dStr <= t.endDate)) return false;
+                if (selectedCarKey !== 'all' && (!t.isCar || t.carKey !== selectedCarKey)) return false;
+                if (selectedWorker === 'all') return true;
+                return Array.isArray(t.workers) && t.workers.includes(selectedWorker);
+            });
+
+            let tasksHtml = '';
+            if (matchingTasks.length === 0) {
+                tasksHtml = `<div style="font-size:11px; color:#9ca3af; text-align:center; margin-top:20px;">업무 없음</div>`;
+            } else {
+                matchingTasks.forEach(t => {
+                    const statusBadge = t.status === 'completed' ? '✅ 완료' : (t.status === 'in-progress' ? '🔄 진행중' : '⏳ 대기');
+                    const clickAction = t.isCar ? `openCarTaskModal('${t.id}')` : `openTaskModal('${t.id}')`;
+                    tasksHtml += `
+                        <div class="wk-task-item ${t.status}" onclick="${clickAction}">
+                            <span class="wk-task-name">${escapeHtml(t.name)}</span>
+                            <span class="wk-task-badge">${statusBadge}</span>
+                        </div>
+                    `;
+                });
+            }
+
+            dayBox.innerHTML = `<div class="wk-day-header" onclick="selectDateFromWeekly('${dStr}')">${weekDays[i]} (${d.getMonth() + 1}/${d.getDate()})</div>${tasksHtml}`;
+            gridContainer.appendChild(dayBox);
+        }
+    }
+
+    function selectDateFromWeekly(dStr) {
+        selectedDateStr = dStr;
+        currentCalYear = parseInt(dStr.split('-')[0], 10);
+        currentCalMonth = parseInt(dStr.split('-')[1], 10) - 1;
+        if (!editingTaskId) {
+            document.getElementById('taskStartDate').value = selectedDateStr;
+            document.getElementById('taskEndDate').value = selectedDateStr;
+        }
+        refreshAll();
+    }
+
+    function openTaskModal(id) {
+        const task = manualTasks.find(t => t.id === id);
+        if (!task) return;
+        document.getElementById('modalTaskTitle').innerText = task.name;
+        const statusText = task.status === 'completed' ? '완료' : (task.status === 'in-progress' ? '진행 중' : '작업 전');
+        let badgesHtml = '<div class="wk-worker-badges">';
+        if (task.workers) task.workers.forEach(w => { badgesHtml += `<span class="wk-worker-badge" style="${getWorkerColor(w)}">${escapeHtml(w)}</span>`; });
+        badgesHtml += '</div>';
+
+        document.getElementById('modalTaskBody').innerHTML = `
+            <div class="wk-detail-row"><span class="wk-detail-label">구분</span><span class="wk-detail-value">일반업무</span></div>
+            <div class="wk-detail-row"><span class="wk-detail-label">상태</span><span class="wk-detail-value"><strong>${statusText}</strong></span></div>
+            <div class="wk-detail-row"><span class="wk-detail-label">담당자</span><div class="wk-detail-value">${badgesHtml}</div></div>
+            ${task.detail ? `<div class="wk-detail-row"><span class="wk-detail-label">세부사항</span><span class="wk-detail-value">${escapeHtml(task.detail)}</span></div>` : ''}
+            ${task.memo ? `<div class="wk-detail-row"><span class="wk-detail-label">비고</span><span class="wk-detail-value">${escapeHtml(task.memo)}</span></div>` : ''}
+            <div class="wk-detail-row"><span class="wk-detail-label">기간</span><span class="wk-detail-value">${task.startDate} ~ ${task.endDate}</span></div>
+        `;
+
+        const actionButtons = task.status === 'pending'
+            ? `<button type="button" onclick="wkChangeTaskStatus('${task.id}', 1)">시작 ▶</button>`
+            : (task.status === 'in-progress'
+                ? `<button type="button" onclick="wkChangeTaskStatus('${task.id}', -1)">◀ 이전</button><button type="button" onclick="wkChangeTaskStatus('${task.id}', 1)">완료 ▶</button>`
+                : `<button type="button" onclick="wkChangeTaskStatus('${task.id}', -1)">◀ 재작업</button>`);
+
+        document.getElementById('modalTaskFooter').innerHTML = `
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                ${actionButtons}
+                <button type="button" class="wk-edit-btn" onclick="enterEditMode('${task.id}')">수정</button>
+                <button type="button" class="wk-sheet-btn" onclick="archiveManualTaskToSheet('${task.id}', this)">📦 시트 저장</button>
+            </div>
+            <button type="button" class="wk-del-btn" onclick="deleteTask('${task.id}')">삭제</button>
+        `;
+        document.getElementById('taskModal').style.display = 'flex';
+    }
+
+    function closeTaskModal() { document.getElementById('taskModal').style.display = 'none'; }
+
+    function openCarTaskModal(carTaskId) {
+        const carTask = getAllTasks().find(t => t.id === carTaskId && t.isCar);
+        if (!carTask) return;
+        document.getElementById('modalCarTaskTitle').innerText = carTask.name;
+        let badgesHtml = '<div class="wk-worker-badges">';
+        if (carTask.workers) carTask.workers.forEach(w => { badgesHtml += `<span class="wk-worker-badge" style="${getWorkerColor(w)}">${escapeHtml(w)}</span>`; });
+        badgesHtml += '</div>';
+
+        document.getElementById('modalCarTaskBody').innerHTML = `
+            <div class="wk-detail-row"><span class="wk-detail-label">차량</span><span class="wk-detail-value">${escapeHtml(carTask.carModel || '')} (${escapeHtml(carTask.carNumber || '')})</span></div>
+            <div class="wk-detail-row"><span class="wk-detail-label">공정</span><span class="wk-detail-value">${escapeHtml(carTask.processName || '')}</span></div>
+            <div class="wk-detail-row"><span class="wk-detail-label">상태</span><span class="wk-detail-value"><strong>${escapeHtml(carTask.statusLabel || '')}</strong></span></div>
+            <div class="wk-detail-row"><span class="wk-detail-label">담당자</span><div class="wk-detail-value">${badgesHtml}</div></div>
+            ${carTask.detail ? `<div class="wk-detail-row"><span class="wk-detail-label">세부사항</span><span class="wk-detail-value">${escapeHtml(carTask.detail)}</span></div>` : ''}
+            <div class="wk-detail-row"><span class="wk-detail-label">기한</span><span class="wk-detail-value">${carTask.startDate}</span></div>
+        `;
+        window.__selectedCarArchiveTask = carTask;
+        document.getElementById('modalCarTaskFooter').innerHTML = `
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="wk-edit-btn" onclick="closeCarTaskModal(); switchMainTab('car');">🚐 현황판 탭</button>
+                <button type="button" class="wk-sheet-btn" onclick="archiveCarTaskToSheet(this)">📦 공정 저장</button>
+                <button type="button" class="wk-sheet-btn" onclick="archiveCarStatusToSheet(this)">🚐 현황 저장</button>
+            </div>
+            <button type="button" onclick="closeCarTaskModal()">닫기</button>
+        `;
+        document.getElementById('carTaskModal').style.display = 'flex';
+    }
+
+    function closeCarTaskModal() {
+        document.getElementById('carTaskModal').style.display = 'none';
+        window.__selectedCarArchiveTask = null;
+    }
+
+    async function archiveCarTaskToSheet(btnEl) {
+        const carTask = window.__selectedCarArchiveTask;
+        if (!carTask) return;
+        const ok = await sendArchiveToSheet({
+            category: '캠핑카공정',
+            name: carTask.name,
+            workers: carTask.workers || ['공장팀'],
+            detail: carTask.detail || '',
+            startDate: carTask.startDate || '',
+            endDate: carTask.endDate || '',
+            status: carTask.statusLabel || '',
+            memo: carTask.memo || ''
+        }, btnEl);
+        if (ok) { closeCarTaskModal(); alert('캠핑카 공정 일정이 구글 스프레드시트에 기록되었습니다.'); }
+    }
+
+    async function archiveCarStatusToSheet(btnEl) {
+        const carTask = window.__selectedCarArchiveTask;
+        if (!carTask || !carTask.carObj) return;
+        const car = carTask.carObj;
+        const ok = await sendArchiveToSheet({
+            category: '캠핑카현황',
+            name: `${car.model || ''} (${car.number || ''})`.trim(),
+            workers: Array.from(new Set((Array.isArray(car.processes) ? car.processes : []).map(p => p && String(p.worker || '').trim()).filter(Boolean))).join(', ') || '공장팀',
+            detail: buildCarStatusSummary(car),
+            startDate: car.createdAt || '',
+            endDate: car.shipDate || '',
+            status: car.isArchived ? '보관완료' : (carTask.statusLabel || '진행중'),
+            memo: (car.memos && (car.memos.wood || car.memos.etc)) || ''
+        }, btnEl);
+        if (ok) { closeCarTaskModal(); alert('캠핑카 현황이 구글 스프레드시트에 기록되었습니다.'); }
+    }
+
+    /* ================= 캠핑카 생산 현황판 로직 ================= */
+    function saveOrdersToCloud() {
+        carsRef.set(savedCarsOrFactoryCars());
+    }
+
+    function savedCarsOrFactoryCars() {
+        return factoryCars;
+    }
+
+    function filterCars(status, btnElement) {
+        currentCarFilter = status;
+        document.querySelectorAll('.cc-filter-btn').forEach(btn => btn.classList.remove('active'));
+        if (btnElement) btnElement.classList.add('active');
+        renderCarCards();
+    }
+
+    function toggleProcessSection(carIndex, event) {
+        if (event) event.stopPropagation();
+        if (openProcessSections.has(carIndex)) openProcessSections.delete(carIndex);
+        else openProcessSections.add(carIndex);
+        renderCarCards();
+    }
+
+    function getProcessProgressInfo(car) {
+        const total = PROCESS_LIST.length;
+        const list = car && Array.isArray(car.processes) ? car.processes : [];
+        let doneCount = 0;
+        const inProgressNames = [];
+        let nextPendingName = '';
+
+        PROCESS_LIST.forEach((procName, idx) => {
+            const st = list[idx] && list[idx].statusText ? list[idx].statusText : '대기중';
+            if (st === '완료') doneCount++;
+            else if (st === '진행중') inProgressNames.push(procName);
+            else if (!nextPendingName) nextPendingName = procName;
+        });
+
+        const percent = Math.round((doneCount / total) * 100);
+        let stageText = '';
+        if (doneCount === total) stageText = '전 공정 완료 (8/8)';
+        else if (inProgressNames.length > 0) stageText = `진행중: ${inProgressNames.join(', ')}`;
+        else stageText = `다음 대기: ${nextPendingName || PROCESS_LIST[0]}`;
+
+        return { doneCount, total, percent, stageText };
+    }
+
+    function initRegisterProcessInputs() {
+        const container = document.getElementById('cc-register-process-container');
+        if (!container) return;
+        container.innerHTML = PROCESS_LIST.map((procName, index) => `
+            <div class="cc-process-input-row">
+                <label>${procName}</label>
+                <div class="cc-process-inputs-grid">
+                    <select id="regWorker_${index}" style="flex:1;">${buildWorkerOptionsHtml('', '담당자 선택')}</select>
+                    <input type="date" id="regDate_${index}" style="flex:1.2;">
+                </div>
+                <input type="text" id="regDesc_${index}" placeholder="해당 공정 세부사항 (예: 주의사항 등)" style="width:100%; padding:6px; font-size:12px; margin-top:3px;">
+            </div>
+        `).join('');
+        regFiles = [];
+        renderFileTags('reg');
+    }
+
+    function refreshRegisterProcessSelects() {
+        PROCESS_LIST.forEach((_, idx) => {
+            const sel = document.getElementById(`regWorker_${idx}`);
+            if (sel) sel.innerHTML = buildWorkerOptionsHtml(sel.value, '담당자 선택');
+        });
+    }
+
+    function refreshEditProcessSelects() {
+        PROCESS_LIST.forEach((_, idx) => {
+            const sel = document.getElementById(`editWorker_${idx}`);
+            if (sel) sel.innerHTML = buildWorkerOptionsHtml(sel.value, '담당자 선택');
+        });
+    }
+
+    function saveAndPush(category, value) {
+        if (!value) return;
+        let list = recentValues[category] || [];
+        list = list.filter(item => item !== value);
+        list.unshift(value);
+        if (list.length > 5) list.pop();
+        recentValues[category] = list;
+        localStorage.setItem('recent_' + category, JSON.stringify(list));
+    }
+
+    function updateDatalists() {
+        const modelDl = document.getElementById('cc-car-model-list');
+        const numDl = document.getElementById('cc-car-number-list');
+        if (modelDl) modelDl.innerHTML = (recentValues.carModel || []).map(v => `<option value="${escapeHtml(v)}"></option>`).join('');
+        if (numDl) numDl.innerHTML = (recentValues.carNumber || []).map(v => `<option value="${escapeHtml(v)}"></option>`).join('');
+    }
+
+    function handleFileChange(input, type) {
+        const files = input.files;
+        if (!files || files.length === 0) return;
+        const target = type === 'reg' ? regFiles : editFiles;
+        Array.from(files).forEach(file => {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                target.push({ name: file.name, data: e.target.result });
+                renderFileTags(type);
+            };
+            reader.readAsDataURL(file);
+        });
+        input.value = '';
+    }
+
+    function removeFileItem(type, index) {
+        const target = type === 'reg' ? regFiles : editFiles;
+        target.splice(index, 1);
+        renderFileTags(type);
+    }
+
+    function renderFileTags(type) {
+        const countEl = document.getElementById(type === 'reg' ? 'cc-reg-file-count' : 'editFileCount');
+        const tagBox = document.getElementById(type === 'reg' ? 'cc-reg-file-tag-box' : 'editFileTagBox');
+        const target = type === 'reg' ? regFiles : editFiles;
+        if (countEl) countEl.innerText = `${target.length}개 선택됨`;
+        if (tagBox) {
+            tagBox.innerHTML = target.map((f, idx) => `
+                <div class="cc-file-tag">
+                    <span>📁 ${escapeHtml(f.name)}</span>
+                    <button type="button" onclick="removeFileItem('${type}', ${idx})">✕</button>
+                </div>
+            `).join('');
+        }
+    }
+
+    function renderCarCards() {
+        const container = document.getElementById('cc-car-card-list');
+        if (!container) return;
+        container.innerHTML = '';
+
+        if (factoryCars.length === 0) {
+            container.innerHTML = `<div style="text-align:center; color:#777; padding:20px; font-size:13px;">등록된 차량 작업 지시가 없습니다.</div>`;
+            return;
+        }
+
+        let visibleCount = 0;
+        factoryCars.forEach((car, carIndex) => {
+            const isArchived = car.isArchived === true;
+            const allDone = isCarCompletedAll(car.processes);
+
+            if (currentCarFilter === 'archived' && !isArchived) return;
+            if (currentCarFilter !== 'archived' && isArchived) return;
+            if (currentCarFilter === 'progress' && allDone) return;
+            if (currentCarFilter === 'completed' && !allDone) return;
+
+            visibleCount++;
+            const isOpen = openCards.has(carIndex);
+            const isProcOpen = openProcessSections.has(carIndex);
+
+            let memosHtml = '';
+            if (car.memos) {
+                if (car.memos.wood) memosHtml += `<div>• <b>목재종류:</b> <span style="color:#2b8a3e; font-weight:bold;">${escapeHtml(car.memos.wood)}</span></div>`;
+                if (car.memos.bed) memosHtml += `<div>• <b>침상:</b> ${escapeHtml(car.memos.bed)}</div>`;
+                if (car.memos.side) memosHtml += `<div>• <b>사이드수납장:</b> ${escapeHtml(car.memos.side)}</div>`;
+                if (car.memos.sink) memosHtml += `<div>• <b>싱크장:</b> ${escapeHtml(car.memos.sink)}</div>`;
+                if (car.memos.etc) memosHtml += `<div>• <b>기타:</b> ${escapeHtml(car.memos.etc)}</div>`;
+            }
+            if (!memosHtml) memosHtml = '<div>특이사항 없음</div>';
+
+            let fileHtml = '파일 없음';
+            if (car.files && car.files.length > 0) {
+                fileHtml = car.files.map(fObj => `<a class="cc-download-link" href="${fObj.data}" download="${escapeHtml(fObj.name)}">📥 ${escapeHtml(fObj.name)}</a>`).join(' ');
+            }
+
+            let processHtml = '';
+            if (!Array.isArray(car.processes)) car.processes = [];
+            PROCESS_LIST.forEach((procName, pIndex) => {
+                if (!car.processes[pIndex]) {
+                    car.processes[pIndex] = { worker: '', date: '', desc: '', photos: [], statusText: '대기중', statusClass: 'btn-ready' };
+                }
+                const pData = car.processes[pIndex];
+                if (!pData.photos) pData.photos = [];
+                const photoCount = pData.photos.length;
+                const photoBtnClass = photoCount > 0 ? 'cc-photo-btn has-photo' : 'cc-photo-btn';
+                const photoBtnText = photoCount > 0 ? `📷 사진(${photoCount})` : '📷 사진추가';
+
+                processHtml += `
+                    <div class="cc-process-box">
+                        <div class="cc-process-header">
+                            <div>
+                                <span>${procName}</span>
+                                <button type="button" class="${photoBtnClass}" onclick="handleProcessPhoto(${carIndex}, ${pIndex})">${photoBtnText}</button>
+                            </div>
+                            <button type="button" class="cc-status-btn ${pData.statusClass}" onclick="ccChangeProcessStatus(${carIndex}, ${pIndex})">${pData.statusText}</button>
+                        </div>
+                        <div class="cc-process-details">
+                            <div class="cc-process-details-row">
+                                <span style="font-size:11px; color:#555; width:30px;">담당:</span>
+                                <select style="flex:1;" onchange="updateProcessField(${carIndex}, ${pIndex}, 'worker', this.value)">
+                                    ${buildWorkerOptionsHtml(pData.worker || '', '담당자 선택')}
+                                </select>
+                                <span style="font-size:11px; color:#555; width:30px;">기한:</span>
+                                <input type="date" value="${pData.date || ''}" style="width:110px;" onchange="updateProcessField(${carIndex}, ${pIndex}, 'date', this.value)">
+                            </div>
+                            <div class="cc-process-details-row">
+                                <span style="font-size:11px; color:#555; width:30px;">세부:</span>
+                                <input type="text" value="${escapeHtml(pData.desc || '')}" placeholder="세부사항 입력" style="flex:1;" onchange="updateProcessField(${carIndex}, ${pIndex}, 'desc', this.value)">
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            const progInfo = getProcessProgressInfo(car);
+            const doneClass = progInfo.doneCount === progInfo.total ? 'all-done' : '';
+            const processSectionHtml = `
+                <div class="cc-proc-wrap">
+                    <div class="cc-proc-header" onclick="toggleProcessSection(${carIndex}, event)">
+                        <div class="cc-proc-title">
+                            <span>📋 8단계 공정별 관리</span>
+                            <span style="font-size:12px; color:#475569;">${isProcOpen ? '▲ 접기' : '▼ 펼치기'}</span>
+                        </div>
+                        <span class="cc-progress-badge ${doneClass}">완료 ${progInfo.doneCount}/${progInfo.total} (${progInfo.percent}%)</span>
+                    </div>
+                    ${!isProcOpen ? `
+                        <div class="cc-collapsed-summary" onclick="toggleProcessSection(${carIndex}, event)">
+                            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                                <span style="font-size:11px; color:#475569; font-weight:600;">${escapeHtml(progInfo.stageText)}</span>
+                                <span style="font-size:11px; color:#2563eb; font-weight:bold;">클릭해 공정 보기</span>
+                            </div>
+                            <div class="cc-bar-track">
+                                <div class="cc-bar-fill ${doneClass}" style="width:${progInfo.percent}%;"></div>
+                            </div>
+                        </div>
+                    ` : `<div class="cc-proc-body">${processHtml}</div>`}
+                </div>
+            `;
+
+            let issueHtml = '';
+            if (car.issues && car.issues.length > 0) {
+                issueHtml = `<div class="cc-issue-title">🚨 이 차량 문제 보고 내역 (${car.issues.length}건)</div>` +
+                    car.issues.map((iss, issueIdx) => `
+                        <div class="cc-issue-item" onclick="openIssueModal(${carIndex}, ${issueIdx})">
+                            <b>[문제보고]</b> ${escapeHtml(iss.text)} <small style="color:#888;">(${iss.time})</small>
+                        </div>
+                    `).join('');
+            }
+
+            const statusBadge = allDone ? '<span class="badge-completed">완료</span>' : '<span class="badge-in-progress">진행중</span>';
+            const card = document.createElement('div');
+            card.className = `cc-car-card ${allDone ? 'completed' : 'in-progress'}`;
+            card.innerHTML = `
+                <div class="cc-car-header" onclick="toggleCarCard(${carIndex})">
+                    <span class="cc-car-title">🚐 ${escapeHtml(car.model)} / ${escapeHtml(car.number)} <small style="color:#666; font-weight:normal;">(등록: ${car.createdAt || '-'} / 출고: ${car.shipDate || '미정'})</small></span>
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        ${statusBadge}
+                        <span>${isOpen ? '▲' : '▼'}</span>
+                    </div>
+                </div>
+                <div class="cc-car-body ${isOpen ? 'active' : ''}">
+                    <div style="background:#f8f9fa; padding:8px; border-radius:4px; margin-bottom:8px;">
+                        <b style="color:#2b8a3e; font-size:12px;">🗂️ 가구별 세부 지시사항:</b>
+                        <div style="margin-top:4px;">${memosHtml}</div>
+                    </div>
+                    <div><b>등록날짜:</b> <strong>${car.createdAt || '-'}</strong></div>
+                    <div><b>최종 출고일:</b> <strong style="color:#d9534f;">${car.shipDate || '-'}</strong></div>
+                    <div style="margin-top:4px;"><b>CNC 가공 파일:</b><br>${fileHtml}</div>
+                    ${processSectionHtml}
+                    ${issueHtml}
+                    <div class="cc-card-footer">
+                        <button type="button" class="cc-sub-btn cc-edit-btn" onclick="openEditCarModal(${carIndex})">수정</button>
+                        <button type="button" class="cc-sub-btn cc-report-btn" onclick="openReportInputModal(${carIndex})">문제보고</button>
+                        ${allDone && !isArchived ? `<button type="button" class="cc-sub-btn cc-archive-btn" onclick="archiveCar(${carIndex})">아카이브</button>` : ''}
+                        ${isArchived ? `<button type="button" class="cc-sub-btn cc-archive-btn" onclick="unarchiveCar(${carIndex})">복원하기</button>` : ''}
+                        <button type="button" class="cc-sub-btn cc-delete-btn" onclick="deleteWorkOrder(${carIndex})">삭제</button>
+                    </div>
+                </div>
+            `;
+            container.appendChild(card);
+        });
+
+        if (visibleCount === 0) {
+            container.innerHTML = `<div style="text-align:center; color:#777; padding:20px; font-size:13px;">해당 조건에 일치하는 차량이 없습니다.</div>`;
+        }
+    }
+
+    function toggleCarCard(carIndex) {
+        if (openCards.has(carIndex)) openCards.delete(carIndex);
+        else openCards.add(carIndex);
+        renderCarCards();
+    }
+
+    function toggleRegisterForm() {
+        const body = document.getElementById('cc-register-form-body');
+        const icon = document.getElementById('cc-reg-toggle-icon');
+        const show = body.style.display === 'none' || body.style.display === '';
+        body.style.display = show ? 'block' : 'none';
+        icon.innerText = show ? '▲' : '▼';
+    }
+
+    function addWorkOrder() {
+        const model = document.getElementById('cc-car-model').value.trim();
+        const number = document.getElementById('cc-car-number').value.trim();
+        if (!model || !number) { alert('차종과 차량번호는 필수 입력 항목입니다!'); return; }
+
+        saveAndPush('carModel', model);
+        saveAndPush('carNumber', number);
+        updateDatalists();
+
+        const processesData = PROCESS_LIST.map((_, idx) => ({
+            worker: (document.getElementById(`regWorker_${idx}`)?.value || '').trim(),
+            date: document.getElementById(`regDate_${idx}`)?.value || '',
+            desc: (document.getElementById(`regDesc_${idx}`)?.value || '').trim(),
+            photos: [],
+            statusText: '대기중',
+            statusClass: 'btn-ready'
+        }));
+
+        factoryCars.push({
+            model,
+            number,
+            createdAt: document.getElementById('cc-created-at').value || '',
+            memos: {
+                wood: document.getElementById('cc-memo-wood').value.trim(),
+                bed: document.getElementById('cc-memo-bed').value.trim(),
+                side: document.getElementById('cc-memo-side').value.trim(),
+                sink: document.getElementById('cc-memo-sink').value.trim(),
+                etc: document.getElementById('cc-memo-etc').value.trim()
+            },
+            shipDate: document.getElementById('cc-ship-due-date').value || '',
+            files: regFiles,
+            processes: processesData,
+            issues: [],
+            isArchived: false
+        });
+        saveOrdersToCloud();
+
+        ['cc-car-model', 'cc-car-number', 'cc-memo-wood', 'cc-memo-bed', 'cc-memo-side', 'cc-memo-sink', 'cc-memo-etc', 'cc-ship-due-date'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.value = '';
+        });
+        document.getElementById('cc-created-at').value = todayStr;
+        initRegisterProcessInputs();
+        toggleRegisterForm();
+        alert(`[${model} / ${number}] 차량 작업 지시가 등록되었습니다.`);
+    }
+
+    function deleteWorkOrder(carIndex) {
+        if (!confirm('이 작업 지시 내역을 삭제하시겠습니까?')) return;
+        factoryCars.splice(carIndex, 1);
+        saveOrdersToCloud();
+    }
+
+    function archiveCar(carIndex) {
+        if (!confirm('이 완료된 차량을 아카이브 처리하시겠습니까?')) return;
+        factoryCars[carIndex].isArchived = true;
+        saveOrdersToCloud();
+    }
+
+    function unarchiveCar(carIndex) {
+        if (!confirm('이 차량을 메인 현황판으로 복원하시겠습니까?')) return;
+        factoryCars[carIndex].isArchived = false;
+        saveOrdersToCloud();
+    }
+
+    function updateProcessField(carIndex, procIndex, field, value) {
+        if (factoryCars[carIndex]?.processes?.[procIndex]) {
+            factoryCars[carIndex].processes[procIndex][field] = String(value).trim();
+            saveOrdersToCloud();
+        }
+    }
+
+    function ccChangeProcessStatus(carIndex, procIndex) {
+        const pData = factoryCars[carIndex]?.processes?.[procIndex];
+        if (!pData) return;
+        if (pData.statusText === '대기중') { pData.statusText = '진행중'; pData.statusClass = 'btn-ing'; }
+        else if (pData.statusText === '진행중') { pData.statusText = '완료'; pData.statusClass = 'btn-done'; }
+        else { pData.statusText = '대기중'; pData.statusClass = 'btn-ready'; }
+        saveOrdersToCloud();
+    }
+
+    function openEditCarModal(carIndex) {
+        activeEditCarIndex = carIndex;
+        const car = factoryCars[carIndex];
+        document.getElementById('editCarModelInput').value = car.model || '';
+        document.getElementById('editCarNumberInput').value = car.number || '';
+        document.getElementById('editCreatedAtInput').value = car.createdAt || '';
+        document.getElementById('editCarShipDateInput').value = car.shipDate || '';
+        document.getElementById('editMemoWood').value = car.memos?.wood || '';
+        document.getElementById('editMemoBed').value = car.memos?.bed || '';
+        document.getElementById('editMemoSide').value = car.memos?.side || '';
+        document.getElementById('editMemoSink').value = car.memos?.sink || '';
+        document.getElementById('editMemoEtc').value = car.memos?.etc || '';
+        editFiles = car.files ? [...car.files] : [];
+        renderFileTags('edit');
+
+        const editContainer = document.getElementById('editProcessContainer');
+        editContainer.innerHTML = PROCESS_LIST.map((procName, pIndex) => {
+            const pData = car.processes?.[pIndex] || { worker: '', date: '', desc: '' };
+            return `
+                <div class="cc-process-input-row">
+                    <label>${procName}</label>
+                    <div class="cc-process-inputs-grid">
+                        <select id="editWorker_${pIndex}" style="flex:1;">${buildWorkerOptionsHtml(pData.worker || '', '담당자 선택')}</select>
+                        <input type="date" id="editDate_${pIndex}" value="${pData.date || ''}" style="flex:1.2;">
+                    </div>
+                    <input type="text" id="editDesc_${pIndex}" value="${escapeHtml(pData.desc || '')}" placeholder="공정 세부사항" style="width:100%; padding:6px; font-size:12px; margin-top:3px;">
+                </div>
+            `;
+        }).join('');
+        document.getElementById('editCarModal').style.display = 'flex';
+    }
+
+    function closeEditCarModal() {
+        document.getElementById('editCarModal').style.display = 'none';
+        activeEditCarIndex = null;
+    }
+
+    function saveEditedCarInfo() {
+        const newModel = document.getElementById('editCarModelInput').value.trim();
+        const newNumber = document.getElementById('editCarNumberInput').value.trim();
+        if (!newModel || !newNumber) { alert('차종과 차량번호는 필수 입력 항목입니다!'); return; }
+
+        const car = factoryCars[activeEditCarIndex];
+        car.model = newModel;
+        car.number = newNumber;
+        car.createdAt = document.getElementById('editCreatedAtInput').value;
+        car.shipDate = document.getElementById('editCarShipDateInput').value;
+        car.files = editFiles;
+        car.memos = {
+            wood: document.getElementById('editMemoWood').value.trim(),
+            bed: document.getElementById('editMemoBed').value.trim(),
+            side: document.getElementById('editMemoSide').value.trim(),
+            sink: document.getElementById('editMemoSink').value.trim(),
+            etc: document.getElementById('editMemoEtc').value.trim()
+        };
+        if (!Array.isArray(car.processes)) car.processes = [];
+        PROCESS_LIST.forEach((_, pIndex) => {
+            if (!car.processes[pIndex]) car.processes[pIndex] = { photos: [], statusText: '대기중', statusClass: 'btn-ready' };
+            car.processes[pIndex].worker = document.getElementById(`editWorker_${pIndex}`).value.trim();
+            car.processes[pIndex].date = document.getElementById(`editDate_${pIndex}`).value;
+            car.processes[pIndex].desc = document.getElementById(`editDesc_${pIndex}`).value.trim();
+        });
+        saveOrdersToCloud();
+        closeEditCarModal();
+    }
+
+    function compressImage(file, callback) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            const img = new Image();
+            img.onload = () => {
+                const canvas = document.createElement('canvas');
+                const MAX = 800;
+                let w = img.width, h = img.height;
+                if (w > h) { if (w > MAX) { h *= MAX / w; w = MAX; } }
+                else { if (h > MAX) { w *= MAX / h; h = MAX; } }
+                canvas.width = w; canvas.height = h;
+                canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                callback(canvas.toDataURL('image/jpeg', 0.7));
+            };
+            img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function handleProcessPhoto(carIndex, pIndex) {
+        const pData = factoryCars[carIndex].processes[pIndex];
+        if (!pData.photos) pData.photos = [];
+        if (pData.photos.length > 0) openProcessPhotoModal(carIndex, pIndex, PROCESS_LIST[pIndex], pData.photos);
+        else triggerProcessPhotoUpload(carIndex, pIndex);
+    }
+
+    function triggerProcessPhotoUpload(carIndex, pIndex) {
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.accept = 'image/*';
+        input.multiple = true;
+        input.onchange = (e) => {
+            const files = e.target.files;
+            if (!files || files.length === 0) return;
+            let loaded = 0;
+            if (!factoryCars[carIndex].processes[pIndex].photos) factoryCars[carIndex].processes[pIndex].photos = [];
+            Array.from(files).forEach(file => {
+                compressImage(file, (compressed) => {
+                    factoryCars[carIndex].processes[pIndex].photos.push(compressed);
+                    loaded++;
+                    if (loaded === files.length) {
+                        saveOrdersToCloud();
+                        openProcessPhotoModal(carIndex, pIndex, PROCESS_LIST[pIndex], factoryCars[carIndex].processes[pIndex].photos);
+                    }
+                });
+            });
+        };
+        input.click();
+    }
+
+    function openProcessPhotoModal(carIndex, pIndex, procName, photosArr) {
+        document.getElementById('processModalBodyText').innerHTML = `<b>[공정명]</b> ${procName} · <b>총 ${photosArr.length}장</b>`;
+        document.getElementById('processModalPhotoContainer').innerHTML = `
+            <div class="cc-photo-grid">
+                ${photosArr.map((src, idx) => `
+                    <div class="cc-photo-card">
+                        <img src="${src}" class="cc-photo-thumb" onclick="zoomImage('${src}')">
+                        <button type="button" class="cc-photo-del" onclick="deleteProcessPhoto(${carIndex}, ${pIndex}, ${idx})">🗑️ 삭제</button>
+                    </div>
+                `).join('')}
+            </div>
+            <button type="button" onclick="triggerProcessPhotoUpload(${carIndex}, ${pIndex})" style="width:100%; background:#28a745; color:white; border:none; padding:10px; border-radius:4px; font-weight:bold; font-size:13px; margin-top:12px; cursor:pointer;">➕ 사진 추가로 첨부하기</button>
+        `;
+        document.getElementById('processPhotoModal').style.display = 'flex';
+    }
+
+    function closeProcessPhotoModal() { document.getElementById('processPhotoModal').style.display = 'none'; }
+
+    function deleteProcessPhoto(carIndex, pIndex, photoIdx) {
+        if (!confirm('이 사진을 삭제하시겠습니까?')) return;
+        factoryCars[carIndex].processes[pIndex].photos.splice(photoIdx, 1);
+        saveOrdersToCloud();
+        closeProcessPhotoModal();
+    }
+
+    function openReportInputModal(carIndex) {
+        activeReportCarIndex = carIndex;
+        tempReportPhotos = [];
+        document.getElementById('reportTextContent').value = '';
+        updateReportPhotoPreview();
+        document.getElementById('reportInputModal').style.display = 'flex';
+    }
+
+    function closeReportInputModal() {
+        document.getElementById('reportInputModal').style.display = 'none';
+        activeReportCarIndex = null;
+        tempReportPhotos = [];
+    }
+
+    function triggerReportPhotoSelect() { document.getElementById('reportPhotoHiddenInput').click(); }
+
+    function handleReportPhotoSelect(input) {
+        const files = input.files;
+        if (!files || files.length === 0) return;
+        Array.from(files).forEach(file => {
+            compressImage(file, (compressed) => {
+                tempReportPhotos.push(compressed);
+                updateReportPhotoPreview();
+            });
+        });
+        input.value = '';
+    }
+
+    function updateReportPhotoPreview() {
+        document.getElementById('reportPhotoCount').innerText = `${tempReportPhotos.length}장 선택됨`;
+        document.getElementById('reportPhotoPreviewGrid').innerHTML = tempReportPhotos.map((src, idx) => `
+            <div class="cc-photo-card">
+                <img src="${src}" class="cc-photo-thumb" onclick="zoomImage('${src}')">
+                <button type="button" class="cc-photo-del" onclick="removeTempReportPhoto(${idx})">🗑️ 취소</button>
+            </div>
+        `).join('');
+    }
+
+    function removeTempReportPhoto(idx) {
+        tempReportPhotos.splice(idx, 1);
+        updateReportPhotoPreview();
+    }
+
+    function submitReportIssue() {
+        const text = document.getElementById('reportTextContent').value.trim();
+        if (!text) { alert('문제 내용을 입력해주세요!'); return; }
+        const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        if (!factoryCars[activeReportCarIndex].issues) factoryCars[activeReportCarIndex].issues = [];
+        factoryCars[activeReportCarIndex].issues.push({ text, photos: tempReportPhotos, time: now });
+        saveOrdersToCloud();
+        closeReportInputModal();
+    }
+
+    function openIssueModal(carIndex, issueIdx) {
+        const car = factoryCars[carIndex];
+        const iss = car.issues[issueIdx];
+        const photos = iss.photos || [];
+        document.getElementById('modalBodyText').innerHTML = `<b>[대상 차량]</b> ${escapeHtml(car.model)} / ${escapeHtml(car.number)}<br><b>[보고 시각]</b> ${iss.time}<br><br><b>[내용]</b><br>${escapeHtml(iss.text)}`;
+        document.getElementById('modalBodyPhotoContainer').innerHTML = photos.length > 0
+            ? `<div class="cc-photo-grid">${photos.map(src => `<div class="cc-photo-card"><img src="${src}" class="cc-photo-thumb" onclick="zoomImage('${src}')"></div>`).join('')}</div>`
+            : '';
+        document.getElementById('issueModal').style.display = 'flex';
+    }
+
+    function closeIssueModal() { document.getElementById('issueModal').style.display = 'none'; }
+
+    function zoomImage(src) {
+        document.getElementById('zoomImg').src = src;
+        document.getElementById('zoomOverlay').style.display = 'flex';
+    }
+
+    function closeZoom() { document.getElementById('zoomOverlay').style.display = 'none'; }
+
+    function openCarArchiveModal() {
+        const container = document.getElementById('car-archive-list-container');
+        const archived = factoryCars.filter(c => c.isArchived === true);
+        let html = `
+            <div style="display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
+                <button type="button" onclick="downloadCarArchiveCSV()" style="flex:1; background:#2563eb; color:white; border:none; padding:8px 10px; border-radius:4px; font-weight:600; font-size:12px; cursor:pointer;">📥 CSV 다운로드</button>
+                <button type="button" onclick="clearAllCarArchives()" style="flex:1; background:#ef4444; color:white; border:none; padding:8px 10px; border-radius:4px; font-weight:600; font-size:12px; cursor:pointer;">🗑️ 전체 삭제</button>
+            </div>
+        `;
+        if (archived.length === 0) {
+            html += `<div style="text-align:center; color:#6b7280; padding:20px;">아카이브된 차량이 없습니다.</div>`;
+        } else {
+            factoryCars.forEach((car, index) => {
+                if (!car.isArchived) return;
+                html += `
+                    <div style="display:flex; justify-content:space-between; align-items:center; background:#f9fafb; padding:10px; border-radius:6px; border:1px solid #d1d5db; font-size:13px; margin-bottom:6px;">
+                        <div><strong>${escapeHtml(car.model)} (${escapeHtml(car.number)})</strong><br><span style="color:#6b7280; font-size:12px;">출고일: ${car.shipDate || '미정'}</span></div>
+                        <button type="button" onclick="deleteSingleCarArchive(${index})" style="background:#fee2e2; color:#dc2626; border:1px solid #fca5a5; padding:4px 8px; border-radius:4px; font-size:11px; cursor:pointer; font-weight:600;">삭제</button>
+                    </div>
+                `;
+            });
+        }
+        container.innerHTML = html;
+        document.getElementById('carArchiveModal').style.display = 'flex';
+    }
+
+    function closeCarArchiveModal() { document.getElementById('carArchiveModal').style.display = 'none'; }
+
+    function deleteSingleCarArchive(index) {
+        if (!confirm('이 아카이브 항목을 완전히 삭제하시겠습니까?')) return;
+        factoryCars.splice(index, 1);
+        saveOrdersToCloud();
+        openCarArchiveModal();
+    }
+
+    function clearAllCarArchives() {
+        if (!confirm('모든 아카이브 차량 데이터를 삭제하시겠습니까?')) return;
+        factoryCars = factoryCars.filter(c => !c.isArchived);
+        saveOrdersToCloud();
+        openCarArchiveModal();
+    }
+
+    function downloadCarArchiveCSV() {
+        const archived = factoryCars.filter(c => c.isArchived === true);
+        if (archived.length === 0) { alert('다운로드할 아카이브 데이터가 없습니다.'); return; }
+        let csv = "\uFEFF차량모델,차량번호,등록일,출고일,목재종류,침상,사이드수납장,싱크장,기타,상태\n";
+        archived.forEach(car => {
+            const cols = [
+                car.model || '', car.number || '', car.createdAt || '', car.shipDate || '',
+                car.memos?.wood || '', car.memos?.bed || '', car.memos?.side || '',
+                car.memos?.sink || '', car.memos?.etc || '', '아카이브완료'
+            ].map(v => `"${String(v).replace(/"/g, '""')}"`);
+            csv += cols.join(',') + '\n';
+        });
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `캠핑카_아카이브_${todayStr}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+    }
+
+    /* ================= 자재/소모품 관리 로직 ================= */
+    function saveMaterialsToCloud() {
+        const obj = {};
+        materialList.forEach(item => { obj[item.id] = item; });
+        materialsRef.set(obj);
+    }
+
+    function saveMaterialItem() {
+        const category = document.getElementById('mat-category').value.trim();
+        const name = document.getElementById('mat-name').value.trim();
+        const spec = document.getElementById('mat-spec').value.trim();
+        const unit = document.getElementById('mat-unit').value.trim() || '개';
+        const qty = Math.max(0, parseInt(document.getElementById('mat-qty').value, 10) || 0);
+        const minQty = Math.max(0, parseInt(document.getElementById('mat-min-qty').value, 10) || 0);
+        const note = document.getElementById('mat-note').value.trim();
+
+        if (!name || !spec) {
+            alert('자재명과 규격을 입력해 주세요.');
+            return;
+        }
+
+        if (editingMaterialId) {
+            const target = materialList.find(m => m.id === editingMaterialId);
+            if (target) {
+                target.category = category;
+                target.name = name;
+                target.spec = spec;
+                target.unit = unit;
+                target.qty = qty;
+                target.minQty = minQty;
+                target.note = note;
+            }
+        } else {
+            materialList.push({
+                id: 'mat_' + Date.now(),
+                category, name, spec, unit, qty, minQty, note
+            });
+        }
+        saveMaterialsToCloud();
+        resetMaterialForm();
+    }
+
+    function editMaterialItem(id) {
+        const item = materialList.find(m => m.id === id);
+        if (!item) return;
+        editingMaterialId = id;
+        document.getElementById('mat-category').value = item.category || '목재';
+        document.getElementById('mat-name').value = item.name || '';
+        document.getElementById('mat-spec').value = item.spec || '';
+        document.getElementById('mat-unit').value = item.unit || '개';
+        document.getElementById('mat-qty').value = item.qty ?? 0;
+        document.getElementById('mat-min-qty').value = item.minQty ?? 0;
+        document.getElementById('mat-note').value = item.note || '';
+        document.getElementById('mat-form-title').innerText = '✏️ 자재/소모품 수정';
+        document.getElementById('mat-submit-btn').innerText = '수정 저장';
+        document.getElementById('mat-cancel-btn').style.display = 'inline-block';
+    }
+
+    function resetMaterialForm() {
+        editingMaterialId = null;
+        document.getElementById('mat-form-title').innerText = '➕ 자재/소모품 등록';
+        document.getElementById('mat-submit-btn').innerText = '자재 등록';
+        document.getElementById('mat-cancel-btn').style.display = 'none';
+        ['mat-name', 'mat-spec', 'mat-unit', 'mat-note'].forEach(id => {
+            document.getElementById(id).value = '';
+        });
+        document.getElementById('mat-qty').value = '0';
+        document.getElementById('mat-min-qty').value = '0';
+    }
+
+    function adjustMaterialQty(id, delta) {
+        const item = materialList.find(m => m.id === id);
+        if (!item) return;
+        item.qty = Math.max(0, (parseInt(item.qty, 10) || 0) + delta);
+        saveMaterialsToCloud();
+    }
+
+    function deleteMaterialItem(id) {
+        if (!confirm('이 자재 항목을 삭제하시겠습니까?')) return;
+        materialList = materialList.filter(m => m.id !== id);
+        if (editingMaterialId === id) resetMaterialForm();
+        saveMaterialsToCloud();
+    }
+
+    function setMaterialCategoryFilter(cat, btnEl) {
+        currentMatCategory = cat;
+        document.querySelectorAll('.mat-cat-btn').forEach(b => b.classList.remove('active'));
+        if (btnEl) btnEl.classList.add('active');
+        renderMaterials();
+    }
+
+    function renderMaterials() {
+        const tbody = document.getElementById('mat-table-body');
+        if (!tbody) return;
+        const q = (document.getElementById('mat-search-input')?.value || '').trim().toLowerCase();
+
+        const filtered = materialList.filter(m => {
+            if (!m) return false;
+            if (currentMatCategory !== 'all' && m.category !== currentMatCategory) return false;
+            if (!q) return true;
+            return `${m.category || ''} ${m.name || ''} ${m.spec || ''} ${m.note || ''}`.toLowerCase().includes(q);
+        });
+
+        if (filtered.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#6b7280; padding:20px;">등록된 자재/소모품이 없습니다.</td></tr>`;
+            return;
+        }
+
+        tbody.innerHTML = filtered.map(m => {
+            const qty = parseInt(m.qty, 10) || 0;
+            const minQty = parseInt(m.minQty, 10) || 0;
+            const isLow = minQty > 0 && qty <= minQty;
+            const catClass = `cat-${m.category || '소모품'}`;
+            return `
+                <tr>
+                    <td><span class="cat-pill ${escapeHtml(catClass)}">${escapeHtml(m.category || '기타')}</span></td>
+                    <td><strong>${escapeHtml(m.name || '')}</strong></td>
+                    <td>${escapeHtml(m.spec || '')}</td>
+                    <td>
+                        <span class="qty-badge ${isLow ? 'low' : ''}">${qty} ${escapeHtml(m.unit || '개')}</span>
+                        <span class="mat-qty-btns">
+                            <button type="button" class="mat-mini-btn" onclick="adjustMaterialQty('${m.id}', -1)">-1</button>
+                            <button type="button" class="mat-mini-btn" onclick="adjustMaterialQty('${m.id}', 1)">+1</button>
+                        </span>
+                    </td>
+                    <td>${escapeHtml(m.note || '')}</td>
+                    <td style="white-space:nowrap;">
+                        <button type="button" class="mat-mini-btn" onclick="editMaterialItem('${m.id}')">수정</button>
+                        <button type="button" class="mat-mini-btn del" onclick="deleteMaterialItem('${m.id}')">삭제</button>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    function escapeHtml(str) {
+        return String(str).replace(/[&<>'"]/g, tag => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+        }[tag] || tag));
+    }
+
+    updateDatalists();
+    initRegisterProcessInputs();
+    refreshTaskWorkerSelects('', '', '');
+    switchMainTab(localStorage.getItem('active_main_tab') || 'weekly');
+    refreshAll();
+</script>
 </body>
 </html>
