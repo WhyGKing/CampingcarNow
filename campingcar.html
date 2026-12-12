@@ -12,9 +12,23 @@
         .section { margin-bottom: 20px; padding: 12px; background: #f9f9f9; border-radius: 6px; border: 1px solid #ddd; }
         .section h3 { font-size: 15px; margin-top: 0; color: #007bff; }
         .form-group { margin-bottom: 10px; }
-        label { display: block; font-weight: bold; font-size: 12px; margin-bottom: 3px; color: #555; }
-        input, select, textarea { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-size: 14px; background: white; }
+        .form-group:last-child { margin-bottom: 0; }
+        label { display: block; font-weight: bold; font-size: 12px; margin-bottom: 4px; color: #4b5563; }
+        input, select, textarea { width: 100%; padding: 9px 10px; border: 1px solid #cbd5e1; border-radius: 4px; box-sizing: border-box; font-size: 14px; background: white; }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12); }
+
+        .form-block { border-radius: 8px; padding: 12px; margin-bottom: 14px; border: 1px solid #cbd5e1; background: #ffffff; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
+        .form-block-basic { border-left: 5px solid #2563eb; }
+        .form-block-furniture { border-left: 5px solid #16a34a; }
+        .form-block-process { border-left: 5px solid #4f46e5; }
+
+        .form-block-header { display: flex; justify-content: space-between; align-items: center; padding: 7px 10px; border-radius: 6px; margin-bottom: 12px; font-size: 13px; font-weight: bold; }
+        .form-block-basic .form-block-header { background: #eff6ff; color: #1d4ed8; border-bottom: 1px solid #bfdbfe; }
+        .form-block-furniture .form-block-header { background: #f0fdf4; color: #15803d; border-bottom: 1px solid #bbf7d0; }
+        .form-block-process .form-block-header { background: #eef2ff; color: #4338ca; border-bottom: 1px solid #c7d2fe; }
         
+        .nav-schedule-btn { background-color: #2563eb; color: white; border: none; padding: 6px 10px; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: 600; }
+        .nav-schedule-btn:hover { background-color: #1d4ed8; }
         .archive-btn-header { background-color: #4b5563; color: white; border: none; padding: 6px 10px; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: 600; }
         .worker-manage-btn-header { background-color: #0f766e; color: white; border: none; padding: 6px 10px; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: 600; }
 
@@ -22,15 +36,16 @@
         .filter-btn { padding: 6px 12px; border: 1px solid #ccc; background: #f8f9fa; border-radius: 4px; cursor: pointer; font-size: 13px; font-weight: bold; white-space: nowrap; }
         .filter-btn.active { background: #007bff; color: white; border-color: #007bff; }
 
-        .furniture-input-box { background: #fff; border: 1px solid #ced4da; border-radius: 6px; padding: 10px; margin-bottom: 8px; }
-        .furniture-input-box label { color: #2b8a3e; font-size: 13px; margin-bottom: 4px; }
+        .furniture-input-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 8px 10px; margin-bottom: 8px; }
+        .furniture-input-box:last-child { margin-bottom: 0; }
+        .furniture-input-box label { color: #166534; font-size: 12px; margin-bottom: 4px; }
 
-        .process-input-row { background: #fff; border: 1px solid #e2e8f0; border-radius: 6px; padding: 8px; margin-bottom: 6px; display: flex; flex-direction: column; gap: 5px; }
-        .process-input-row label { font-size: 12px; color: #333; font-weight: bold; margin: 0; }
+        .process-input-row { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 8px; margin-bottom: 6px; display: flex; flex-direction: column; gap: 5px; }
+        .process-input-row label { font-size: 12px; color: #312e81; font-weight: bold; margin: 0; }
         .process-inputs-grid { display: flex; gap: 5px; }
         .process-inputs-grid input, .process-inputs-grid select { padding: 6px; font-size: 12px; }
 
-        button.action-btn { width: 100%; background: #007bff; color: white; border: none; padding: 12px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 15px; margin-top: 10px; }
+        button.action-btn { width: 100%; background: #007bff; color: white; border: none; padding: 12px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 15px; margin-top: 6px; }
         button.action-btn:hover { background: #0056b3; }
         
         .car-card { background: white; border: 1px solid #ddd; border-radius: 8px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); overflow: hidden; transition: all 0.2s; }
@@ -43,8 +58,23 @@
         
         .car-body { padding: 12px; display: none; border-top: 1px solid #ddd; font-size: 13px; color: #444; line-height: 1.6; }
         .car-body.active { display: block; }
+
+        /* 8단계 공정 독립 접기/펼치기 및 진행정도 표시 */
+        .process-section-wrap { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; margin-top: 8px; }
+        .process-section-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; cursor: pointer; user-select: none; }
+        .process-section-title { font-weight: bold; color: #007bff; font-size: 13px; display: flex; align-items: center; gap: 6px; }
+        .process-progress-box { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+        .process-progress-badge { background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: bold; white-space: nowrap; }
+        .process-progress-badge.all-done { background: #dcfce7; color: #15803d; border-color: #bbf7d0; }
+        .process-current-text { font-size: 11px; color: #475569; font-weight: 600; }
+        .process-collapsed-summary { margin-top: 8px; padding: 8px 10px; background: #ffffff; border: 1px dashed #cbd5e1; border-radius: 6px; font-size: 12px; color: #334155; display: flex; flex-direction: column; gap: 4px; }
+        .process-bar-track { width: 100%; height: 6px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+        .process-bar-fill { height: 100%; background: #2563eb; border-radius: 999px; transition: width 0.2s ease; }
+        .process-bar-fill.all-done { background: #16a34a; }
+        .process-list-body { margin-top: 10px; }
         
         .process-box { background: #fff; border: 1px solid #e2e8f0; border-radius: 6px; padding: 8px; margin-bottom: 8px; }
+        .process-box:last-child { margin-bottom: 0; }
         .process-header { display: flex; justify-content: space-between; align-items: center; font-weight: bold; color: #333; margin-bottom: 5px; font-size: 13px; }
         .process-details { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; }
         .process-details-row { display: flex; gap: 5px; align-items: center; }
@@ -84,7 +114,7 @@
         .modal-content { background: white; width: 100%; max-width: 480px; padding: 15px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); position: relative; max-height: 85vh; overflow-y: auto; text-align: center; box-sizing: border-box; touch-action: pan-y; -webkit-overflow-scrolling: touch; }
         .modal-header { font-weight: bold; font-size: 16px; color: #007bff; margin-bottom: 10px; border-bottom: 2px solid #b2d7ff; padding-bottom: 8px; text-align: left; position: sticky; top: 0; background: white; z-index: 10; }
         .modal-header.issue-type { color: #c92a2a; border-bottom: 2px solid #ff8787; }
-        .modal-header.edit-type { color: #6c757d; border-bottom: 2px solid #adb5bd; }
+        .modal-header.edit-type { color: #334155; border-bottom: 2px solid #94a3b8; }
         .modal-body { font-size: 14px; color: #333; margin-bottom: 15px; line-height: 1.5; word-break: break-all; text-align: left; }
         
         .photo-grid { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 10px; }
@@ -120,15 +150,7 @@
     <h2>
         <span style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
             🚐 캠핑카 생산 현황판
-            <div style="position: relative; display: inline-block;">
-                <button type="button" onclick="toggleCampingPageMenu(event)" style="padding: 4px 8px; border: 1px solid #ccc; border-radius: 4px; font-size: 12px; font-weight: bold; background: #f9fafb; cursor: pointer; display: flex; align-items: center; gap: 4px; color: #333;">
-                    🚐 캠핑카 제작현황판 ▼
-                </button>
-                <div id="campingPageDropdownMenu" style="display: none; position: absolute; left: 0; top: 100%; margin-top: 4px; background: white; border: 1px solid #ccc; border-radius: 4px; box-shadow: 0 2px 5px rgba(0,0,0,0.2); z-index: 1500; min-width: 150px; text-align: left;">
-                    <div onclick="location.href='index.html'" style="padding: 8px 12px; font-size: 13px; cursor: pointer; border-bottom: 1px solid #eee; font-weight: bold;">📅 주간업무일정</div>
-                    <div onclick="location.href='campingcar.html'" style="padding: 8px 12px; font-size: 13px; cursor: pointer; font-weight: bold; color: #007bff;">🚐 캠핑카 제작현황판</div>
-                </div>
-            </div>
+            <button type="button" class="nav-schedule-btn" onclick="location.href='index.html'">📅 주간업무일정</button>
             <button class="worker-manage-btn-header" onclick="openWorkerManageModal()">👷 담당자 관리</button>
             <button class="archive-btn-header" onclick="openArchiveModal()">📂 아카이브함</button>
         </span>
@@ -154,60 +176,77 @@
             <span id="regToggleIcon" style="font-size: 14px; color: #555;">▼</span>
         </h3>
         <div id="registerFormBody" style="display: none; margin-top: 15px; border-top: 1px dashed #ccc; padding-top: 12px;">
-            <div class="form-group">
-                <label>차종:</label>
-                <input type="text" id="carModel" list="carModelList" placeholder="예: 스타리아">
-                <datalist id="carModelList"></datalist>
-            </div>
-            <div class="form-group">
-                <label>차량번호:</label>
-                <input type="text" id="carNumber" list="carNumberList" placeholder="예: 1234호">
-                <datalist id="carNumberList"></datalist>
-            </div>
-            <div class="form-group">
-                <label>등록날짜:</label>
-                <input type="date" id="createdAt">
-            </div>
-            <div class="form-group">
-                <label>최종 출고예정일:</label>
-                <input type="date" id="shipDueDate">
-            </div>
-            
-            <label style="margin-top: 10px; font-weight:bold; color:#007bff;">🗂️ 가구별 세부 지시사항</label>
-            <div class="furniture-input-box">
-                <label>🪵 목재종류:</label>
-                <input type="text" id="memoWood" placeholder="예: 자작나무 합판 15mm, 포퓰러 등">
-            </div>
-            <div class="furniture-input-box">
-                <label>🛏️ 침상 지시사항:</label>
-                <input type="text" id="memoBed" placeholder="예: 침상 하단 서랍 추가 등">
-            </div>
-            <div class="furniture-input-box">
-                <label>📦 사이드수납장 지시사항:</label>
-                <input type="text" id="memoSide" placeholder="예: 우측 깊이 5cm 축소 등">
-            </div>
-            <div class="furniture-input-box">
-                <label>🚰 싱크장 지시사항:</label>
-                <input type="text" id="memoSink" placeholder="예: 수전 위치 변경 등">
-            </div>
-            <div class="furniture-input-box">
-                <label>🏷️ 기타 가구 지시사항:</label>
-                <input type="text" id="memoEtc" placeholder="예: 천장 테이블 별도 제작 등">
+
+            <!-- [1] 기본정보 입력란 -->
+            <div class="form-block form-block-basic">
+                <div class="form-block-header">
+                    <span>🚗 기본정보</span>
+                    <span style="font-size:11px; font-weight:600;">차량 · 일정</span>
+                </div>
+                <div class="form-group">
+                    <label>차종:</label>
+                    <input type="text" id="carModel" list="carModelList" placeholder="예: 스타리아">
+                    <datalist id="carModelList"></datalist>
+                </div>
+                <div class="form-group">
+                    <label>차량번호:</label>
+                    <input type="text" id="carNumber" list="carNumberList" placeholder="예: 1234호">
+                    <datalist id="carNumberList"></datalist>
+                </div>
+                <div class="form-group">
+                    <label>등록날짜:</label>
+                    <input type="date" id="createdAt">
+                </div>
+                <div class="form-group">
+                    <label>최종 출고예정일:</label>
+                    <input type="date" id="shipDueDate">
+                </div>
             </div>
 
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:15px;">
-                <label style="margin:0; font-weight:bold; color:#007bff;">📋 8단계 공정별 담당자, 기한 및 세부사항 지정</label>
-                <button type="button" onclick="openWorkerManageModal()" style="padding:3px 8px; font-size:11px; background:#f0fdfa; color:#0f766e; border:1px solid #99f6e4; border-radius:4px; font-weight:bold; cursor:pointer;">+ 담당자 명단 편집</button>
+            <!-- [2] 가구 세부사항 -->
+            <div class="form-block form-block-furniture">
+                <div class="form-block-header">
+                    <span>🗂️ 가구 세부사항</span>
+                    <span style="font-size:11px; font-weight:600;">목재 · 품목별 지시</span>
+                </div>
+                <div class="furniture-input-box">
+                    <label>🪵 목재종류:</label>
+                    <input type="text" id="memoWood" placeholder="예: 자작나무 합판 15mm, 포퓰러 등">
+                </div>
+                <div class="furniture-input-box">
+                    <label>🛏️ 침상 지시사항:</label>
+                    <input type="text" id="memoBed" placeholder="예: 침상 하단 서랍 추가 등">
+                </div>
+                <div class="furniture-input-box">
+                    <label>📦 사이드수납장 지시사항:</label>
+                    <input type="text" id="memoSide" placeholder="예: 우측 깊이 5cm 축소 등">
+                </div>
+                <div class="furniture-input-box">
+                    <label>🚰 싱크장 지시사항:</label>
+                    <input type="text" id="memoSink" placeholder="예: 수전 위치 변경 등">
+                </div>
+                <div class="furniture-input-box">
+                    <label>🏷️ 기타 가구 지시사항:</label>
+                    <input type="text" id="memoEtc" placeholder="예: 천장 테이블 별도 제작 등">
+                </div>
             </div>
-            <div id="registerProcessContainer" style="margin-top:6px;"></div>
 
-            <div class="form-group">
-                <label>📁 CNC 가공 파일 첨부 (직원 다운로드용):</label>
-                <button type="button" onclick="document.getElementById('regFileHiddenInput').click()" style="width:100%; background:#17a2b8; color:white; border:none; padding:10px; border-radius:4px; font-weight:bold; font-size:13px; cursor:pointer;">
-                    📂 내 파일 앱에서 CNC 파일 선택 (<span id="regFileCount">0개 선택됨</span>)
-                </button>
-                <input type="file" id="regFileHiddenInput" multiple style="display:none;" onchange="handleFileChange(this, 'reg')">
-                <div id="regFileTagBox" class="file-tag-box"></div>
+            <!-- [3] 공정 단계 일정 -->
+            <div class="form-block form-block-process">
+                <div class="form-block-header">
+                    <span>📋 공정 단계 일정 (8단계)</span>
+                    <button type="button" onclick="openWorkerManageModal()" style="padding:3px 8px; font-size:11px; background:#ffffff; color:#0f766e; border:1px solid #99f6e4; border-radius:4px; font-weight:bold; cursor:pointer;">+ 담당자 명단 편집</button>
+                </div>
+                <div id="registerProcessContainer" style="margin-bottom:10px;"></div>
+
+                <div class="form-group">
+                    <label>📁 CNC 가공 파일 첨부 (직원 다운로드용):</label>
+                    <button type="button" onclick="document.getElementById('regFileHiddenInput').click()" style="width:100%; background:#17a2b8; color:white; border:none; padding:10px; border-radius:4px; font-weight:bold; font-size:13px; cursor:pointer;">
+                        📂 내 파일 앱에서 CNC 파일 선택 (<span id="regFileCount">0개 선택됨</span>)
+                    </button>
+                    <input type="file" id="regFileHiddenInput" multiple style="display:none;" onchange="handleFileChange(this, 'reg')">
+                    <div id="regFileTagBox" class="file-tag-box"></div>
+                </div>
             </div>
 
             <button class="action-btn" onclick="addWorkOrder()">작업 지시 등록하기</button>
@@ -220,60 +259,77 @@
     <div class="modal-content">
         <div class="modal-header edit-type">✏️ 차량 전체 정보 수정</div>
         <div class="modal-body">
-            <div class="form-group">
-                <label>차종:</label>
-                <input type="text" id="editCarModelInput">
-            </div>
-            <div class="form-group">
-                <label>차량번호:</label>
-                <input type="text" id="editCarNumberInput">
-            </div>
-            <div class="form-group">
-                <label>등록날짜:</label>
-                <input type="date" id="editCreatedAtInput">
+
+            <!-- [1] 기본정보 -->
+            <div class="form-block form-block-basic">
+                <div class="form-block-header">
+                    <span>🚗 기본정보</span>
+                    <span style="font-size:11px; font-weight:600;">차량 · 일정</span>
+                </div>
+                <div class="form-group">
+                    <label>차종:</label>
+                    <input type="text" id="editCarModelInput">
+                </div>
+                <div class="form-group">
+                    <label>차량번호:</label>
+                    <input type="text" id="editCarNumberInput">
+                </div>
+                <div class="form-group">
+                    <label>등록날짜:</label>
+                    <input type="date" id="editCreatedAtInput">
+                </div>
+                <div class="form-group">
+                    <label>최종 출고예정일:</label>
+                    <input type="date" id="editCarShipDateInput">
+                </div>
             </div>
 
-            <label style="margin-top: 12px; font-weight:bold; color:#2b8a3e;">🗂️ 가구별 세부 지시사항 수정</label>
-            <div class="furniture-input-box">
-                <label>🪵 목재종류:</label>
-                <input type="text" id="editMemoWood">
-            </div>
-            <div class="furniture-input-box">
-                <label>🛏️ 침상:</label>
-                <input type="text" id="editMemoBed">
-            </div>
-            <div class="furniture-input-box">
-                <label>📦 사이드수납장:</label>
-                <input type="text" id="editMemoSide">
-            </div>
-            <div class="furniture-input-box">
-                <label>🚰 싱크장:</label>
-                <input type="text" id="editMemoSink">
-            </div>
-            <div class="furniture-input-box">
-                <label>🏷️ 기타 가구:</label>
-                <input type="text" id="editMemoEtc">
-            </div>
-
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:15px;">
-                <label style="margin:0; font-weight:bold; color:#007bff;">📋 8단계 공정별 담당자, 기한 및 세부사항 수정</label>
-                <button type="button" onclick="openWorkerManageModal()" style="padding:3px 8px; font-size:11px; background:#f0fdfa; color:#0f766e; border:1px solid #99f6e4; border-radius:4px; font-weight:bold; cursor:pointer;">+ 담당자 명단 편집</button>
-            </div>
-            <div id="editProcessContainer" style="margin-top:6px;"></div>
-
-            <div class="form-group" style="margin-top: 12px;">
-                <label>최종 출고예정일:</label>
-                <input type="date" id="editCarShipDateInput">
+            <!-- [2] 가구 세부사항 -->
+            <div class="form-block form-block-furniture">
+                <div class="form-block-header">
+                    <span>🗂️ 가구 세부사항</span>
+                    <span style="font-size:11px; font-weight:600;">목재 · 품목별 지시</span>
+                </div>
+                <div class="furniture-input-box">
+                    <label>🪵 목재종류:</label>
+                    <input type="text" id="editMemoWood">
+                </div>
+                <div class="furniture-input-box">
+                    <label>🛏️ 침상:</label>
+                    <input type="text" id="editMemoBed">
+                </div>
+                <div class="furniture-input-box">
+                    <label>📦 사이드수납장:</label>
+                    <input type="text" id="editMemoSide">
+                </div>
+                <div class="furniture-input-box">
+                    <label>🚰 싱크장:</label>
+                    <input type="text" id="editMemoSink">
+                </div>
+                <div class="furniture-input-box">
+                    <label>🏷️ 기타 가구:</label>
+                    <input type="text" id="editMemoEtc">
+                </div>
             </div>
 
-            <div class="form-group">
-                <label>📁 CNC 가공 파일 수정/추가:</label>
-                <button type="button" onclick="document.getElementById('editFileHiddenInput').click()" style="width:100%; background:#17a2b8; color:white; border:none; padding:10px; border-radius:4px; font-weight:bold; font-size:13px; cursor:pointer;">
-                    📂 내 파일 앱에서 파일 추가 (<span id="editFileCount">0개 선택됨</span>)
-                </button>
-                <input type="file" id="editFileHiddenInput" multiple style="display:none;" onchange="handleFileChange(this, 'edit')">
-                <div id="editFileTagBox" class="file-tag-box"></div>
+            <!-- [3] 공정 단계 일정 -->
+            <div class="form-block form-block-process" style="margin-bottom:0;">
+                <div class="form-block-header">
+                    <span>📋 공정 단계 일정 (8단계)</span>
+                    <button type="button" onclick="openWorkerManageModal()" style="padding:3px 8px; font-size:11px; background:#ffffff; color:#0f766e; border:1px solid #99f6e4; border-radius:4px; font-weight:bold; cursor:pointer;">+ 담당자 명단 편집</button>
+                </div>
+                <div id="editProcessContainer" style="margin-bottom:10px;"></div>
+
+                <div class="form-group">
+                    <label>📁 CNC 가공 파일 수정/추가:</label>
+                    <button type="button" onclick="document.getElementById('editFileHiddenInput').click()" style="width:100%; background:#17a2b8; color:white; border:none; padding:10px; border-radius:4px; font-weight:bold; font-size:13px; cursor:pointer;">
+                        📂 내 파일 앱에서 파일 추가 (<span id="editFileCount">0개 선택됨</span>)
+                    </button>
+                    <input type="file" id="editFileHiddenInput" multiple style="display:none;" onchange="handleFileChange(this, 'edit')">
+                    <div id="editFileTagBox" class="file-tag-box"></div>
+                </div>
             </div>
+
         </div>
         <div style="display:flex; gap:6px; margin-top:15px; position:sticky; bottom:0; background:white; padding-top:5px;">
             <button onclick="saveEditedCarInfo()" style="flex:1; background:#28a745; color:white; border:none; padding:10px; border-radius:4px; font-weight:bold; font-size:14px; cursor:pointer;">저장하기</button>
@@ -382,8 +438,8 @@
     const PROCESS_LIST = [
         "1. 설계 및 설계변경검토",
         "2. 차량전처리",
-        "3. CNC타공",
-        "4. 부속자재 샌딩",
+        "3. CNC재단",
+        "4. 샌딩",
         "5. 엣지마감/도색",
         "6. 가구조립",
         "7. 가구시공",
@@ -398,6 +454,7 @@
     let savedCars = [];
     let workerList = [];
     let openCards = new Set();
+    let openProcessSections = new Set();
     let activeReportCarIndex = null;
     let activeEditCarIndex = null;
     let tempReportPhotos = [];
@@ -552,6 +609,47 @@
         e.stopPropagation();
     }
 
+    function toggleProcessSection(carIndex, event) {
+        if (event) event.stopPropagation();
+        if (openProcessSections.has(carIndex)) {
+            openProcessSections.delete(carIndex);
+        } else {
+            openProcessSections.add(carIndex);
+        }
+        renderCards();
+    }
+
+    function getProcessProgressInfo(car) {
+        const total = PROCESS_LIST.length;
+        const list = car && Array.isArray(car.processes) ? car.processes : [];
+        let doneCount = 0;
+        let inProgressNames = [];
+        let nextPendingName = '';
+
+        PROCESS_LIST.forEach((procName, idx) => {
+            const st = list[idx] && list[idx].statusText ? list[idx].statusText : '대기중';
+            if (st === '완료') {
+                doneCount++;
+            } else if (st === '진행중') {
+                inProgressNames.push(procName);
+            } else if (!nextPendingName) {
+                nextPendingName = procName;
+            }
+        });
+
+        const percent = Math.round((doneCount / total) * 100);
+        let stageText = '';
+        if (doneCount === total) {
+            stageText = '전 공정 완료 (8/8)';
+        } else if (inProgressNames.length > 0) {
+            stageText = `진행중: ${inProgressNames.join(', ')}`;
+        } else {
+            stageText = `다음 대기: ${nextPendingName || PROCESS_LIST[0]}`;
+        }
+
+        return { doneCount, total, percent, stageText };
+    }
+
     function initRegisterProcessInputs() {
         const container = document.getElementById('registerProcessContainer');
         if (!container) return;
@@ -683,6 +781,7 @@
             const card = document.createElement('div');
             card.className = `car-card ${allDone ? 'completed' : 'in-progress'}`;
             let isOpen = openCards.has(carIndex);
+            let isProcOpen = openProcessSections.has(carIndex);
 
             let memosHtml = '';
             if (car.memos) {
@@ -742,6 +841,37 @@
                 `;
             });
 
+            const progInfo = getProcessProgressInfo(car);
+            const doneClass = progInfo.doneCount === progInfo.total ? 'all-done' : '';
+            const processSectionHtml = `
+                <div class="process-section-wrap">
+                    <div class="process-section-header" onclick="toggleProcessSection(${carIndex}, event)">
+                        <div class="process-section-title">
+                            <span>📋 8단계 공정별 관리</span>
+                            <span style="font-size:12px; color:#475569;">${isProcOpen ? '▲ 접기' : '▼ 펼치기'}</span>
+                        </div>
+                        <div class="process-progress-box">
+                            <span class="process-progress-badge ${doneClass}">완료 ${progInfo.doneCount}/${progInfo.total} (${progInfo.percent}%)</span>
+                        </div>
+                    </div>
+                    ${!isProcOpen ? `
+                        <div class="process-collapsed-summary" onclick="toggleProcessSection(${carIndex}, event)">
+                            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                                <span class="process-current-text">${escapeHtml(progInfo.stageText)}</span>
+                                <span style="font-size:11px; color:#2563eb; font-weight:bold;">클릭해 공정 보기</span>
+                            </div>
+                            <div class="process-bar-track">
+                                <div class="process-bar-fill ${doneClass}" style="width: ${progInfo.percent}%;"></div>
+                            </div>
+                        </div>
+                    ` : `
+                        <div class="process-list-body">
+                            ${processHtml}
+                        </div>
+                    `}
+                </div>
+            `;
+
             let issueHtml = '';
             if (car.issues && car.issues.length > 0) {
                 car.issues.forEach((iss, issueIdx) => {
@@ -774,9 +904,7 @@
                     <div style="margin-bottom:4px;"><b>등록날짜:</b> <span style="color:#333; font-weight:bold;">${car.createdAt || '-'}</span></div>
                     <div><b>최종 출고일:</b> <span style="color:#d9534f; font-weight:bold;">${car.shipDate || '-'}</span></div>
                     <div style="margin-top:4px;"><b>CNC 가공 파일:</b><br>${fileHtml}</div>
-                    <hr style="border:0; border-top:1px solid #eee; margin:8px 0;">
-                    <div style="font-weight:bold; margin-bottom:5px; color:#007bff;">📋 8단계 공정별 관리</div>
-                    ${processHtml}
+                    ${processSectionHtml}
                     
                     ${issueHtml ? `
                         <div class="issue-section-title">
@@ -1312,21 +1440,6 @@
             icon.innerText = '▼';
         }
     }
-
-    function toggleCampingPageMenu(e) {
-        e.stopPropagation();
-        const menu = document.getElementById('campingPageDropdownMenu');
-        if (menu) {
-            menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
-        }
-    }
-
-    window.addEventListener('click', function() {
-        const menu = document.getElementById('campingPageDropdownMenu');
-        if (menu) {
-            menu.style.display = 'none';
-        }
-    });
 </script>
 
 </body>
