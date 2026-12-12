@@ -13,9 +13,10 @@
         .section h3 { font-size: 15px; margin-top: 0; color: #007bff; }
         .form-group { margin-bottom: 10px; }
         label { display: block; font-weight: bold; font-size: 12px; margin-bottom: 3px; color: #555; }
-        input, select, textarea { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-size: 14px; }
+        input, select, textarea { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-size: 14px; background: white; }
         
-        .archive-btn-header { background-color: #4b5563; color: white; border: none; padding: 6px 10px; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: 600; margin-left: 6px; }
+        .archive-btn-header { background-color: #4b5563; color: white; border: none; padding: 6px 10px; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: 600; }
+        .worker-manage-btn-header { background-color: #0f766e; color: white; border: none; padding: 6px 10px; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: 600; }
 
         .filter-bar { display: flex; gap: 6px; margin-bottom: 15px; overflow-x: auto; padding-bottom: 4px; }
         .filter-btn { padding: 6px 12px; border: 1px solid #ccc; background: #f8f9fa; border-radius: 4px; cursor: pointer; font-size: 13px; font-weight: bold; white-space: nowrap; }
@@ -27,7 +28,7 @@
         .process-input-row { background: #fff; border: 1px solid #e2e8f0; border-radius: 6px; padding: 8px; margin-bottom: 6px; display: flex; flex-direction: column; gap: 5px; }
         .process-input-row label { font-size: 12px; color: #333; font-weight: bold; margin: 0; }
         .process-inputs-grid { display: flex; gap: 5px; }
-        .process-inputs-grid input { padding: 6px; font-size: 12px; }
+        .process-inputs-grid input, .process-inputs-grid select { padding: 6px; font-size: 12px; }
 
         button.action-btn { width: 100%; background: #007bff; color: white; border: none; padding: 12px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 15px; margin-top: 10px; }
         button.action-btn:hover { background: #0056b3; }
@@ -47,7 +48,7 @@
         .process-header { display: flex; justify-content: space-between; align-items: center; font-weight: bold; color: #333; margin-bottom: 5px; font-size: 13px; }
         .process-details { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; }
         .process-details-row { display: flex; gap: 5px; align-items: center; }
-        .process-details input { padding: 4px; font-size: 11px; }
+        .process-details input, .process-details select { padding: 4px; font-size: 11px; }
         
         .status-btn { padding: 5px 8px; font-size: 11px; cursor: pointer; border-radius: 4px; border: none; font-weight: bold; }
         .btn-ready { background: #ffc107; color: black; }
@@ -97,6 +98,16 @@
         .zoom-close { position: absolute; top: 15px; right: 20px; background: white; color: black; border: none; font-size: 18px; font-weight: bold; padding: 8px 12px; border-radius: 50%; cursor: pointer; }
 
         .modal-close-btn { width: 100%; background: #6c757d; color: white; border: none; padding: 10px; border-radius: 4px; font-weight: bold; font-size: 14px; cursor: pointer; margin-top: 15px; }
+
+        .worker-list-item {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 8px 10px; background: #f8fafc; border: 1px solid #ddd;
+            border-radius: 6px; margin-bottom: 6px; font-size: 14px;
+        }
+        .worker-del-btn {
+            background: #fee2e2; color: #dc2626; border: 1px solid #fca5a5;
+            padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; cursor: pointer;
+        }
     </style>
 
     <!-- Firebase SDK -->
@@ -107,9 +118,8 @@
 
 <div class="container">
     <h2>
-        <span style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+        <span style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
             🚐 캠핑카 생산 현황판
-            <!-- 네이티브 select 대신 캡처 사진처럼 깔끔하고 안전한 커스텀 드롭다운 버튼 적용 -->
             <div style="position: relative; display: inline-block;">
                 <button type="button" onclick="toggleCampingPageMenu(event)" style="padding: 4px 8px; border: 1px solid #ccc; border-radius: 4px; font-size: 12px; font-weight: bold; background: #f9fafb; cursor: pointer; display: flex; align-items: center; gap: 4px; color: #333;">
                     🚐 캠핑카 제작현황판 ▼
@@ -119,6 +129,7 @@
                     <div onclick="location.href='campingcar.html'" style="padding: 8px 12px; font-size: 13px; cursor: pointer; font-weight: bold; color: #007bff;">🚐 캠핑카 제작현황판</div>
                 </div>
             </div>
+            <button class="worker-manage-btn-header" onclick="openWorkerManageModal()">👷 담당자 관리</button>
             <button class="archive-btn-header" onclick="openArchiveModal()">📂 아카이브함</button>
         </span>
     </h2>
@@ -184,8 +195,11 @@
                 <input type="text" id="memoEtc" placeholder="예: 천장 테이블 별도 제작 등">
             </div>
 
-            <label style="margin-top: 15px; font-weight:bold; color:#007bff;">📋 8단계 공정별 담당자, 기한 및 세부사항 지정</label>
-            <div id="registerProcessContainer"></div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:15px;">
+                <label style="margin:0; font-weight:bold; color:#007bff;">📋 8단계 공정별 담당자, 기한 및 세부사항 지정</label>
+                <button type="button" onclick="openWorkerManageModal()" style="padding:3px 8px; font-size:11px; background:#f0fdfa; color:#0f766e; border:1px solid #99f6e4; border-radius:4px; font-weight:bold; cursor:pointer;">+ 담당자 명단 편집</button>
+            </div>
+            <div id="registerProcessContainer" style="margin-top:6px;"></div>
 
             <div class="form-group">
                 <label>📁 CNC 가공 파일 첨부 (직원 다운로드용):</label>
@@ -241,8 +255,11 @@
                 <input type="text" id="editMemoEtc">
             </div>
 
-            <label style="margin-top: 15px; font-weight:bold; color:#007bff;">📋 8단계 공정별 담당자, 기한 및 세부사항 수정</label>
-            <div id="editProcessContainer"></div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:15px;">
+                <label style="margin:0; font-weight:bold; color:#007bff;">📋 8단계 공정별 담당자, 기한 및 세부사항 수정</label>
+                <button type="button" onclick="openWorkerManageModal()" style="padding:3px 8px; font-size:11px; background:#f0fdfa; color:#0f766e; border:1px solid #99f6e4; border-radius:4px; font-weight:bold; cursor:pointer;">+ 담당자 명단 편집</button>
+            </div>
+            <div id="editProcessContainer" style="margin-top:6px;"></div>
 
             <div class="form-group" style="margin-top: 12px;">
                 <label>최종 출고예정일:</label>
@@ -326,6 +343,25 @@
     </div>
 </div>
 
+<!-- 담당자 목록 관리 팝업창 -->
+<div class="modal-overlay" id="workerManageModal" style="z-index: 1200;" onclick="preventBgClose(event)">
+    <div class="modal-content" style="max-width: 400px;">
+        <div class="modal-header" style="display:flex; justify-content:space-between; align-items:center; color:#0f766e; border-bottom-color:#99f6e4;">
+            <span>👷 담당자 목록 관리</span>
+            <button type="button" onclick="closeWorkerManageModal()" style="background:none; border:none; font-size:18px; cursor:pointer;">✕</button>
+        </div>
+        <div class="modal-body">
+            <p style="font-size:12px; color:#666; margin-top:0; margin-bottom:10px;">등록된 담당자는 캠핑카 현황판과 주간업무일정에 공통으로 표시됩니다.</p>
+            <div style="display:flex; gap:6px; margin-bottom:12px;">
+                <input type="text" id="newWorkerNameInput" placeholder="새 담당자 이름 입력" style="flex:1; padding:8px 10px; font-size:14px;" onkeydown="if(event.key==='Enter') addWorkerToList()">
+                <button type="button" onclick="addWorkerToList()" style="background:#007bff; color:white; border:none; padding:8px 14px; border-radius:4px; font-weight:bold; cursor:pointer; white-space:nowrap;">추가</button>
+            </div>
+            <div id="workerManageListContainer" style="max-height:250px; overflow-y:auto;"></div>
+        </div>
+        <button class="modal-close-btn" onclick="closeWorkerManageModal()">닫기</button>
+    </div>
+</div>
+
 <script>
     const firebaseConfig = {
         apiKey: "AIzaSyAf-9eF-Qf-aIffLGGZbQ76Hs_uzlSBcT0",
@@ -341,6 +377,7 @@
     firebase.initializeApp(firebaseConfig);
     const db = firebase.database();
     const carsRef = db.ref('factory_cars');
+    const workersRef = db.ref('factory_workers');
 
     const PROCESS_LIST = [
         "1. 설계 및 설계변경검토",
@@ -359,6 +396,7 @@
     };
 
     let savedCars = [];
+    let workerList = [];
     let openCards = new Set();
     let activeReportCarIndex = null;
     let activeEditCarIndex = null;
@@ -380,7 +418,112 @@
             savedCars = data ? Object.values(data) : [];
             renderCards();
         });
+
+        workersRef.on('value', (snapshot) => {
+            const data = snapshot.val();
+            workerList = data ? Object.values(data).map(w => String(w).trim()).filter(Boolean) : [];
+            refreshRegisterProcessSelects();
+            refreshEditProcessSelects();
+            renderWorkerManageList();
+            renderCards();
+        });
     };
+
+    function saveWorkerListToCloud() {
+        workersRef.set(workerList);
+    }
+
+    function openWorkerManageModal() {
+        renderWorkerManageList();
+        document.getElementById('workerManageModal').style.display = 'flex';
+        const input = document.getElementById('newWorkerNameInput');
+        if (input) {
+            input.value = '';
+            input.focus();
+        }
+    }
+
+    function closeWorkerManageModal() {
+        document.getElementById('workerManageModal').style.display = 'none';
+    }
+
+    function addWorkerToList() {
+        const input = document.getElementById('newWorkerNameInput');
+        const name = input ? input.value.trim() : '';
+        if (!name) {
+            alert('담당자 이름을 입력해 주세요.');
+            return;
+        }
+        if (workerList.includes(name)) {
+            alert('이미 등록된 담당자입니다.');
+            return;
+        }
+        workerList.push(name);
+        saveWorkerListToCloud();
+        input.value = '';
+        input.focus();
+    }
+
+    function removeWorkerFromList(index) {
+        const targetName = workerList[index];
+        if (!targetName) return;
+        if (!confirm(`'${targetName}' 담당자를 목록에서 삭제하시겠습니까?`)) return;
+        workerList.splice(index, 1);
+        saveWorkerListToCloud();
+    }
+
+    function renderWorkerManageList() {
+        const container = document.getElementById('workerManageListContainer');
+        if (!container) return;
+        if (workerList.length === 0) {
+            container.innerHTML = `<div style="text-align:center; color:#777; font-size:13px; padding:16px;">등록된 담당자가 없습니다. 위 입력창에서 추가해 주세요.</div>`;
+            return;
+        }
+        let html = '';
+        workerList.forEach((name, idx) => {
+            html += `
+                <div class="worker-list-item">
+                    <span><strong>${escapeHtml(name)}</strong></span>
+                    <button type="button" class="worker-del-btn" onclick="removeWorkerFromList(${idx})">삭제</button>
+                </div>
+            `;
+        });
+        container.innerHTML = html;
+    }
+
+    function buildWorkerOptionsHtml(selectedValue, placeholderText) {
+        const currentVal = (selectedValue || '').trim();
+        let options = [...workerList];
+        if (currentVal && !options.includes(currentVal)) {
+            options.unshift(currentVal);
+        }
+        let html = `<option value="">${escapeHtml(placeholderText)}</option>`;
+        options.forEach(w => {
+            const selAttr = w === currentVal ? 'selected' : '';
+            html += `<option value="${escapeHtml(w)}" ${selAttr}>${escapeHtml(w)}</option>`;
+        });
+        return html;
+    }
+
+    function refreshRegisterProcessSelects() {
+        PROCESS_LIST.forEach((_, index) => {
+            const sel = document.getElementById(`regWorker_${index}`);
+            if (sel) {
+                const prev = sel.value;
+                sel.innerHTML = buildWorkerOptionsHtml(prev, '담당자 선택');
+            }
+        });
+    }
+
+    function refreshEditProcessSelects() {
+        PROCESS_LIST.forEach((_, index) => {
+            const sel = document.getElementById(`editWorker_${index}`);
+            if (sel) {
+                const prev = sel.value;
+                sel.innerHTML = buildWorkerOptionsHtml(prev, '담당자 선택');
+            }
+        });
+    }
 
     function filterCars(status, btnElement) {
         currentFilter = status;
@@ -418,7 +561,9 @@
                 <div class="process-input-row">
                     <label>${procName}</label>
                     <div class="process-inputs-grid">
-                        <input type="text" id="regWorker_${index}" placeholder="담당자 이름" style="flex:1;">
+                        <select id="regWorker_${index}" style="flex:1;">
+                            ${buildWorkerOptionsHtml('', '담당자 선택')}
+                        </select>
                         <input type="date" id="regDate_${index}" style="flex:1.2;">
                     </div>
                     <input type="text" id="regDesc_${index}" placeholder="해당 공정 세부사항 (예: 주의사항 등)" style="width:100%; padding:6px; font-size:12px; margin-top:3px;">
@@ -489,7 +634,7 @@
             targetArray.forEach((fileObj, idx) => {
                 html += `
                     <div class="file-tag">
-                        <span>📁 ${fileObj.name}</span>
+                        <span>📁 ${escapeHtml(fileObj.name)}</span>
                         <button type="button" onclick="removeFileItem('${type}', ${idx})">✕</button>
                     </div>
                 `;
@@ -541,11 +686,11 @@
 
             let memosHtml = '';
             if (car.memos) {
-                if (car.memos.wood) memosHtml += `<div>• <b>목재종류:</b> <span style="color:#2b8a3e; font-weight:bold;">${car.memos.wood}</span></div>`;
-                if (car.memos.bed) memosHtml += `<div>• <b>침상:</b> ${car.memos.bed}</div>`;
-                if (car.memos.side) memosHtml += `<div>• <b>사이드수납장:</b> ${car.memos.side}</div>`;
-                if (car.memos.sink) memosHtml += `<div>• <b>싱크장:</b> ${car.memos.sink}</div>`;
-                if (car.memos.etc) memosHtml += `<div>• <b>기타:</b> ${car.memos.etc}</div>`;
+                if (car.memos.wood) memosHtml += `<div>• <b>목재종류:</b> <span style="color:#2b8a3e; font-weight:bold;">${escapeHtml(car.memos.wood)}</span></div>`;
+                if (car.memos.bed) memosHtml += `<div>• <b>침상:</b> ${escapeHtml(car.memos.bed)}</div>`;
+                if (car.memos.side) memosHtml += `<div>• <b>사이드수납장:</b> ${escapeHtml(car.memos.side)}</div>`;
+                if (car.memos.sink) memosHtml += `<div>• <b>싱크장:</b> ${escapeHtml(car.memos.sink)}</div>`;
+                if (car.memos.etc) memosHtml += `<div>• <b>기타:</b> ${escapeHtml(car.memos.etc)}</div>`;
             }
             if (!memosHtml) memosHtml = '<div>특이사항 없음</div>';
 
@@ -553,7 +698,7 @@
             if (car.files && car.files.length > 0) {
                 fileHtml = '';
                 car.files.forEach((fObj) => {
-                    fileHtml += `<a class="download-file-link" href="${fObj.data}" download="${fObj.name}">📥 ${fObj.name} (다운로드)</a> `;
+                    fileHtml += `<a class="download-file-link" href="${fObj.data}" download="${escapeHtml(fObj.name)}">📥 ${escapeHtml(fObj.name)} (다운로드)</a> `;
                 });
             }
 
@@ -582,13 +727,15 @@
                         <div class="process-details">
                             <div class="process-details-row">
                                 <span style="font-size:11px; color:#555; width:30px;">담당:</span>
-                                <input type="text" value="${pData.worker || ''}" placeholder="담당자" style="flex:1;" onchange="updateProcessField(${carIndex}, ${pIndex}, 'worker', this.value)">
+                                <select style="flex:1;" onchange="updateProcessField(${carIndex}, ${pIndex}, 'worker', this.value)">
+                                    ${buildWorkerOptionsHtml(pData.worker || '', '담당자 선택')}
+                                </select>
                                 <span style="font-size:11px; color:#555; width:30px;">기한:</span>
                                 <input type="date" value="${pData.date || ''}" style="width:110px;" onchange="updateProcessField(${carIndex}, ${pIndex}, 'date', this.value)">
                             </div>
                             <div class="process-details-row">
                                 <span style="font-size:11px; color:#555; width:30px;">세부:</span>
-                                <input type="text" value="${pData.desc || ''}" placeholder="세부사항 입력" style="flex:1;" onchange="updateProcessField(${carIndex}, ${pIndex}, 'desc', this.value)">
+                                <input type="text" value="${escapeHtml(pData.desc || '')}" placeholder="세부사항 입력" style="flex:1;" onchange="updateProcessField(${carIndex}, ${pIndex}, 'desc', this.value)">
                             </div>
                         </div>
                     </div>
@@ -600,7 +747,7 @@
                 car.issues.forEach((iss, issueIdx) => {
                     issueHtml += `
                         <div class="issue-item" onclick="openIssueModal(${carIndex}, ${issueIdx})">
-                            <b>[문제보고]</b> ${iss.text} <small style="color:#888;">(${iss.time})</small>
+                            <b>[문제보고]</b> ${escapeHtml(iss.text)} <small style="color:#888;">(${iss.time})</small>
                             <div style="font-size:11px; color:#007bff; margin-top:3px;">👉 터치하여 상세 내용 및 사진 보기</div>
                         </div>
                     `;
@@ -613,7 +760,7 @@
 
             card.innerHTML = `
                 <div class="car-header" onclick="toggleCard(${carIndex})">
-                    <span class="car-title">🚐 ${car.model} / ${car.number} <small style="color:#666; font-weight:normal;">(등록: ${car.createdAt || '-'} / 출고: ${car.shipDate || '미정'})</small></span>
+                    <span class="car-title">🚐 ${escapeHtml(car.model)} / ${escapeHtml(car.number)} <small style="color:#666; font-weight:normal;">(등록: ${car.createdAt || '-'} / 출고: ${car.shipDate || '미정'})</small></span>
                     <div style="display:flex; align-items:center; gap:8px;">
                         ${statusBadgeHtml}
                         <span class="toggle-icon" id="icon-${carIndex}">${isOpen ? '▲' : '▼'}</span>
@@ -785,10 +932,12 @@
                 <div class="process-input-row">
                     <label>${procName}</label>
                     <div class="process-inputs-grid">
-                        <input type="text" id="editWorker_${pIndex}" value="${pData.worker || ''}" placeholder="담당자 이름" style="flex:1;">
+                        <select id="editWorker_${pIndex}" style="flex:1;">
+                            ${buildWorkerOptionsHtml(pData.worker || '', '담당자 선택')}
+                        </select>
                         <input type="date" id="editDate_${pIndex}" value="${pData.date || ''}" style="flex:1.2;">
                     </div>
-                    <input type="text" id="editDesc_${pIndex}" value="${pData.desc || ''}" placeholder="공정 세부사항" style="width:100%; padding:6px; font-size:12px; margin-top:3px;">
+                    <input type="text" id="editDesc_${pIndex}" value="${escapeHtml(pData.desc || '')}" placeholder="공정 세부사항" style="width:100%; padding:6px; font-size:12px; margin-top:3px;">
                 </div>
             `;
         });
@@ -1026,7 +1175,7 @@
         let photos = iss.photos || [];
 
         let modalText = document.getElementById('modalBodyText');
-        modalText.innerHTML = `<b>[대상 차량]</b> ${car.model} / ${car.number}<br><b>[보고 시각]</b> ${iss.time}<br><br><b>[내용]</b><br>${iss.text}`;
+        modalText.innerHTML = `<b>[대상 차량]</b> ${escapeHtml(car.model)} / ${escapeHtml(car.number)}<br><b>[보고 시각]</b> ${iss.time}<br><br><b>[내용]</b><br>${escapeHtml(iss.text)}`;
 
         let photoContainer = document.getElementById('modalBodyPhotoContainer');
         let gridHtml = '';
@@ -1164,7 +1313,6 @@
         }
     }
 
-    // 캠핑카 페이지 커스텀 드롭다운 메뉴 토글 및 외부 클릭 시 닫기
     function toggleCampingPageMenu(e) {
         e.stopPropagation();
         const menu = document.getElementById('campingPageDropdownMenu');
