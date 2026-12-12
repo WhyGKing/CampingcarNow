@@ -130,7 +130,6 @@
         .card-modal-actions button { padding: 6px 12px; font-size: 12px; border-radius: 4px; cursor: pointer; border: 1px solid var(--border-color); background: white; }
         .edit-btn { color: var(--primary); border-color: #93c5fd; background-color: #eff6ff; }
         .delete-btn { color: #ef4444; border-color: #fca5a5; background-color: #fff5f5; }
-        .archive-item { background: #f9fafb; padding: 10px; border-radius: 6px; margin-bottom: 8px; border: 1px solid var(--border-color); font-size: 13px; }
 
         .worker-list-item {
             display: flex; justify-content: space-between; align-items: center;
@@ -153,7 +152,7 @@
         <div class="header-left">
             <h1>📅 주간 업무 일정</h1>
             <button class="worker-manage-btn" onclick="openWorkerManageModal()">👷 담당자 관리</button>
-            <button class="archive-btn" onclick="openArchiveModal()">📂 아카이브</button>
+            <button class="archive-btn" onclick="openDriveArchive()">📂 아카이브</button>
         </div>
         <span class="header-date" id="header-today"></span>
     </header>
@@ -242,15 +241,7 @@
         </div>
     </div>
 
-    <!-- 3. 아카이브 팝업창 -->
-    <div class="modal" id="archiveModal">
-        <div class="modal-content">
-            <div class="modal-header"><h3>📂 완료 작업 아카이브함</h3><button class="close-btn" onclick="closeArchiveModal()">✕</button></div>
-            <div id="archive-list-container"></div>
-        </div>
-    </div>
-
-    <!-- 4. 담당자 목록 관리 팝업창 -->
+    <!-- 3. 담당자 목록 관리 팝업창 -->
     <div class="modal" id="workerManageModal" style="z-index: 1100;">
         <div class="modal-content" style="max-width: 400px;">
             <div class="modal-header">
@@ -267,6 +258,8 @@
     </div>
 
     <script>
+        const ARCHIVE_SHEET_URL = 'https://docs.google.com/spreadsheets/d/1bDJuqA23BVkaMWR8rCl9AavrMVvk02TWpdohjG12G4c/edit?usp=drivesdk';
+
         const firebaseConfig = {
             apiKey: "AIzaSyAf-9eF-Qf-aIffLGGZbQ76Hs_uzlSBcT0",
             authDomain: "campingcarnow-4b9a9.firebaseapp.com",
@@ -295,6 +288,10 @@
             "8. 출고"
         ];
 
+        function openDriveArchive() {
+            window.open(ARCHIVE_SHEET_URL, '_blank', 'noopener,noreferrer');
+        }
+
         function formatDate(d) {
             const year = d.getFullYear();
             const month = String(d.getMonth() + 1).padStart(2, '0');
@@ -317,7 +314,6 @@
         }
 
         let manualTasks = [];
-        let archives = JSON.parse(localStorage.getItem('schedule_archives')) || [];
         let factoryCars = [];
         let workerList = [];
 
@@ -843,8 +839,6 @@
         }
 
         function closeTaskModal() { document.getElementById('taskModal').style.display = 'none'; }
-        function openArchiveModal() { document.getElementById('archiveModal').style.display = 'flex'; }
-        function closeArchiveModal() { document.getElementById('archiveModal').style.display = 'none'; }
 
         function escapeHtml(str) {
             return String(str).replace(/[&<>'"]/g, tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag));
