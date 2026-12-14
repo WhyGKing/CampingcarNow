@@ -157,38 +157,63 @@
             color: #475569;
         }
 
+        /* ================= 메인 탭 내비게이션 ================= */
         .main-tab-nav {
-            display: flex;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
             gap: 8px;
             margin-bottom: 14px;
-            flex-wrap: wrap;
+            background: #e2e8f0;
+            padding: 6px;
+            border-radius: 10px;
         }
 
         .main-tab-btn {
-            flex: 1;
-            min-width: 140px;
-            padding: 11px 14px;
-            border: 1px solid var(--border-color);
+            width: 100%;
+            min-height: 44px;
+            padding: 10px 8px;
+            border: 1px solid #cbd5e1;
             background: #ffffff;
-            color: #334155;
+            color: #1e293b;
             border-radius: 8px;
             font-size: 14px;
-            font-weight: 700;
+            font-weight: 800;
             cursor: pointer;
-            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            line-height: 1.25;
+            text-align: center;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
             transition: all 0.15s ease;
         }
 
         .main-tab-btn:hover {
             background: #eff6ff;
-            border-color: #93c5fd;
+            border-color: #60a5fa;
+            color: #1d4ed8;
         }
 
         .main-tab-btn.active {
-            background: var(--primary);
+            background: #1d4ed8;
             color: #ffffff;
-            border-color: var(--primary);
-            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+            border-color: #1e40af;
+            box-shadow: 0 3px 8px rgba(29, 78, 216, 0.3);
+        }
+
+        @media (max-width: 768px) {
+            .main-tab-nav {
+                gap: 6px;
+                padding: 5px;
+                margin-bottom: 12px;
+            }
+            .main-tab-btn {
+                min-height: 46px;
+                padding: 8px 4px;
+                font-size: 12px;
+                letter-spacing: -0.02em;
+            }
         }
 
         .tab-panel {
@@ -201,7 +226,7 @@
         /* ================= 1. 주간 업무 일정 스타일 ================= */
         .wk-main-layout {
             display: grid;
-            grid-template-columns: 380px 1fr;
+            grid-template-columns: 360px 1fr 260px;
             gap: 16px;
             margin-bottom: 16px;
         }
@@ -263,9 +288,86 @@
         .wk-cal-cell.today { border: 1px dashed var(--primary); }
         .wk-dot-indicator { width: 5px; height: 5px; background-color: var(--primary); border-radius: 50%; margin-top: 2px; }
 
+        /* 선택된 날짜 업무 목록 패널 */
+        .wk-selected-day-panel {
+            background: #ffffff;
+            padding: 16px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .wk-selected-day-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 8px;
+        }
+        .wk-selected-day-title {
+            font-size: 15px;
+            font-weight: 800;
+            color: #0f172a;
+            margin: 0;
+        }
+        .wk-selected-day-count {
+            font-size: 12px;
+            font-weight: 700;
+            background: #eff6ff;
+            color: var(--primary);
+            padding: 2px 9px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+        .wk-selected-day-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 290px;
+            overflow-y: auto;
+        }
+        .wk-selected-task-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-left: 4px solid #f59e0b;
+            border-radius: 6px;
+            padding: 9px 11px;
+            cursor: pointer;
+            transition: background 0.12s ease;
+        }
+        .wk-selected-task-card:hover { background: #eff6ff; }
+        .wk-selected-task-card.in-progress { border-left-color: #3b82f6; }
+        .wk-selected-task-card.completed { border-left-color: #10b981; opacity: 0.8; }
+        .wk-selected-task-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 4px;
+        }
+        .wk-selected-task-name {
+            font-size: 14px;
+            font-weight: 700;
+            color: #1e293b;
+        }
+        .wk-selected-task-card.completed .wk-selected-task-name {
+            text-decoration: line-through;
+            color: #64748b;
+        }
+        .wk-selected-task-meta {
+            font-size: 12px;
+            color: #475569;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+        }
+
         .wk-quick-panel {
             background: #ffffff;
-            padding: 24px;
+            padding: 20px;
             border-radius: 8px;
             box-shadow: 0 1px 3px rgba(0,0,0,0.1);
             display: flex;
@@ -273,7 +375,7 @@
             justify-content: center;
             align-items: center;
             text-align: center;
-            gap: 16px;
+            gap: 12px;
         }
         .wk-quick-panel h3 { font-size: 16px; color: var(--text-main); margin: 0; }
         .wk-quick-panel p { font-size: 13px; color: var(--text-sub); line-height: 1.5; margin: 0; }
@@ -281,11 +383,12 @@
             background-color: var(--primary);
             color: white;
             border: none;
-            padding: 12px 24px;
+            padding: 12px 20px;
             border-radius: 6px;
-            font-size: 15px;
+            font-size: 14px;
             font-weight: 600;
             cursor: pointer;
+            width: 100%;
             box-shadow: 0 2px 4px rgba(37,99,235,0.2);
         }
         .wk-open-form-btn:hover { background-color: var(--primary-hover); }
@@ -534,8 +637,43 @@
             gap: 5px;
         }
         .cc-process-input-row label { font-size: 12px; color: #312e81; font-weight: bold; margin: 0; }
-        .cc-process-inputs-grid { display: flex; gap: 5px; }
+        .cc-process-inputs-grid { display: flex; gap: 5px; align-items: center; }
         .cc-process-inputs-grid input, .cc-process-inputs-grid select { padding: 6px; font-size: 12px; }
+
+        /* 담당자 복수선택 칩 */
+        .cc-worker-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-top: 2px;
+        }
+        .cc-worker-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 9px;
+            border-radius: 999px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #334155;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.12s ease;
+        }
+        .cc-worker-chip:hover {
+            border-color: #4f46e5;
+            background: #eef2ff;
+        }
+        .cc-worker-chip.selected {
+            background: #4f46e5;
+            color: #ffffff;
+            border-color: #4338ca;
+        }
+        .cc-worker-chip input[type="checkbox"] {
+            display: none;
+        }
 
         .cc-action-btn {
             width: 100%;
@@ -650,7 +788,7 @@
             margin-bottom: 5px;
             font-size: 13px;
         }
-        .cc-process-details { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; }
+        .cc-process-details { display: flex; flex-direction: column; gap: 5px; margin-top: 4px; }
         .cc-process-details-row { display: flex; gap: 5px; align-items: center; }
         .cc-process-details input, .cc-process-details select { padding: 4px; font-size: 11px; }
 
@@ -1159,9 +1297,9 @@
     </div>
 
     <div class="main-tab-nav" role="tablist">
-        <button type="button" id="tab-btn-weekly" class="main-tab-btn active" onclick="switchMainTab('weekly')">📅 주간 업무 일정</button>
-        <button type="button" id="tab-btn-car" class="main-tab-btn" onclick="switchMainTab('car')">🚐 캠핑카 생산 현황판</button>
-        <button type="button" id="tab-btn-material" class="main-tab-btn" onclick="switchMainTab('material')">📦 자재/소모품 관리</button>
+        <button type="button" id="tab-btn-weekly" class="main-tab-btn active" onclick="switchMainTab('weekly')">📅 주간업무일정</button>
+        <button type="button" id="tab-btn-car" class="main-tab-btn" onclick="switchMainTab('car')">🚐 캠핑카현황판</button>
+        <button type="button" id="tab-btn-material" class="main-tab-btn" onclick="switchMainTab('material')">📦 자재·소모품</button>
     </div>
 
     <!-- ==================== TAB 1: 주간 업무 일정 ==================== -->
@@ -1183,6 +1321,15 @@
                     <div class="wk-cal-day-name">토</div>
                 </div>
                 <div class="wk-cal-grid" id="wk-cal-days-container" style="margin-top: 4px;"></div>
+            </div>
+
+            <!-- 달력에서 선택한 날짜의 업무 목록 -->
+            <div class="wk-selected-day-panel">
+                <div class="wk-selected-day-header">
+                    <h3 class="wk-selected-day-title" id="wk-selected-day-title">📅 선택 날짜 업무</h3>
+                    <span class="wk-selected-day-count" id="wk-selected-day-count">0건</span>
+                </div>
+                <div class="wk-selected-day-list" id="wk-selected-day-list"></div>
             </div>
 
             <div class="wk-quick-panel">
@@ -1221,7 +1368,6 @@
     <section id="panel-car" class="tab-panel">
         <div class="cc-container">
             <div class="cc-section">
-                <h3>1. 차량별 공정 현황판</h3>
                 <div class="cc-filter-bar">
                     <button type="button" id="cc-filter-btn-all" onclick="filterCars('all', this)" class="cc-filter-btn active">전체 보기</button>
                     <button type="button" id="cc-filter-btn-progress" onclick="filterCars('progress', this)" class="cc-filter-btn">진행중</button>
@@ -1767,6 +1913,7 @@
     function refreshAll() {
         try { renderTopKpiCards(); } catch (e) { console.error(e); }
         try { renderCalendar(); } catch (e) { console.error(e); }
+        try { renderSelectedDayTasks(); } catch (e) { console.error(e); }
         try { renderWeeklySummary(); } catch (e) { console.error(e); }
         try { renderCarCards(); } catch (e) { console.error(e); }
         try { renderMaterials(); } catch (e) { console.error(e); }
@@ -1789,7 +1936,6 @@
         workerList = data && typeof data === 'object' ? Object.values(data).map(w => String(w || '').trim()).filter(Boolean) : [];
         refreshTaskWorkerSelects();
         refreshRegisterProcessSelects();
-        refreshEditProcessSelects();
         renderWorkerManageList();
         refreshAll();
     });
@@ -1852,6 +1998,40 @@
                 <button type="button" class="worker-del-btn" onclick="removeWorkerFromList(${idx})">삭제</button>
             </div>
         `).join('');
+    }
+
+    function getProcessWorkersArray(procData) {
+        if (!procData) return [];
+        if (Array.isArray(procData.workers) && procData.workers.length > 0) {
+            return Array.from(new Set(procData.workers.map(w => String(w || '').trim()).filter(Boolean)));
+        }
+        if (procData.worker && String(procData.worker).trim()) {
+            return Array.from(new Set(String(procData.worker).split(',').map(w => w.trim()).filter(Boolean)));
+        }
+        return [];
+    }
+
+    function buildWorkerChipsHtml(selectedWorkers, onToggleAttr) {
+        const selectedSet = new Set(Array.isArray(selectedWorkers) ? selectedWorkers : []);
+        const candidates = Array.from(new Set([...workerList, ...Array.from(selectedSet)])).filter(Boolean);
+        if (candidates.length === 0) {
+            return `<span style="font-size:11px; color:#94a3b8;">등록된 담당자 없음 (상단 '담당자 관리'에서 추가)</span>`;
+        }
+        return candidates.map(name => {
+            const checked = selectedSet.has(name);
+            return `
+                <label class="cc-worker-chip ${checked ? 'selected' : ''}" ${onToggleAttr ? `onclick="${onToggleAttr}"` : ''}>
+                    <input type="checkbox" value="${escapeHtml(name)}" ${checked ? 'checked' : ''}>
+                    <span>${checked ? '✓ ' : ''}${escapeHtml(name)}</span>
+                </label>
+            `;
+        }).join('');
+    }
+
+    function getCheckedWorkersFromContainer(containerId) {
+        const box = document.getElementById(containerId);
+        if (!box) return [];
+        return Array.from(box.querySelectorAll('input[type="checkbox"]:checked')).map(el => el.value.trim()).filter(Boolean);
     }
 
     function buildWorkerOptionsHtml(selectedValue, placeholderText) {
@@ -1981,12 +2161,13 @@
                 hasDated = true;
                 const procName = PROCESS_LIST[pIdx] || `${pIdx + 1}단계 공정`;
                 const shortProcName = procName.replace(/^\d+\.\s*/, '');
-                const workerName = proc.worker && String(proc.worker).trim() ? String(proc.worker).trim() : "공장팀";
+                const assigned = getProcessWorkersArray(proc);
+                const workers = assigned.length > 0 ? assigned : ["공장팀"];
                 const rawStatus = proc.statusText || '대기중';
                 carTasks.push({
                     id: `car_task_${idx}_${pIdx}`,
                     name: `[${carModel} ${carNumber}] ${shortProcName}`,
-                    workers: [workerName],
+                    workers,
                     detail: proc.desc || procName,
                     startDate: String(proc.date),
                     endDate: String(proc.date),
@@ -2207,6 +2388,46 @@
         }
     }
 
+    function renderSelectedDayTasks() {
+        const titleEl = document.getElementById('wk-selected-day-title');
+        const countEl = document.getElementById('wk-selected-day-count');
+        const listEl = document.getElementById('wk-selected-day-list');
+        if (!titleEl || !countEl || !listEl) return;
+
+        const parts = selectedDateStr.split('-');
+        const d = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+        const dayNames = ['일', '월', '화', '수', '목', '금', '토'];
+        const isToday = selectedDateStr === todayStr;
+        titleEl.innerText = `📅 ${d.getMonth() + 1}월 ${d.getDate()}일 (${dayNames[d.getDay()]})${isToday ? ' · 오늘' : ''}`;
+
+        const allTasks = getAllTasks();
+        const dayTasks = allTasks.filter(t => selectedDateStr >= t.startDate && selectedDateStr <= t.endDate);
+        countEl.innerText = `${dayTasks.length}건`;
+
+        if (dayTasks.length === 0) {
+            listEl.innerHTML = `<div style="text-align:center; color:#94a3b8; font-size:13px; padding:26px 8px; background:#f8fafc; border-radius:6px; border:1px dashed #cbd5e1;">선택한 날짜에 등록된 업무가 없습니다.</div>`;
+            return;
+        }
+
+        listEl.innerHTML = dayTasks.map(t => {
+            const statusBadge = t.status === 'completed' ? '✅ 완료' : (t.status === 'in-progress' ? '🔄 진행중' : '⏳ 대기');
+            const clickAction = t.isCar ? `openCarTaskModal('${t.id}')` : `openTaskModal('${t.id}')`;
+            const workersText = (t.workers || []).join(', ');
+            return `
+                <div class="wk-selected-task-card ${t.status}" onclick="${clickAction}">
+                    <div class="wk-selected-task-top">
+                        <span class="wk-selected-task-name">${escapeHtml(t.name)}</span>
+                        <span class="wk-task-badge">${statusBadge}</span>
+                    </div>
+                    <div class="wk-selected-task-meta">
+                        ${workersText ? `<span>👷 ${escapeHtml(workersText)}</span>` : ''}
+                        ${t.detail ? `<span>· ${escapeHtml(t.detail)}</span>` : ''}
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
     function renderCalendar() {
         document.getElementById('wk-cal-month-title').innerText = `${currentCalYear}년 ${currentCalMonth + 1}월`;
         const container = document.getElementById('wk-cal-days-container');
@@ -2409,10 +2630,14 @@
         const carTask = window.__selectedCarArchiveTask;
         if (!carTask || !carTask.carObj) return;
         const car = carTask.carObj;
+        const allWorkers = new Set();
+        (Array.isArray(car.processes) ? car.processes : []).forEach(p => {
+            getProcessWorkersArray(p).forEach(w => allWorkers.add(w));
+        });
         const ok = await sendArchiveToSheet({
             category: '캠핑카현황',
             name: `${car.model || ''} (${car.number || ''})`.trim(),
-            workers: Array.from(new Set((Array.isArray(car.processes) ? car.processes : []).map(p => p && String(p.worker || '').trim()).filter(Boolean))).join(', ') || '공장팀',
+            workers: Array.from(allWorkers).join(', ') || '공장팀',
             detail: buildCarStatusSummary(car),
             startDate: car.createdAt || '',
             endDate: car.shipDate || '',
@@ -2494,10 +2719,13 @@
             <div class="cc-process-input-row">
                 <label>${procName}</label>
                 <div class="cc-process-inputs-grid">
-                    <select id="regWorker_${index}" style="flex:1;">${buildWorkerOptionsHtml('', '담당자 선택')}</select>
-                    <input type="date" id="regDate_${index}" style="flex:1.2;">
+                    <span style="font-size:11px; color:#475569; font-weight:700; white-space:nowrap;">기한:</span>
+                    <input type="date" id="regDate_${index}" style="flex:1;">
                 </div>
-                <input type="text" id="regDesc_${index}" placeholder="해당 공정 세부사항 (예: 주의사항 등)" style="width:100%; padding:6px; font-size:12px; margin-top:3px;">
+                <div id="regWorkers_${index}" class="cc-worker-chips">
+                    ${buildWorkerChipsHtml([], `toggleChipVisual(this)`)}
+                </div>
+                <input type="text" id="regDesc_${index}" placeholder="해당 공정 세부사항 (예: 주의사항 등)" style="width:100%; padding:6px; font-size:12px; margin-top:2px;">
             </div>
         `).join('');
         regFiles = [];
@@ -2506,16 +2734,27 @@
 
     function refreshRegisterProcessSelects() {
         PROCESS_LIST.forEach((_, idx) => {
-            const sel = document.getElementById(`regWorker_${idx}`);
-            if (sel) sel.innerHTML = buildWorkerOptionsHtml(sel.value, '담당자 선택');
+            const box = document.getElementById(`regWorkers_${idx}`);
+            if (!box) return;
+            const currentSelected = getCheckedWorkersFromContainer(`regWorkers_${idx}`);
+            box.innerHTML = buildWorkerChipsHtml(currentSelected, 'toggleChipVisual(this)');
         });
     }
 
-    function refreshEditProcessSelects() {
-        PROCESS_LIST.forEach((_, idx) => {
-            const sel = document.getElementById(`editWorker_${idx}`);
-            if (sel) sel.innerHTML = buildWorkerOptionsHtml(sel.value, '담당자 선택');
-        });
+    function toggleChipVisual(chipLabel) {
+        setTimeout(() => {
+            const input = chipLabel.querySelector('input[type="checkbox"]');
+            const span = chipLabel.querySelector('span:last-child');
+            if (!input || !span) return;
+            const rawName = input.value;
+            if (input.checked) {
+                chipLabel.classList.add('selected');
+                span.innerText = `✓ ${rawName}`;
+            } else {
+                chipLabel.classList.remove('selected');
+                span.innerText = rawName;
+            }
+        }, 0);
     }
 
     function saveAndPush(category, value) {
@@ -2614,13 +2853,14 @@
             if (!Array.isArray(car.processes)) car.processes = [];
             PROCESS_LIST.forEach((procName, pIndex) => {
                 if (!car.processes[pIndex]) {
-                    car.processes[pIndex] = { worker: '', date: '', desc: '', photos: [], statusText: '대기중', statusClass: 'btn-ready' };
+                    car.processes[pIndex] = { worker: '', workers: [], date: '', desc: '', photos: [], statusText: '대기중', statusClass: 'btn-ready' };
                 }
                 const pData = car.processes[pIndex];
                 if (!pData.photos) pData.photos = [];
                 const photoCount = pData.photos.length;
                 const photoBtnClass = photoCount > 0 ? 'cc-photo-btn has-photo' : 'cc-photo-btn';
                 const photoBtnText = photoCount > 0 ? `📷 사진(${photoCount})` : '📷 사진추가';
+                const selectedProcWorkers = getProcessWorkersArray(pData);
 
                 processHtml += `
                     <div class="cc-process-box">
@@ -2632,15 +2872,12 @@
                             <button type="button" class="cc-status-btn ${pData.statusClass}" onclick="ccChangeProcessStatus(${carIndex}, ${pIndex})">${pData.statusText}</button>
                         </div>
                         <div class="cc-process-details">
-                            <div class="cc-process-details-row">
-                                <span style="font-size:11px; color:#555; width:30px;">담당:</span>
-                                <select style="flex:1;" onchange="updateProcessField(${carIndex}, ${pIndex}, 'worker', this.value)">
-                                    ${buildWorkerOptionsHtml(pData.worker || '', '담당자 선택')}
-                                </select>
-                                <span style="font-size:11px; color:#555; width:30px;">기한:</span>
-                                <input type="date" value="${pData.date || ''}" style="width:110px;" onchange="updateProcessField(${carIndex}, ${pIndex}, 'date', this.value)">
+                            <div id="inlineProcWorkers_${carIndex}_${pIndex}" class="cc-worker-chips">
+                                ${buildWorkerChipsHtml(selectedProcWorkers, `toggleInlineProcessWorker(${carIndex}, ${pIndex})`)}
                             </div>
                             <div class="cc-process-details-row">
+                                <span style="font-size:11px; color:#555; width:30px;">기한:</span>
+                                <input type="date" value="${pData.date || ''}" style="width:125px;" onchange="updateProcessField(${carIndex}, ${pIndex}, 'date', this.value)">
                                 <span style="font-size:11px; color:#555; width:30px;">세부:</span>
                                 <input type="text" value="${escapeHtml(pData.desc || '')}" placeholder="세부사항 입력" style="flex:1;" onchange="updateProcessField(${carIndex}, ${pIndex}, 'desc', this.value)">
                             </div>
@@ -2722,6 +2959,17 @@
         }
     }
 
+    function toggleInlineProcessWorker(carIndex, procIndex) {
+        setTimeout(() => {
+            const pData = factoryCars[carIndex]?.processes?.[procIndex];
+            if (!pData) return;
+            const selected = getCheckedWorkersFromContainer(`inlineProcWorkers_${carIndex}_${procIndex}`);
+            pData.workers = selected;
+            pData.worker = selected.join(', ');
+            saveOrdersToCloud();
+        }, 0);
+    }
+
     function toggleCarCard(carIndex) {
         if (openCards.has(carIndex)) openCards.delete(carIndex);
         else openCards.add(carIndex);
@@ -2745,14 +2993,18 @@
         saveAndPush('carNumber', number);
         updateDatalists();
 
-        const processesData = PROCESS_LIST.map((_, idx) => ({
-            worker: (document.getElementById(`regWorker_${idx}`)?.value || '').trim(),
-            date: document.getElementById(`regDate_${idx}`)?.value || '',
-            desc: (document.getElementById(`regDesc_${idx}`)?.value || '').trim(),
-            photos: [],
-            statusText: '대기중',
-            statusClass: 'btn-ready'
-        }));
+        const processesData = PROCESS_LIST.map((_, idx) => {
+            const selectedWorkers = getCheckedWorkersFromContainer(`regWorkers_${idx}`);
+            return {
+                worker: selectedWorkers.join(', '),
+                workers: selectedWorkers,
+                date: document.getElementById(`regDate_${idx}`)?.value || '',
+                desc: (document.getElementById(`regDesc_${idx}`)?.value || '').trim(),
+                photos: [],
+                statusText: '대기중',
+                statusClass: 'btn-ready'
+            };
+        });
 
         factoryCars.push({
             model,
@@ -2834,15 +3086,19 @@
 
         const editContainer = document.getElementById('editProcessContainer');
         editContainer.innerHTML = PROCESS_LIST.map((procName, pIndex) => {
-            const pData = car.processes?.[pIndex] || { worker: '', date: '', desc: '' };
+            const pData = car.processes?.[pIndex] || { worker: '', workers: [], date: '', desc: '' };
+            const selectedProcWorkers = getProcessWorkersArray(pData);
             return `
                 <div class="cc-process-input-row">
                     <label>${procName}</label>
                     <div class="cc-process-inputs-grid">
-                        <select id="editWorker_${pIndex}" style="flex:1;">${buildWorkerOptionsHtml(pData.worker || '', '담당자 선택')}</select>
-                        <input type="date" id="editDate_${pIndex}" value="${pData.date || ''}" style="flex:1.2;">
+                        <span style="font-size:11px; color:#475569; font-weight:700; white-space:nowrap;">기한:</span>
+                        <input type="date" id="editDate_${pIndex}" value="${pData.date || ''}" style="flex:1;">
                     </div>
-                    <input type="text" id="editDesc_${pIndex}" value="${escapeHtml(pData.desc || '')}" placeholder="공정 세부사항" style="width:100%; padding:6px; font-size:12px; margin-top:3px;">
+                    <div id="editWorkers_${pIndex}" class="cc-worker-chips">
+                        ${buildWorkerChipsHtml(selectedProcWorkers, 'toggleChipVisual(this)')}
+                    </div>
+                    <input type="text" id="editDesc_${pIndex}" value="${escapeHtml(pData.desc || '')}" placeholder="공정 세부사항" style="width:100%; padding:6px; font-size:12px; margin-top:2px;">
                 </div>
             `;
         }).join('');
@@ -2875,7 +3131,9 @@
         if (!Array.isArray(car.processes)) car.processes = [];
         PROCESS_LIST.forEach((_, pIndex) => {
             if (!car.processes[pIndex]) car.processes[pIndex] = { photos: [], statusText: '대기중', statusClass: 'btn-ready' };
-            car.processes[pIndex].worker = document.getElementById(`editWorker_${pIndex}`).value.trim();
+            const selectedWorkers = getCheckedWorkersFromContainer(`editWorkers_${pIndex}`);
+            car.processes[pIndex].workers = selectedWorkers;
+            car.processes[pIndex].worker = selectedWorkers.join(', ');
             car.processes[pIndex].date = document.getElementById(`editDate_${pIndex}`).value;
             car.processes[pIndex].desc = document.getElementById(`editDesc_${pIndex}`).value.trim();
         });
