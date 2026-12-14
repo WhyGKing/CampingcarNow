@@ -288,7 +288,6 @@
         .wk-cal-cell.today { border: 1px dashed var(--primary); }
         .wk-dot-indicator { width: 5px; height: 5px; background-color: var(--primary); border-radius: 50%; margin-top: 2px; }
 
-        /* 선택된 날짜 팝업 내 업무 목록 */
         .wk-day-popup-list {
             display: flex;
             flex-direction: column;
@@ -557,7 +556,15 @@
         .cc-block-furniture .cc-block-header { background: #f0fdf4; color: #15803d; border-bottom: 1px solid #bbf7d0; }
         .cc-block-process .cc-block-header { background: #eef2ff; color: #4338ca; border-bottom: 1px solid #c7d2fe; }
 
-        .cc-filter-bar { display: flex; gap: 6px; margin-bottom: 15px; overflow-x: auto; padding-bottom: 4px; }
+        .cc-toolbar-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+        .cc-filter-bar { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
         .cc-filter-btn {
             padding: 6px 12px;
             border: 1px solid #ccc;
@@ -569,6 +576,108 @@
             white-space: nowrap;
         }
         .cc-filter-btn.active { background: #007bff; color: white; border-color: #007bff; }
+
+        .cc-sort-bar {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+        .cc-sort-label {
+            font-size: 11px;
+            font-weight: 700;
+            color: #475569;
+        }
+        .cc-sort-btn {
+            padding: 5px 8px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #334155;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        .cc-sort-btn:hover {
+            background: #eff6ff;
+            border-color: #93c5fd;
+            color: #1d4ed8;
+        }
+
+        .cc-drag-tip {
+            font-size: 11px;
+            color: #475569;
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 6px;
+            padding: 6px 10px;
+            margin-bottom: 12px;
+        }
+
+        .cc-drag-handle {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            background: #ffffff;
+            border: 1px solid #94a3b8;
+            color: #334155;
+            font-size: 16px;
+            font-weight: 800;
+            cursor: grab;
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+            flex-shrink: 0;
+        }
+        .cc-drag-handle:active {
+            cursor: grabbing;
+            background: #2563eb;
+            color: #ffffff;
+            border-color: #1d4ed8;
+        }
+
+        .cc-car-card.dragging-source {
+            opacity: 0.4;
+            border: 2px dashed #2563eb;
+        }
+        .cc-car-card.drop-target-above {
+            border-top: 4px solid #2563eb;
+            margin-top: 8px;
+        }
+        .cc-car-card.drop-target-below {
+            border-bottom: 4px solid #2563eb;
+            margin-bottom: 18px;
+        }
+
+        .cc-touch-drag-ghost {
+            position: fixed;
+            left: 16px;
+            right: 16px;
+            max-width: 608px;
+            margin: 0 auto;
+            z-index: 3000;
+            background: #ffffff;
+            border: 2px solid #2563eb;
+            border-radius: 8px;
+            padding: 12px 14px;
+            box-shadow: 0 12px 28px rgba(15, 23, 42, 0.28);
+            pointer-events: none;
+            font-size: 14px;
+            font-weight: 800;
+            color: #0f172a;
+            display: none;
+        }
+        .cc-touch-drag-sub {
+            font-size: 11px;
+            font-weight: 700;
+            color: #2563eb;
+            margin-top: 3px;
+        }
 
         .cc-furniture-box {
             background: #f8fafc;
@@ -594,7 +703,6 @@
         .cc-process-inputs-grid { display: flex; gap: 5px; align-items: center; }
         .cc-process-inputs-grid input, .cc-process-inputs-grid select { padding: 6px; font-size: 12px; }
 
-        /* 담당자 복수선택 칩 */
         .cc-worker-chips {
             display: flex;
             flex-wrap: wrap;
@@ -664,12 +772,20 @@
             cursor: pointer;
             font-weight: bold;
         }
+        .cc-car-header-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+            flex: 1;
+        }
         .cc-car-title { font-size: 15px; color: #222; }
         .cc-car-header-right {
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 6px;
             flex-shrink: 0;
+            flex-wrap: wrap;
         }
         .cc-car-body { padding: 12px; display: none; border-top: 1px solid #ddd; font-size: 13px; color: #444; line-height: 1.6; }
         .cc-car-body.active { display: block; }
@@ -1313,12 +1429,20 @@
     <section id="panel-car" class="tab-panel">
         <div class="cc-container">
             <div class="cc-section">
-                <div class="cc-filter-bar">
-                    <button type="button" id="cc-filter-btn-all" onclick="filterCars('all', this)" class="cc-filter-btn active">전체 보기</button>
-                    <button type="button" id="cc-filter-btn-progress" onclick="filterCars('progress', this)" class="cc-filter-btn">진행중</button>
-                    <button type="button" id="cc-filter-btn-completed" onclick="filterCars('completed', this)" class="cc-filter-btn">완료건</button>
-                    <button type="button" id="cc-filter-btn-archived" onclick="filterCars('archived', this)" class="cc-filter-btn">아카이브함</button>
+                <div class="cc-toolbar-row">
+                    <div class="cc-filter-bar" style="margin-bottom:0;">
+                        <button type="button" id="cc-filter-btn-all" onclick="filterCars('all', this)" class="cc-filter-btn active">전체 보기</button>
+                        <button type="button" id="cc-filter-btn-progress" onclick="filterCars('progress', this)" class="cc-filter-btn">진행중</button>
+                        <button type="button" id="cc-filter-btn-completed" onclick="filterCars('completed', this)" class="cc-filter-btn">완료건</button>
+                        <button type="button" id="cc-filter-btn-archived" onclick="filterCars('archived', this)" class="cc-filter-btn">아카이브함</button>
+                    </div>
+                    <div class="cc-sort-bar">
+                        <span class="cc-sort-label">정렬:</span>
+                        <button type="button" class="cc-sort-btn" onclick="sortCarsBy('shipDate')">출고일순</button>
+                        <button type="button" class="cc-sort-btn" onclick="sortCarsBy('createdAt')">등록일순</button>
+                    </div>
                 </div>
+                <div class="cc-drag-tip">👆 카드 왼쪽 <strong>⠿</strong> 핸들을 손가락으로 누른 채 위·아래로 끌어서 순서를 바꿀 수 있습니다.</div>
                 <div id="cc-car-card-list"></div>
             </div>
 
@@ -1440,6 +1564,11 @@
             <div class="mat-mobile-cards" id="mat-mobile-list"></div>
         </div>
     </section>
+</div>
+
+<div id="cc-touch-drag-ghost" class="cc-touch-drag-ghost">
+    <div id="cc-touch-drag-title"></div>
+    <div id="cc-touch-drag-sub" class="cc-touch-drag-sub"></div>
 </div>
 
 <!-- ==================== 달력 날짜 클릭 시 업무 팝업 모달 ==================== -->
@@ -1762,6 +1891,9 @@
     let currentMatCategory = 'all';
     let editingMaterialId = null;
 
+    /* 손가락 터치 드래그 상태 */
+    let touchDragState = null;
+
     function switchMainTab(tabName) {
         const validTab = ['weekly', 'car', 'material'].includes(tabName) ? tabName : 'weekly';
         localStorage.setItem('active_main_tab', validTab);
@@ -1877,8 +2009,11 @@
     }
 
     carsRef.on('value', (snap) => {
+        if (touchDragState) return;
         const data = snap.val();
-        factoryCars = data && typeof data === 'object' ? Object.values(data).filter(Boolean) : [];
+        factoryCars = Array.isArray(data)
+            ? data.filter(Boolean)
+            : (data && typeof data === 'object' ? Object.values(data).filter(Boolean) : []);
         refreshAll();
     });
 
@@ -2667,10 +2802,191 @@
         if (ok) { closeCarTaskModal(); alert('캠핑카 현황이 구글 스프레드시트에 기록되었습니다.'); }
     }
 
-    /* ================= 캠핑카 생산 현황판 로직 ================= */
+    /* ================= 캠핑카 생산 현황판 로직 + 손가락 터치 드래그 ================= */
     function saveOrdersToCloud() {
         carsRef.set(factoryCars);
     }
+
+    function remapIndexSetAfterSwap(setObj, idxA, idxB) {
+        const hasA = setObj.has(idxA);
+        const hasB = setObj.has(idxB);
+        setObj.delete(idxA);
+        setObj.delete(idxB);
+        if (hasA) setObj.add(idxB);
+        if (hasB) setObj.add(idxA);
+    }
+
+    function reorderCarsByVisibleTarget(fromIndex, targetIndex, placeAfter) {
+        if (fromIndex === targetIndex || fromIndex < 0 || targetIndex < 0 || fromIndex >= factoryCars.length || targetIndex >= factoryCars.length) return;
+
+        const movedCar = factoryCars[fromIndex];
+        const prevOpenCard = openCards.has(fromIndex);
+        const prevOpenProc = openProcessSections.has(fromIndex);
+
+        const nextCars = [...factoryCars];
+        nextCars.splice(fromIndex, 1);
+
+        let insertAt = nextCars.indexOf(factoryCars[targetIndex]);
+        if (insertAt === -1) insertAt = targetIndex;
+        if (placeAfter) insertAt += 1;
+        insertAt = Math.max(0, Math.min(nextCars.length, insertAt));
+        nextCars.splice(insertAt, 0, movedCar);
+
+        const newOpenCards = new Set();
+        const newOpenProc = new Set();
+        nextCars.forEach((carItem, newIdx) => {
+            const oldIdx = factoryCars.indexOf(carItem);
+            if (oldIdx === fromIndex) {
+                if (prevOpenCard) newOpenCards.add(newIdx);
+                if (prevOpenProc) newOpenProc.add(newIdx);
+            } else if (oldIdx !== -1) {
+                if (openCards.has(oldIdx)) newOpenCards.add(newIdx);
+                if (openProcessSections.has(oldIdx)) newOpenProc.add(newIdx);
+            }
+        });
+
+        factoryCars = nextCars;
+        openCards = newOpenCards;
+        openProcessSections = newOpenProc;
+        saveOrdersToCloud();
+        renderCarCards();
+    }
+
+    function sortCarsBy(field) {
+        if (factoryCars.length < 2) return;
+        const active = [];
+        const archived = [];
+        factoryCars.forEach(c => {
+            if (c && c.isArchived) archived.push(c);
+            else active.push(c);
+        });
+
+        active.sort((a, b) => {
+            const valA = String(a?.[field] || '9999-12-31');
+            const valB = String(b?.[field] || '9999-12-31');
+            return valA.localeCompare(valB);
+        });
+
+        factoryCars = [...active, ...archived];
+        openCards.clear();
+        openProcessSections.clear();
+        saveOrdersToCloud();
+        renderCarCards();
+    }
+
+    function clearTouchDropIndicators() {
+        document.querySelectorAll('.cc-car-card').forEach(el => {
+            el.classList.remove('dragging-source', 'drop-target-above', 'drop-target-below');
+        });
+    }
+
+    function updateTouchDropTarget(clientY) {
+        document.querySelectorAll('.cc-car-card').forEach(el => {
+            el.classList.remove('drop-target-above', 'drop-target-below');
+        });
+
+        if (!touchDragState) return null;
+        const cards = Array.from(document.querySelectorAll('#cc-car-card-list .cc-car-card'));
+        let bestTarget = null;
+
+        for (const cardEl of cards) {
+            const idx = parseInt(cardEl.dataset.carIndex, 10);
+            if (Number.isNaN(idx) || idx === touchDragState.fromIndex) continue;
+            const rect = cardEl.getBoundingClientRect();
+            if (clientY >= rect.top - 12 && clientY <= rect.bottom + 12) {
+                const placeAfter = clientY > rect.top + rect.height / 2;
+                cardEl.classList.add(placeAfter ? 'drop-target-below' : 'drop-target-above');
+                bestTarget = { targetIndex: idx, placeAfter, label: cardEl.dataset.carLabel || '' };
+                break;
+            }
+        }
+
+        if (!bestTarget && cards.length > 0) {
+            const firstRect = cards[0].getBoundingClientRect();
+            const lastCard = cards[cards.length - 1];
+            const lastRect = lastCard.getBoundingClientRect();
+            const firstIdx = parseInt(cards[0].dataset.carIndex, 10);
+            const lastIdx = parseInt(lastCard.dataset.carIndex, 10);
+
+            if (clientY < firstRect.top && firstIdx !== touchDragState.fromIndex) {
+                cards[0].classList.add('drop-target-above');
+                bestTarget = { targetIndex: firstIdx, placeAfter: false, label: cards[0].dataset.carLabel || '' };
+            } else if (clientY > lastRect.bottom && lastIdx !== touchDragState.fromIndex) {
+                lastCard.classList.add('drop-target-below');
+                bestTarget = { targetIndex: lastIdx, placeAfter: true, label: lastCard.dataset.carLabel || '' };
+            }
+        }
+
+        return bestTarget;
+    }
+
+    function startTouchCardDrag(carIndex, event) {
+        event.stopPropagation();
+        if (event.cancelable) event.preventDefault();
+        const touch = event.touches && event.touches[0];
+        if (!touch) return;
+
+        const car = factoryCars[carIndex];
+        if (!car) return;
+
+        const sourceCardEl = document.getElementById(`cc-car-card-${carIndex}`);
+        if (sourceCardEl) sourceCardEl.classList.add('dragging-source');
+
+        const ghostEl = document.getElementById('cc-touch-drag-ghost');
+        const titleEl = document.getElementById('cc-touch-drag-title');
+        const subEl = document.getElementById('cc-touch-drag-sub');
+        const label = `${car.model || ''} / ${car.number || ''}`;
+
+        if (titleEl) titleEl.innerText = `🚐 ${label}`;
+        if (subEl) subEl.innerText = '원하는 위치로 손가락을 끌었다가 놓으세요';
+        if (ghostEl) {
+            ghostEl.style.display = 'block';
+            ghostEl.style.top = `${Math.max(10, touch.clientY - 28)}px`;
+        }
+
+        touchDragState = {
+            fromIndex: carIndex,
+            label,
+            target: null
+        };
+    }
+
+    window.addEventListener('touchmove', (event) => {
+        if (!touchDragState) return;
+        const touch = event.touches && event.touches[0];
+        if (!touch) return;
+        if (event.cancelable) event.preventDefault();
+
+        const ghostEl = document.getElementById('cc-touch-drag-ghost');
+        const subEl = document.getElementById('cc-touch-drag-sub');
+        if (ghostEl) {
+            ghostEl.style.top = `${Math.max(10, Math.min(window.innerHeight - 70, touch.clientY - 28))}px`;
+        }
+
+        const hit = updateTouchDropTarget(touch.clientY);
+        touchDragState.target = hit;
+        if (subEl) {
+            subEl.innerText = hit
+                ? `${hit.label} ${hit.placeAfter ? '아래로 이동' : '위로 이동'}`
+                : '원하는 위치로 손가락을 끌었다가 놓으세요';
+        }
+    }, { passive: false });
+
+    function finishTouchCardDrag() {
+        if (!touchDragState) return;
+        const { fromIndex, target } = touchDragState;
+        const ghostEl = document.getElementById('cc-touch-drag-ghost');
+        if (ghostEl) ghostEl.style.display = 'none';
+        clearTouchDropIndicators();
+        touchDragState = null;
+
+        if (target && target.targetIndex !== fromIndex) {
+            reorderCarsByVisibleTarget(fromIndex, target.targetIndex, target.placeAfter);
+        }
+    }
+
+    window.addEventListener('touchend', finishTouchCardDrag);
+    window.addEventListener('touchcancel', finishTouchCardDrag);
 
     function filterCars(status, btnElement) {
         currentCarFilter = status;
@@ -2842,9 +3158,8 @@
 
         let visibleCount = 0;
         factoryCars.forEach((car, carIndex) => {
-            const isArchived = car.isArchived === true;
             const allDone = isCarCompletedAll(car.processes);
-
+            const isArchived = car.isArchived === true;
             if (currentCarFilter === 'archived' && !isArchived) return;
             if (currentCarFilter !== 'archived' && isArchived) return;
             if (currentCarFilter === 'progress' && allDone) return;
@@ -2943,12 +3258,19 @@
             }
 
             const statusBadge = `<span class="${progInfo.headerBadgeClass}">${escapeHtml(progInfo.headerBadgeText)}</span>`;
+            const carLabelAttr = escapeHtml(`${car.model || ''} / ${car.number || ''}`);
+
             const card = document.createElement('div');
             card.id = `cc-car-card-${carIndex}`;
+            card.dataset.carIndex = String(carIndex);
+            card.dataset.carLabel = carLabelAttr;
             card.className = `cc-car-card ${allDone ? 'completed' : 'in-progress'}`;
             card.innerHTML = `
                 <div class="cc-car-header" onclick="toggleCarCard(${carIndex})">
-                    <span class="cc-car-title">🚐 ${escapeHtml(car.model)} / ${escapeHtml(car.number)} <small style="color:#666; font-weight:normal;">(등록: ${car.createdAt || '-'} / 출고: ${car.shipDate || '미정'})</small></span>
+                    <div class="cc-car-header-left">
+                        <span class="cc-drag-handle" title="손가락으로 눌러 순서 이동" onclick="event.stopPropagation()" ontouchstart="startTouchCardDrag(${carIndex}, event)">⠿</span>
+                        <span class="cc-car-title">🚐 ${escapeHtml(car.model)} / ${escapeHtml(car.number)} <small style="color:#666; font-weight:normal;">(등록: ${car.createdAt || '-'} / 출고: ${car.shipDate || '미정'})</small></span>
+                    </div>
                     <div class="cc-car-header-right">
                         ${statusBadge}
                         <span>${isOpen ? '▲' : '▼'}</span>
@@ -2993,6 +3315,7 @@
     }
 
     function toggleCarCard(carIndex) {
+        if (touchDragState) return;
         if (openCards.has(carIndex)) openCards.delete(carIndex);
         else openCards.add(carIndex);
         renderCarCards();
@@ -3060,6 +3383,8 @@
     function deleteWorkOrder(carIndex) {
         if (!confirm('이 작업 지시 내역을 삭제하시겠습니까?')) return;
         factoryCars.splice(carIndex, 1);
+        openCards.clear();
+        openProcessSections.clear();
         saveOrdersToCloud();
     }
 
