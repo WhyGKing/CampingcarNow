@@ -226,12 +226,9 @@
         /* ================= 1. 주간 업무 일정 스타일 ================= */
         .wk-main-layout {
             display: grid;
-            grid-template-columns: 360px 1fr 260px;
+            grid-template-columns: 1fr;
             gap: 16px;
             margin-bottom: 16px;
-        }
-        @media (max-width: 1024px) {
-            .wk-main-layout { grid-template-columns: 1fr; }
         }
 
         .wk-calendar-container {
@@ -239,6 +236,9 @@
             padding: 16px;
             border-radius: 8px;
             box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            max-width: 480px;
+            width: 100%;
+            margin: 0 auto;
         }
         .wk-cal-header {
             display: flex;
@@ -288,45 +288,14 @@
         .wk-cal-cell.today { border: 1px dashed var(--primary); }
         .wk-dot-indicator { width: 5px; height: 5px; background-color: var(--primary); border-radius: 50%; margin-top: 2px; }
 
-        /* 선택된 날짜 업무 목록 패널 */
-        .wk-selected-day-panel {
-            background: #ffffff;
-            padding: 16px;
-            border-radius: 8px;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-        .wk-selected-day-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 8px;
-            border-bottom: 1px solid #e2e8f0;
-            padding-bottom: 8px;
-        }
-        .wk-selected-day-title {
-            font-size: 15px;
-            font-weight: 800;
-            color: #0f172a;
-            margin: 0;
-        }
-        .wk-selected-day-count {
-            font-size: 12px;
-            font-weight: 700;
-            background: #eff6ff;
-            color: var(--primary);
-            padding: 2px 9px;
-            border-radius: 999px;
-            white-space: nowrap;
-        }
-        .wk-selected-day-list {
+        /* 선택된 날짜 팝업 내 업무 목록 */
+        .wk-day-popup-list {
             display: flex;
             flex-direction: column;
             gap: 8px;
-            max-height: 290px;
+            max-height: 320px;
             overflow-y: auto;
+            margin-bottom: 12px;
         }
         .wk-selected-task-card {
             background: #f8fafc;
@@ -339,7 +308,7 @@
         }
         .wk-selected-task-card:hover { background: #eff6ff; }
         .wk-selected-task-card.in-progress { border-left-color: #3b82f6; }
-        .wk-selected-task-card.completed { border-left-color: #10b981; opacity: 0.8; }
+        .wk-selected-task-card.completed { border-left-color: #10b981; opacity: 0.85; }
         .wk-selected-task-top {
             display: flex;
             justify-content: space-between;
@@ -364,29 +333,14 @@
             gap: 6px;
             align-items: center;
         }
-
-        .wk-quick-panel {
-            background: #ffffff;
-            padding: 20px;
-            border-radius: 8px;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            text-align: center;
-            gap: 12px;
-        }
-        .wk-quick-panel h3 { font-size: 16px; color: var(--text-main); margin: 0; }
-        .wk-quick-panel p { font-size: 13px; color: var(--text-sub); line-height: 1.5; margin: 0; }
         .wk-open-form-btn {
             background-color: var(--primary);
             color: white;
             border: none;
-            padding: 12px 20px;
+            padding: 11px 18px;
             border-radius: 6px;
             font-size: 14px;
-            font-weight: 600;
+            font-weight: 700;
             cursor: pointer;
             width: 100%;
             box-shadow: 0 2px 4px rgba(37,99,235,0.2);
@@ -777,8 +731,14 @@
             border-radius: 6px;
             padding: 8px;
             margin-bottom: 8px;
+            transition: background-color 0.3s ease, border-color 0.3s ease;
         }
         .cc-process-box:last-child { margin-bottom: 0; }
+        .cc-process-box.highlighted-proc {
+            background: #eff6ff;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.25);
+        }
         .cc-process-header {
             display: flex;
             justify-content: space-between;
@@ -1322,21 +1282,6 @@
                 </div>
                 <div class="wk-cal-grid" id="wk-cal-days-container" style="margin-top: 4px;"></div>
             </div>
-
-            <!-- 달력에서 선택한 날짜의 업무 목록 -->
-            <div class="wk-selected-day-panel">
-                <div class="wk-selected-day-header">
-                    <h3 class="wk-selected-day-title" id="wk-selected-day-title">📅 선택 날짜 업무</h3>
-                    <span class="wk-selected-day-count" id="wk-selected-day-count">0건</span>
-                </div>
-                <div class="wk-selected-day-list" id="wk-selected-day-list"></div>
-            </div>
-
-            <div class="wk-quick-panel">
-                <h3>📝 새 업무 관리</h3>
-                <p>버튼을 클릭하여 새로운 업무를 등록하거나<br>날짜별 일정을 간편하게 관리하세요.</p>
-                <button type="button" class="wk-open-form-btn" onclick="openTaskFormModal()">➕ 새 업무 등록하기</button>
-            </div>
         </div>
 
         <div class="wk-weekly-section">
@@ -1495,6 +1440,18 @@
             <div class="mat-mobile-cards" id="mat-mobile-list"></div>
         </div>
     </section>
+</div>
+
+<!-- ==================== 달력 날짜 클릭 시 업무 팝업 모달 ==================== -->
+<div class="app-modal" id="calendarDayModal" onclick="preventBgClose(event)">
+    <div class="app-modal-box">
+        <div class="app-modal-header">
+            <span id="wk-day-modal-title">📅 날짜별 업무</span>
+            <button type="button" class="app-close-btn" onclick="closeCalendarDayModal()">✕</button>
+        </div>
+        <div class="wk-day-popup-list" id="wk-day-modal-list"></div>
+        <button type="button" class="wk-open-form-btn" onclick="openTaskFormFromDayModal()">➕ 새 업무 등록</button>
+    </div>
 </div>
 
 <!-- ==================== 자재/소모품 등록·수정 팝업 모달 ==================== -->
@@ -1800,6 +1757,7 @@
     let regFiles = [];
     let editFiles = [];
     let currentCarFilter = 'all';
+    let highlightedTarget = null;
 
     let currentMatCategory = 'all';
     let editingMaterialId = null;
@@ -1863,7 +1821,7 @@
     }
 
     function focusTodayTasks() {
-        selectDateFromWeekly(todayStr);
+        selectDateFromWeekly(todayStr, true);
         switchMainTab('weekly');
     }
 
@@ -1913,7 +1871,6 @@
     function refreshAll() {
         try { renderTopKpiCards(); } catch (e) { console.error(e); }
         try { renderCalendar(); } catch (e) { console.error(e); }
-        try { renderSelectedDayTasks(); } catch (e) { console.error(e); }
         try { renderWeeklySummary(); } catch (e) { console.error(e); }
         try { renderCarCards(); } catch (e) { console.error(e); }
         try { renderMaterials(); } catch (e) { console.error(e); }
@@ -2175,6 +2132,8 @@
                     status: mapProcessStatus(rawStatus),
                     statusLabel: rawStatus,
                     carKey, carModel, carNumber,
+                    carIndex: idx,
+                    processIndex: pIdx,
                     processName: procName,
                     carObj: car,
                     isCar: true
@@ -2195,6 +2154,8 @@
                     status,
                     statusLabel: status === 'completed' ? '완료' : (status === 'in-progress' ? '진행중' : '대기중'),
                     carKey, carModel, carNumber,
+                    carIndex: idx,
+                    processIndex: 0,
                     processName: '전체 공정',
                     carObj: car,
                     isCar: true
@@ -2254,8 +2215,65 @@
         refreshAll();
     }
 
+    function openCalendarDayModal(dStr) {
+        const parts = dStr.split('-');
+        const d = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+        const dayNames = ['일', '월', '화', '수', '목', '금', '토'];
+        const isToday = dStr === todayStr;
+
+        const titleEl = document.getElementById('wk-day-modal-title');
+        const listEl = document.getElementById('wk-day-modal-list');
+        if (titleEl) {
+            titleEl.innerText = `📅 ${d.getMonth() + 1}월 ${d.getDate()}일 (${dayNames[d.getDay()]})${isToday ? ' · 오늘' : ''} 업무`;
+        }
+
+        const allTasks = getAllTasks();
+        const dayTasks = allTasks.filter(t => dStr >= t.startDate && dStr <= t.endDate);
+
+        if (listEl) {
+            if (dayTasks.length === 0) {
+                listEl.innerHTML = `<div style="text-align:center; color:#94a3b8; font-size:13px; padding:24px 8px; background:#f8fafc; border-radius:6px; border:1px dashed #cbd5e1;">등록된 업무가 없습니다.</div>`;
+            } else {
+                listEl.innerHTML = dayTasks.map(t => {
+                    const statusBadge = t.status === 'completed' ? '✅ 완료' : (t.status === 'in-progress' ? '🔄 진행중' : '⏳ 대기');
+                    const clickAction = t.isCar
+                        ? `closeCalendarDayModal(); jumpToCarProcess(${t.carIndex}, ${t.processIndex ?? 0});`
+                        : `closeCalendarDayModal(); openTaskModal('${t.id}');`;
+                    const workersText = (t.workers || []).join(', ');
+                    return `
+                        <div class="wk-selected-task-card ${t.status}" onclick="${clickAction}">
+                            <div class="wk-selected-task-top">
+                                <span class="wk-selected-task-name">${escapeHtml(t.name)}</span>
+                                <span class="wk-task-badge">${statusBadge}</span>
+                            </div>
+                            <div class="wk-selected-task-meta">
+                                ${workersText ? `<span>👷 ${escapeHtml(workersText)}</span>` : ''}
+                                ${t.detail ? `<span>· ${escapeHtml(t.detail)}</span>` : ''}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        document.getElementById('calendarDayModal').style.display = 'flex';
+    }
+
+    function closeCalendarDayModal() {
+        document.getElementById('calendarDayModal').style.display = 'none';
+    }
+
+    function openTaskFormFromDayModal() {
+        closeCalendarDayModal();
+        openTaskFormModal();
+    }
+
     function openTaskFormModal() {
-        if (!editingTaskId) refreshTaskWorkerSelects('', '', '');
+        if (!editingTaskId) {
+            refreshTaskWorkerSelects('', '', '');
+            document.getElementById('taskStartDate').value = selectedDateStr;
+            document.getElementById('taskEndDate').value = selectedDateStr;
+        }
         document.getElementById('taskFormModal').style.display = 'flex';
     }
 
@@ -2388,46 +2406,6 @@
         }
     }
 
-    function renderSelectedDayTasks() {
-        const titleEl = document.getElementById('wk-selected-day-title');
-        const countEl = document.getElementById('wk-selected-day-count');
-        const listEl = document.getElementById('wk-selected-day-list');
-        if (!titleEl || !countEl || !listEl) return;
-
-        const parts = selectedDateStr.split('-');
-        const d = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
-        const dayNames = ['일', '월', '화', '수', '목', '금', '토'];
-        const isToday = selectedDateStr === todayStr;
-        titleEl.innerText = `📅 ${d.getMonth() + 1}월 ${d.getDate()}일 (${dayNames[d.getDay()]})${isToday ? ' · 오늘' : ''}`;
-
-        const allTasks = getAllTasks();
-        const dayTasks = allTasks.filter(t => selectedDateStr >= t.startDate && selectedDateStr <= t.endDate);
-        countEl.innerText = `${dayTasks.length}건`;
-
-        if (dayTasks.length === 0) {
-            listEl.innerHTML = `<div style="text-align:center; color:#94a3b8; font-size:13px; padding:26px 8px; background:#f8fafc; border-radius:6px; border:1px dashed #cbd5e1;">선택한 날짜에 등록된 업무가 없습니다.</div>`;
-            return;
-        }
-
-        listEl.innerHTML = dayTasks.map(t => {
-            const statusBadge = t.status === 'completed' ? '✅ 완료' : (t.status === 'in-progress' ? '🔄 진행중' : '⏳ 대기');
-            const clickAction = t.isCar ? `openCarTaskModal('${t.id}')` : `openTaskModal('${t.id}')`;
-            const workersText = (t.workers || []).join(', ');
-            return `
-                <div class="wk-selected-task-card ${t.status}" onclick="${clickAction}">
-                    <div class="wk-selected-task-top">
-                        <span class="wk-selected-task-name">${escapeHtml(t.name)}</span>
-                        <span class="wk-task-badge">${statusBadge}</span>
-                    </div>
-                    <div class="wk-selected-task-meta">
-                        ${workersText ? `<span>👷 ${escapeHtml(workersText)}</span>` : ''}
-                        ${t.detail ? `<span>· ${escapeHtml(t.detail)}</span>` : ''}
-                    </div>
-                </div>
-            `;
-        }).join('');
-    }
-
     function renderCalendar() {
         document.getElementById('wk-cal-month-title').innerText = `${currentCalYear}년 ${currentCalMonth + 1}월`;
         const container = document.getElementById('wk-cal-days-container');
@@ -2453,7 +2431,7 @@
             if (dateStr === selectedDateStr) cell.classList.add('selected');
             const hasTask = allTasks.some(t => dateStr >= t.startDate && dateStr <= t.endDate);
             cell.innerHTML = `<span>${i}</span>${hasTask ? '<div class="wk-dot-indicator"></div>' : ''}`;
-            cell.onclick = () => selectDateFromWeekly(dateStr);
+            cell.onclick = () => selectDateFromWeekly(dateStr, true);
             container.appendChild(cell);
         }
 
@@ -2514,7 +2492,9 @@
             } else {
                 matchingTasks.forEach(t => {
                     const statusBadge = t.status === 'completed' ? '✅ 완료' : (t.status === 'in-progress' ? '🔄 진행중' : '⏳ 대기');
-                    const clickAction = t.isCar ? `openCarTaskModal('${t.id}')` : `openTaskModal('${t.id}')`;
+                    const clickAction = t.isCar
+                        ? `jumpToCarProcess(${t.carIndex}, ${t.processIndex ?? 0})`
+                        : `openTaskModal('${t.id}')`;
                     tasksHtml += `
                         <div class="wk-task-item ${t.status}" onclick="${clickAction}">
                             <span class="wk-task-name">${escapeHtml(t.name)}</span>
@@ -2524,12 +2504,12 @@
                 });
             }
 
-            dayBox.innerHTML = `<div class="wk-day-header" onclick="selectDateFromWeekly('${dStr}')">${weekDays[i]} (${d.getMonth() + 1}/${d.getDate()})</div>${tasksHtml}`;
+            dayBox.innerHTML = `<div class="wk-day-header" onclick="selectDateFromWeekly('${dStr}', false)">${weekDays[i]} (${d.getMonth() + 1}/${d.getDate()})</div>${tasksHtml}`;
             gridContainer.appendChild(dayBox);
         }
     }
 
-    function selectDateFromWeekly(dStr) {
+    function selectDateFromWeekly(dStr, openModal) {
         selectedDateStr = dStr;
         currentCalYear = parseInt(dStr.split('-')[0], 10);
         currentCalMonth = parseInt(dStr.split('-')[1], 10) - 1;
@@ -2538,6 +2518,46 @@
             document.getElementById('taskEndDate').value = selectedDateStr;
         }
         refreshAll();
+        if (openModal) {
+            openCalendarDayModal(dStr);
+        }
+    }
+
+    function jumpToCarProcess(carIndex, procIndex) {
+        if (!factoryCars[carIndex]) {
+            switchMainTab('car');
+            return;
+        }
+        if (factoryCars[carIndex].isArchived) {
+            currentCarFilter = 'archived';
+        } else {
+            const allDone = isCarCompletedAll(factoryCars[carIndex].processes);
+            if (currentCarFilter === 'archived' || (currentCarFilter === 'progress' && allDone) || (currentCarFilter === 'completed' && !allDone)) {
+                currentCarFilter = 'all';
+            }
+        }
+        document.querySelectorAll('.cc-filter-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.id === `cc-filter-btn-${currentCarFilter}`);
+        });
+
+        openCards.add(carIndex);
+        openProcessSections.add(carIndex);
+        highlightedTarget = { carIndex, procIndex: procIndex ?? 0 };
+
+        renderCarCards();
+        switchMainTab('car');
+
+        setTimeout(() => {
+            const targetEl = document.getElementById(`cc-proc-box-${carIndex}-${procIndex ?? 0}`)
+                || document.getElementById(`cc-car-card-${carIndex}`);
+            if (targetEl) {
+                targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+            setTimeout(() => {
+                highlightedTarget = null;
+                document.querySelectorAll('.cc-process-box.highlighted-proc').forEach(el => el.classList.remove('highlighted-proc'));
+            }, 1800);
+        }, 120);
     }
 
     function openTaskModal(id) {
@@ -2596,7 +2616,7 @@
         window.__selectedCarArchiveTask = carTask;
         document.getElementById('modalCarTaskFooter').innerHTML = `
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                <button type="button" class="wk-edit-btn" onclick="closeCarTaskModal(); switchMainTab('car');">🚐 현황판 탭</button>
+                <button type="button" class="wk-edit-btn" onclick="closeCarTaskModal(); jumpToCarProcess(${carTask.carIndex}, ${carTask.processIndex ?? 0});">🚐 해당 공정 보기</button>
                 <button type="button" class="wk-sheet-btn" onclick="archiveCarTaskToSheet(this)">📦 공정 저장</button>
                 <button type="button" class="wk-sheet-btn" onclick="archiveCarStatusToSheet(this)">🚐 현황 저장</button>
             </div>
@@ -2861,9 +2881,10 @@
                 const photoBtnClass = photoCount > 0 ? 'cc-photo-btn has-photo' : 'cc-photo-btn';
                 const photoBtnText = photoCount > 0 ? `📷 사진(${photoCount})` : '📷 사진추가';
                 const selectedProcWorkers = getProcessWorkersArray(pData);
+                const isHighlighted = highlightedTarget && highlightedTarget.carIndex === carIndex && highlightedTarget.procIndex === pIndex;
 
                 processHtml += `
-                    <div class="cc-process-box">
+                    <div id="cc-proc-box-${carIndex}-${pIndex}" class="cc-process-box ${isHighlighted ? 'highlighted-proc' : ''}">
                         <div class="cc-process-header">
                             <div>
                                 <span>${procName}</span>
@@ -2923,6 +2944,7 @@
 
             const statusBadge = `<span class="${progInfo.headerBadgeClass}">${escapeHtml(progInfo.headerBadgeText)}</span>`;
             const card = document.createElement('div');
+            card.id = `cc-car-card-${carIndex}`;
             card.className = `cc-car-card ${allDone ? 'completed' : 'in-progress'}`;
             card.innerHTML = `
                 <div class="cc-car-header" onclick="toggleCarCard(${carIndex})">
