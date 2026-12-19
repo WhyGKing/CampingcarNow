@@ -2,696 +2,468 @@
 <html lang="ko">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>캠핑카 공장 통합 관리 시스템</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>캠핑카 공장 통합 관리</title>
     <style>
         :root {
-            --bg-color: #f4f6f9;
-            --card-bg: #ffffff;
-            --border-color: #cbd5e1;
             --primary: #2563eb;
-            --primary-hover: #1d4ed8;
-            --warning: #d97706;
-            --text-main: #1f2937;
-            --text-sub: #6b7280;
+            --primary-dark: #1d4ed8;
+            --success: #16a34a;
+            --warning: #f59e0b;
+            --danger: #dc2626;
+            --bg-main: #f1f5f9;
+            --border-color: #cbd5e1;
+            --text-main: #0f172a;
+            --text-sub: #475569;
         }
-
         * { box-sizing: border-box; }
         body {
-            font-family: 'Malgun Gothic', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: var(--bg-color);
-            color: var(--text-main);
             margin: 0;
             padding: 12px;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+            background: var(--bg-main);
+            color: var(--text-main);
         }
-
         .app-shell {
-            max-width: 1280px;
+            max-width: 1120px;
             margin: 0 auto;
         }
+        /* 로그인 오버레이 */
+        .auth-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.72);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            padding: 16px;
+        }
+        .auth-card {
+            background: #ffffff;
+            width: 100%;
+            max-width: 380px;
+            border-radius: 12px;
+            padding: 28px 22px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+        }
+        .auth-title { margin: 0 0 6px 0; font-size: 20px; text-align: center; color: #0f172a; }
+        .auth-sub { margin: 0 0 20px 0; font-size: 13px; text-align: center; color: #64748b; }
+        .auth-field { margin-bottom: 14px; }
+        .auth-field label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 5px; }
+        .auth-field input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        .auth-submit-btn {
+            width: 100%;
+            padding: 11px;
+            background: var(--primary);
+            color: #ffffff;
+            border: none;
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .auth-submit-btn:hover { background: var(--primary-dark); }
+        .auth-error { color: var(--danger); font-size: 12px; margin-top: 10px; text-align: center; min-height: 16px; }
 
+        /* 상단 헤더 */
         .top-bar {
             background: #ffffff;
             border-radius: 10px;
-            padding: 12px 16px;
-            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+            padding: 14px 16px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
             margin-bottom: 12px;
             display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
-            flex-wrap: wrap;
+            flex-direction: column;
+            gap: 8px;
         }
-
         .brand-wrap {
             display: flex;
+            justify-content: space-between;
             align-items: center;
             gap: 10px;
             flex-wrap: wrap;
         }
-
-        .brand-title {
-            font-size: 18px;
-            font-weight: 800;
-            color: #0f172a;
-            margin: 0;
-        }
-
-        .top-actions {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            flex-wrap: wrap;
-        }
-
+        .brand-title { margin: 0; font-size: 20px; color: #0f172a; }
+        .header-date { font-size: 13px; color: #64748b; font-weight: 600; }
+        .top-actions { display: flex; gap: 6px; flex-wrap: wrap; }
         .top-sub-btn {
-            border: none;
-            padding: 6px 11px;
+            padding: 6px 10px;
             border-radius: 6px;
+            border: 1px solid var(--border-color);
+            background: #f8fafc;
+            color: #334155;
+            font-size: 12px;
+            font-weight: 700;
             cursor: pointer;
-            font-size: 12px;
-            font-weight: 700;
-            color: #ffffff;
         }
-        .btn-worker { background-color: #0f766e; }
-        .btn-worker:hover { background-color: #115e59; }
-        .btn-archive { background-color: #4b5563; }
-        .btn-archive:hover { background-color: #374151; }
+        .top-sub-btn:hover { background: #e2e8f0; }
+        .btn-logout { color: #dc2626; border-color: #fca5a5; background: #fff5f5; }
 
-        .header-date {
-            font-size: 12px;
-            font-weight: 700;
-            color: var(--text-sub);
-        }
-
-        /* ================= 탭 위 상단 요약 카드 3종 ================= */
+        /* 상단 KPI 요약 카드 */
         .kpi-summary-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
             gap: 10px;
             margin-bottom: 12px;
         }
-        @media (max-width: 768px) {
-            .kpi-summary-grid {
-                grid-template-columns: 1fr;
-                gap: 8px;
-            }
-        }
-
         .kpi-card {
             background: #ffffff;
-            border: 1px solid var(--border-color);
             border-radius: 10px;
             padding: 12px 14px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 10px;
             cursor: pointer;
-            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
-            transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+            border-left: 5px solid var(--primary);
+            transition: transform 0.12s ease;
         }
-        .kpi-card:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.1);
-        }
-        .kpi-card.kpi-task { border-left: 5px solid #2563eb; }
-        .kpi-card.kpi-car { border-left: 5px solid #0ea5e9; }
-        .kpi-card.kpi-mat { border-left: 5px solid #16a34a; }
-        .kpi-card.kpi-mat.has-alert {
-            border-left-color: #dc2626;
-            background: #fffafa;
-            border-color: #fca5a5;
-        }
-
-        .kpi-card-label {
-            font-size: 12px;
-            font-weight: 700;
-            color: #475569;
-            margin-bottom: 4px;
-        }
-        .kpi-card-sub {
-            font-size: 11px;
-            color: #64748b;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            max-width: 240px;
-        }
-        .kpi-card-value-wrap {
-            display: flex;
-            align-items: baseline;
-            gap: 3px;
-            flex-shrink: 0;
-        }
-        .kpi-card-num {
-            font-size: 24px;
-            font-weight: 800;
-            color: #0f172a;
-            line-height: 1;
-        }
-        .kpi-card.kpi-mat.has-alert .kpi-card-num { color: #dc2626; }
-        .kpi-card-unit {
-            font-size: 12px;
-            font-weight: 700;
-            color: #475569;
+        .kpi-card:hover { transform: translateY(-1px); }
+        .kpi-card.kpi-car { border-left-color: #0284c7; }
+        .kpi-card.kpi-mat { border-left-color: #16a34a; }
+        .kpi-card.kpi-mat.has-alert { border-left-color: #dc2626; background: #fff5f5; }
+        .kpi-card-label { font-size: 13px; font-weight: 800; color: #0f172a; }
+        .kpi-card-sub { font-size: 11px; color: #64748b; margin-top: 3px; }
+        .kpi-card-value-wrap { display: flex; align-items: baseline; gap: 2px; }
+        .kpi-card-num { font-size: 24px; font-weight: 800; color: #0f172a; }
+        .kpi-card-unit { font-size: 12px; font-weight: 700; color: #475569; }
+        @media (max-width: 640px) {
+            .kpi-summary-grid { grid-template-columns: 1fr; }
         }
 
-        /* ================= 메인 탭 내비게이션 ================= */
+        /* 메인 탭 */
         .main-tab-nav {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 8px;
-            margin-bottom: 14px;
-            background: #e2e8f0;
-            padding: 6px;
-            border-radius: 10px;
-        }
-
-        .main-tab-btn {
-            width: 100%;
-            min-height: 44px;
-            padding: 10px 8px;
-            border: 1px solid #cbd5e1;
-            background: #ffffff;
-            color: #1e293b;
-            border-radius: 8px;
-            font-size: 14px;
-            font-weight: 800;
-            cursor: pointer;
             display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 4px;
-            line-height: 1.25;
-            text-align: center;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
-            transition: all 0.15s ease;
-        }
-
-        .main-tab-btn:hover {
-            background: #eff6ff;
-            border-color: #60a5fa;
-            color: #1d4ed8;
-        }
-
-        .main-tab-btn.active {
-            background: #1d4ed8;
-            color: #ffffff;
-            border-color: #1e40af;
-            box-shadow: 0 3px 8px rgba(29, 78, 216, 0.3);
-        }
-
-        @media (max-width: 768px) {
-            .main-tab-nav {
-                gap: 6px;
-                padding: 5px;
-                margin-bottom: 12px;
-            }
-            .main-tab-btn {
-                min-height: 46px;
-                padding: 8px 4px;
-                font-size: 12px;
-                letter-spacing: -0.02em;
-            }
-        }
-
-        .tab-panel {
-            display: none;
-        }
-        .tab-panel.active {
-            display: block;
-        }
-
-        /* ================= 1. 주간 업무 일정 스타일 ================= */
-        .wk-main-layout {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 16px;
-            margin-bottom: 16px;
-        }
-
-        .wk-calendar-container {
-            background: white;
-            padding: 16px;
+            gap: 6px;
+            margin-bottom: 12px;
+            background: #e2e8f0;
+            padding: 4px;
             border-radius: 8px;
+        }
+        .main-tab-btn {
+            flex: 1;
+            padding: 10px 8px;
+            border: none;
+            background: transparent;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 700;
+            color: #475569;
+            cursor: pointer;
+        }
+        .main-tab-btn.active {
+            background: #ffffff;
+            color: var(--primary);
             box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-            max-width: 480px;
-            width: 100%;
-            margin: 0 auto;
+        }
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; }
+
+        /* 주간 업무 일정 스타일 */
+        .wk-main-layout { margin-bottom: 12px; }
+        .wk-calendar-container, .wk-weekly-section {
+            background: #ffffff;
+            border-radius: 10px;
+            padding: 14px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
         }
         .wk-cal-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 12px;
-            font-weight: bold;
+            margin-bottom: 10px;
+            font-weight: 800;
             font-size: 16px;
         }
         .wk-cal-header button {
-            background: none;
+            background: #f1f5f9;
             border: 1px solid var(--border-color);
-            padding: 4px 10px;
-            border-radius: 4px;
+            border-radius: 6px;
+            padding: 5px 12px;
             cursor: pointer;
+            font-weight: 700;
         }
         .wk-cal-grid {
             display: grid;
             grid-template-columns: repeat(7, 1fr);
             gap: 4px;
-            text-align: center;
         }
         .wk-cal-day-name {
+            text-align: center;
             font-size: 12px;
-            font-weight: bold;
-            color: var(--text-sub);
-            padding: 6px 0;
-        }
-        .wk-cal-day-name:first-child { color: #ef4444; }
-        .wk-cal-day-name:last-child { color: #3b82f6; }
-
-        .wk-cal-cell {
-            aspect-ratio: 1;
-            display: flex;
-            flex-direction: column;
-            justify-content: flex-start;
-            align-items: center;
-            padding: 4px;
-            font-size: 13px;
-            border-radius: 4px;
-            cursor: pointer;
-            border: 1px solid transparent;
-        }
-        .wk-cal-cell:hover { background: #f3f4f6; }
-        .wk-cal-cell.other-month { color: #d1d5db; }
-        .wk-cal-cell.selected { background: #eff6ff; border-color: var(--primary); font-weight: bold; }
-        .wk-cal-cell.today { border: 1px dashed var(--primary); }
-        .wk-dot-indicator { width: 5px; height: 5px; background-color: var(--primary); border-radius: 50%; margin-top: 2px; }
-
-        .wk-day-popup-list {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            max-height: 320px;
-            overflow-y: auto;
-            margin-bottom: 12px;
-        }
-        .wk-selected-task-card {
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-left: 4px solid #f59e0b;
-            border-radius: 6px;
-            padding: 9px 11px;
-            cursor: pointer;
-            transition: background 0.12s ease;
-        }
-        .wk-selected-task-card:hover { background: #eff6ff; }
-        .wk-selected-task-card.in-progress { border-left-color: #3b82f6; }
-        .wk-selected-task-card.completed { border-left-color: #10b981; opacity: 0.85; }
-        .wk-selected-task-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 6px;
-            margin-bottom: 4px;
-        }
-        .wk-selected-task-name {
-            font-size: 14px;
             font-weight: 700;
-            color: #1e293b;
-        }
-        .wk-selected-task-card.completed .wk-selected-task-name {
-            text-decoration: line-through;
             color: #64748b;
+            padding: 4px 0;
         }
-        .wk-selected-task-meta {
-            font-size: 12px;
-            color: #475569;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 6px;
-            align-items: center;
-        }
-        .wk-open-form-btn {
-            background-color: var(--primary);
-            color: white;
-            border: none;
-            padding: 11px 18px;
+        .wk-cal-cell {
+            min-height: 44px;
+            border: 1px solid #e2e8f0;
             border-radius: 6px;
-            font-size: 14px;
-            font-weight: 700;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
             cursor: pointer;
-            width: 100%;
-            box-shadow: 0 2px 4px rgba(37,99,235,0.2);
+            background: #ffffff;
+            position: relative;
         }
-        .wk-open-form-btn:hover { background-color: var(--primary-hover); }
+        .wk-cal-cell.other-month { color: #cbd5e1; background: #f8fafc; }
+        .wk-cal-cell.today { border-color: var(--primary); font-weight: 800; background: #eff6ff; }
+        .wk-cal-cell.selected { background: var(--primary); color: #ffffff; font-weight: 800; }
+        .wk-dot-indicator { width: 6px; height: 6px; border-radius: 50%; background: #f59e0b; margin-top: 2px; }
+        .wk-cal-cell.selected .wk-dot-indicator { background: #ffffff; }
 
-        .wk-form-container { display: flex; flex-direction: column; gap: 10px; }
-        .wk-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-        .wk-form-row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-        .wk-form-container input, .wk-form-container select, .wk-form-container button {
-            padding: 10px 12px;
-            border: 1px solid var(--border-color);
-            border-radius: 4px;
-            font-size: 14px;
-            width: 100%;
-            background: white;
-        }
-        .wk-form-container label {
-            font-size: 12px;
-            font-weight: 600;
-            color: var(--text-sub);
-            margin-bottom: 2px;
-            display: block;
-            text-align: left;
-        }
-        .wk-form-actions { display: flex; gap: 8px; margin-top: 4px; width: 100%; }
-        .wk-submit-btn {
-            background-color: var(--primary) !important;
-            color: white;
-            border: none !important;
-            cursor: pointer;
-            font-weight: 600;
-            flex: 1;
-            padding: 10px;
-            border-radius: 4px;
-            white-space: nowrap;
-        }
-        .wk-cancel-btn {
-            background-color: #6b7280 !important;
-            color: white;
-            border: none !important;
-            cursor: pointer;
-            font-weight: 600;
-            flex: 1;
-            padding: 10px;
-            border-radius: 4px;
-            white-space: nowrap;
-        }
-
-        .wk-weekly-section {
-            background: white;
-            padding: 16px;
-            border-radius: 8px;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-        }
         .wk-weekly-title {
-            font-size: 15px;
-            font-weight: bold;
-            margin-bottom: 10px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 8px;
             flex-wrap: wrap;
+            gap: 8px;
+            font-weight: 700;
+            font-size: 14px;
+            margin-bottom: 10px;
         }
         .wk-week-nav-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
         .wk-week-nav-btn {
-            padding: 5px 10px;
+            padding: 5px 9px;
             border: 1px solid var(--border-color);
             background: #f8fafc;
-            color: var(--text-main);
-            border-radius: 6px;
+            border-radius: 5px;
             font-size: 12px;
-            font-weight: 600;
+            font-weight: 700;
             cursor: pointer;
         }
-        .wk-week-nav-btn:hover { background: #eff6ff; border-color: #93c5fd; color: var(--primary); }
-        .wk-week-range-label { font-size: 12px; font-weight: 600; color: var(--text-sub); padding: 0 4px; white-space: nowrap; }
-
+        .wk-week-range-label { font-size: 12px; color: #475569; font-weight: 700; }
         .wk-filter-controls {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
             flex-wrap: wrap;
-            margin-bottom: 12px;
+            margin-bottom: 10px;
         }
-        .wk-worker-filter-bar { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+        .wk-worker-filter-bar { display: flex; gap: 5px; flex-wrap: wrap; }
         .wk-worker-filter-btn {
-            padding: 5px 11px;
-            border: 1px solid var(--border-color);
-            background: #f8fafc;
-            color: var(--text-main);
+            padding: 5px 10px;
             border-radius: 999px;
-            font-size: 12px;
-            font-weight: 600;
-            cursor: pointer;
-        }
-        .wk-worker-filter-btn.active {
-            background: var(--primary);
-            color: #ffffff;
-            border-color: var(--primary);
-        }
-        .wk-car-filter-wrap { display: flex; align-items: center; gap: 6px; }
-        .wk-car-filter-label { font-size: 12px; font-weight: 600; color: var(--text-sub); white-space: nowrap; }
-        .wk-car-filter-select {
-            padding: 6px 10px;
             border: 1px solid var(--border-color);
-            border-radius: 6px;
             background: #f8fafc;
-            color: var(--text-main);
             font-size: 12px;
-            font-weight: 600;
-            min-width: 185px;
+            font-weight: 700;
             cursor: pointer;
         }
-
-        .wk-weekly-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
-        @media (max-width: 900px) { .wk-weekly-grid { grid-template-columns: 1fr; } }
-
+        .wk-worker-filter-btn.active { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+        .wk-car-filter-wrap { display: flex; align-items: center; gap: 6px; }
+        .wk-car-filter-label { font-size: 12px; font-weight: 700; color: #334155; }
+        .wk-car-filter-select { padding: 5px 8px; border: 1px solid var(--border-color); border-radius: 6px; font-size: 12px; }
+        .wk-weekly-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+        }
+        @media (max-width: 900px) {
+            .wk-weekly-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 560px) {
+            .wk-weekly-grid { grid-template-columns: 1fr; }
+        }
         .wk-day-box {
             background: #f8fafc;
-            border: 1px solid var(--border-color);
-            border-radius: 6px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
             padding: 8px;
-            min-height: 180px;
+            min-height: 110px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
         }
-        .wk-day-box.today-box { border-color: var(--primary); background: #f0f7ff; }
+        .wk-day-box.today-box { background: #eff6ff; border-color: #93c5fd; }
         .wk-day-header {
             font-size: 12px;
-            font-weight: bold;
-            color: var(--text-main);
-            margin-bottom: 6px;
+            font-weight: 800;
+            color: #334155;
             border-bottom: 1px solid #e2e8f0;
             padding-bottom: 4px;
             cursor: pointer;
         }
-        .wk-day-header:hover { color: var(--primary); }
-
         .wk-task-item {
-            font-size: 14px;
-            font-weight: 600;
-            background: white;
-            padding: 6px 10px;
-            border-radius: 4px;
-            margin-bottom: 5px;
-            border-left: 3.5px solid var(--border-color);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 4px;
-            cursor: pointer;
-            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
-        }
-        .wk-task-item.pending { border-left-color: #f59e0b; }
-        .wk-task-item.in-progress { border-left-color: #3b82f6; }
-        .wk-task-item.completed { border-left-color: #10b981; text-decoration: line-through; color: #9ca3af; }
-        .wk-task-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex-grow: 1; }
-        .wk-task-badge { font-size: 11px; font-weight: 600; padding: 1px 4px; border-radius: 3px; background: #f3f4f6; color: #4b5563; }
-
-        /* ================= 2. 캠핑카 생산 현황판 스타일 ================= */
-        .cc-container {
-            max-width: 640px;
-            margin: 0 auto;
-            background: white;
-            padding: 15px;
-            border-radius: 8px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.08);
-        }
-        .cc-section {
-            margin-bottom: 18px;
-            padding: 12px;
-            background: #f9f9f9;
-            border-radius: 6px;
-            border: 1px solid #ddd;
-        }
-        .cc-section h3 { font-size: 15px; margin-top: 0; color: #007bff; }
-        .cc-form-group { margin-bottom: 10px; }
-        .cc-form-group:last-child { margin-bottom: 0; }
-        .cc-label { display: block; font-weight: bold; font-size: 12px; margin-bottom: 4px; color: #4b5563; }
-        .cc-input, .cc-select {
-            width: 100%;
-            padding: 9px 10px;
-            border: 1px solid #cbd5e1;
-            border-radius: 4px;
-            box-sizing: border-box;
-            font-size: 14px;
-            background: white;
-        }
-
-        .cc-form-block {
-            border-radius: 8px;
-            padding: 12px;
-            margin-bottom: 14px;
-            border: 1px solid #cbd5e1;
             background: #ffffff;
-            box-shadow: 0 1px 2px rgba(0,0,0,0.04);
-        }
-        .cc-block-basic { border-left: 5px solid #2563eb; }
-        .cc-block-furniture { border-left: 5px solid #16a34a; }
-        .cc-block-process { border-left: 5px solid #4f46e5; }
-
-        .cc-block-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 7px 10px;
+            border: 1px solid #cbd5e1;
+            border-left: 4px solid #f59e0b;
             border-radius: 6px;
-            margin-bottom: 12px;
-            font-size: 13px;
-            font-weight: bold;
+            padding: 6px 7px;
+            font-size: 12px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
         }
-        .cc-block-basic .cc-block-header { background: #eff6ff; color: #1d4ed8; border-bottom: 1px solid #bfdbfe; }
-        .cc-block-furniture .cc-block-header { background: #f0fdf4; color: #15803d; border-bottom: 1px solid #bbf7d0; }
-        .cc-block-process .cc-block-header { background: #eef2ff; color: #4338ca; border-bottom: 1px solid #c7d2fe; }
+        .wk-task-item.in-progress { border-left-color: #2563eb; }
+        .wk-task-item.completed { border-left-color: #16a34a; opacity: 0.85; }
+        .wk-task-name { font-weight: 700; color: #0f172a; }
+        .wk-task-badge { font-size: 10px; color: #475569; font-weight: 600; }
 
+        .wk-day-popup-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+        .wk-selected-task-card {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-left: 4px solid #f59e0b;
+            border-radius: 6px;
+            padding: 10px;
+            cursor: pointer;
+        }
+        .wk-selected-task-card.in-progress { border-left-color: #2563eb; }
+        .wk-selected-task-card.completed { border-left-color: #16a34a; }
+        .wk-selected-task-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+        .wk-selected-task-name { font-weight: 700; font-size: 13px; }
+        .wk-selected-task-meta { font-size: 11px; color: #475569; margin-top: 4px; display: flex; gap: 6px; flex-wrap: wrap; }
+        .wk-open-form-btn, .wk-submit-btn {
+            width: 100%;
+            padding: 10px;
+            border: none;
+            border-radius: 6px;
+            background: var(--primary);
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .wk-cancel-btn {
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            background: #f1f5f9;
+            color: #334155;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .wk-form-container { display: flex; flex-direction: column; gap: 10px; }
+        .wk-form-container label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 3px; }
+        .wk-form-container input, .wk-form-container select {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 13px;
+        }
+        .wk-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .wk-form-row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+        .wk-form-actions { display: flex; gap: 8px; }
+
+        /* 캠핑카 생산 현황판 스타일 */
+        .cc-container { display: flex; flex-direction: column; gap: 12px; }
+        .cc-section {
+            background: #ffffff;
+            border-radius: 10px;
+            padding: 14px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        }
         .cc-toolbar-row {
             display: flex;
             justify-content: space-between;
             align-items: center;
             gap: 8px;
             flex-wrap: wrap;
-            margin-bottom: 12px;
+            margin-bottom: 8px;
         }
-        .cc-filter-bar { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+        .cc-filter-bar { display: flex; gap: 6px; flex-wrap: wrap; }
         .cc-filter-btn {
             padding: 6px 12px;
-            border: 1px solid #ccc;
-            background: #f8f9fa;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 13px;
-            font-weight: bold;
-            white-space: nowrap;
-        }
-        .cc-filter-btn.active { background: #007bff; color: white; border-color: #007bff; }
-
-        .cc-sort-bar {
-            display: flex;
-            align-items: center;
-            gap: 5px;
-            flex-wrap: wrap;
-        }
-        .cc-sort-label {
-            font-size: 11px;
+            border: 1px solid var(--border-color);
+            border-radius: 999px;
+            background: #f8fafc;
+            font-size: 12px;
             font-weight: 700;
-            color: #475569;
+            cursor: pointer;
         }
+        .cc-filter-btn.active { background: #1d4ed8; color: #ffffff; border-color: #1d4ed8; }
+        .cc-sort-bar { display: flex; align-items: center; gap: 6px; }
+        .cc-sort-label { font-size: 12px; font-weight: 700; color: #64748b; }
         .cc-sort-btn {
-            padding: 5px 8px;
-            border: 1px solid #cbd5e1;
+            padding: 5px 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
             background: #ffffff;
-            color: #334155;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 11px;
+            font-size: 12px;
             font-weight: 700;
-            white-space: nowrap;
+            cursor: pointer;
         }
-        .cc-sort-btn:hover {
-            background: #eff6ff;
-            border-color: #93c5fd;
-            color: #1d4ed8;
-        }
-
         .cc-drag-tip {
-            font-size: 11px;
+            font-size: 12px;
             color: #475569;
-            background: #eff6ff;
-            border: 1px solid #bfdbfe;
+            background: #f8fafc;
+            border: 1px dashed #cbd5e1;
             border-radius: 6px;
             padding: 6px 10px;
-            margin-bottom: 12px;
+            margin-bottom: 10px;
         }
-
         .cc-drag-handle {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 28px;
-            height: 28px;
-            border-radius: 6px;
-            background: #ffffff;
-            border: 1px solid #94a3b8;
-            color: #334155;
-            font-size: 16px;
-            font-weight: 800;
+            font-size: 18px;
+            color: #64748b;
             cursor: grab;
-            touch-action: none;
+            padding: 0 4px;
             user-select: none;
-            -webkit-user-select: none;
-            -webkit-touch-callout: none;
-            flex-shrink: 0;
+            touch-action: none;
         }
-        .cc-drag-handle:active {
-            cursor: grabbing;
-            background: #2563eb;
-            color: #ffffff;
-            border-color: #1d4ed8;
-        }
-
-        .cc-car-card.dragging-source {
-            opacity: 0.4;
-            border: 2px dashed #2563eb;
-        }
-        .cc-car-card.drop-target-above {
-            border-top: 4px solid #2563eb;
-            margin-top: 8px;
-        }
-        .cc-car-card.drop-target-below {
-            border-bottom: 4px solid #2563eb;
-            margin-bottom: 18px;
-        }
-
         .cc-touch-drag-ghost {
+            display: none;
             position: fixed;
             left: 16px;
             right: 16px;
-            max-width: 608px;
-            margin: 0 auto;
-            z-index: 3000;
-            background: #ffffff;
-            border: 2px solid #2563eb;
+            background: #1e293b;
+            color: #ffffff;
+            padding: 10px 14px;
             border-radius: 8px;
-            padding: 12px 14px;
-            box-shadow: 0 12px 28px rgba(15, 23, 42, 0.28);
-            pointer-events: none;
-            font-size: 14px;
-            font-weight: 800;
-            color: #0f172a;
-            display: none;
-        }
-        .cc-touch-drag-sub {
-            font-size: 11px;
+            font-size: 13px;
             font-weight: 700;
-            color: #2563eb;
-            margin-top: 3px;
+            z-index: 3000;
+            pointer-events: none;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
         }
+        .cc-touch-drag-sub { font-size: 11px; color: #cbd5e1; font-weight: 400; margin-top: 2px; }
+        .cc-car-card.dragging-source { opacity: 0.4; }
+        .cc-car-card.drop-target-above { border-top: 3px solid #2563eb; }
+        .cc-car-card.drop-target-below { border-bottom: 3px solid #2563eb; }
 
-        .cc-furniture-box {
+        .cc-form-block {
             background: #f8fafc;
             border: 1px solid #e2e8f0;
-            border-radius: 6px;
-            padding: 8px 10px;
+            border-radius: 8px;
+            padding: 10px;
+            margin-bottom: 10px;
+        }
+        .cc-block-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 800;
+            font-size: 13px;
+            color: #1e293b;
             margin-bottom: 8px;
         }
-        .cc-furniture-box:last-child { margin-bottom: 0; }
-        .cc-furniture-box label { color: #166534; font-size: 12px; font-weight: bold; display: block; margin-bottom: 4px; }
-
+        .cc-form-group { margin-bottom: 8px; }
+        .cc-label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 3px; }
+        .cc-input {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            font-size: 13px;
+        }
+        .cc-furniture-box { margin-bottom: 6px; }
+        .cc-furniture-box label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 2px; }
         .cc-process-input-row {
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
             border-radius: 6px;
             padding: 8px;
             margin-bottom: 6px;
@@ -1318,11 +1090,30 @@
         }
     </style>
 
-    <!-- Firebase SDK -->
+    <!-- Firebase SDK (Auth 포함) -->
     <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
 </head>
 <body>
+<!-- 로그인 오버레이 -->
+<div id="auth-overlay" class="auth-overlay">
+    <form class="auth-card" onsubmit="handleLogin(event)">
+        <h2 class="auth-title">🚐 캠핑카 공장 통합 관리</h2>
+        <p class="auth-sub">내부 직원 전용 로그인</p>
+        <div class="auth-field">
+            <label for="auth-email">이메일</label>
+            <input type="email" id="auth-email" value="team@timbergrain.com" required autocomplete="username">
+        </div>
+        <div class="auth-field">
+            <label for="auth-password">비밀번호</label>
+            <input type="password" id="auth-password" placeholder="비밀번호 입력" required autocomplete="current-password">
+        </div>
+        <button type="submit" id="auth-submit-btn" class="auth-submit-btn">로그인</button>
+        <div id="auth-error" class="auth-error"></div>
+    </form>
+</div>
+
 <div class="app-shell">
     <div class="top-bar">
         <div class="brand-wrap">
@@ -1331,6 +1122,7 @@
                 <button type="button" class="top-sub-btn btn-worker" onclick="openWorkerManageModal()">👷 담당자 관리</button>
                 <button type="button" class="top-sub-btn btn-archive" onclick="openDriveArchive()">📊 시트 아카이브</button>
                 <button type="button" class="top-sub-btn btn-archive" onclick="openCarArchiveModal()">📂 차량 보관함</button>
+                <button type="button" class="top-sub-btn btn-logout" onclick="handleLogout()">로그아웃</button>
             </div>
         </div>
         <span class="header-date" id="header-today"></span>
@@ -1830,11 +1622,98 @@
     };
 
     firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
     const db = firebase.database();
     const carsRef = db.ref('factory_cars');
     const manualTasksRef = db.ref('schedule_manual_tasks');
     const workersRef = db.ref('factory_workers');
     const materialsRef = db.ref('factory_materials');
+
+    let isDbSubscribed = false;
+
+    function subscribeRealtimeDB() {
+        if (isDbSubscribed) return;
+        isDbSubscribed = true;
+
+        carsRef.on('value', (snap) => {
+            if (touchDragState) return;
+            const data = snap.val();
+            factoryCars = Array.isArray(data)
+                ? data.filter(Boolean)
+                : (data && typeof data === 'object' ? Object.values(data).filter(Boolean) : []);
+            refreshAll();
+        });
+
+        manualTasksRef.on('value', (snap) => {
+            const data = snap.val();
+            manualTasks = data && typeof data === 'object' ? Object.values(data).filter(Boolean) : [];
+            refreshAll();
+        });
+
+        workersRef.on('value', (snap) => {
+            const data = snap.val();
+            workerList = data && typeof data === 'object' ? Object.values(data).map(w => String(w || '').trim()).filter(Boolean) : [];
+            refreshTaskWorkerSelects();
+            refreshRegisterProcessSelects();
+            renderWorkerManageList();
+            refreshAll();
+        });
+
+        materialsRef.on('value', (snap) => {
+            const data = snap.val();
+            materialList = data && typeof data === 'object' ? Object.values(data).filter(Boolean) : [];
+            renderTopKpiCards();
+            renderMaterials();
+        });
+    }
+
+    function unsubscribeRealtimeDB() {
+        if (!isDbSubscribed) return;
+        carsRef.off();
+        manualTasksRef.off();
+        workersRef.off();
+        materialsRef.off();
+        isDbSubscribed = false;
+    }
+
+    auth.onAuthStateChanged((user) => {
+        const overlay = document.getElementById('auth-overlay');
+        if (user) {
+            if (overlay) overlay.style.display = 'none';
+            subscribeRealtimeDB();
+        } else {
+            unsubscribeRealtimeDB();
+            if (overlay) overlay.style.display = 'flex';
+        }
+    });
+
+    async function handleLogin(event) {
+        event.preventDefault();
+        const email = document.getElementById('auth-email').value.trim();
+        const password = document.getElementById('auth-password').value;
+        const errEl = document.getElementById('auth-error');
+        const btn = document.getElementById('auth-submit-btn');
+
+        errEl.innerText = '';
+        btn.disabled = true;
+        btn.innerText = '로그인 중...';
+
+        try {
+            await auth.signInWithEmailAndPassword(email, password);
+            document.getElementById('auth-password').value = '';
+        } catch (err) {
+            errEl.innerText = '이메일 또는 비밀번호가 올바르지 않습니다.';
+        } finally {
+            btn.disabled = false;
+            btn.innerText = '로그인';
+        }
+    }
+
+    function handleLogout() {
+        if (confirm('로그아웃 하시겠습니까?')) {
+            auth.signOut();
+        }
+    }
 
     const PROCESS_LIST = [
         "1. 설계 및 설계변경검토",
@@ -1891,7 +1770,6 @@
     let currentMatCategory = 'all';
     let editingMaterialId = null;
 
-    /* 손가락 터치 드래그 상태 */
     let touchDragState = null;
 
     function switchMainTab(tabName) {
@@ -2008,38 +1886,6 @@
         try { renderMaterials(); } catch (e) { console.error(e); }
     }
 
-    carsRef.on('value', (snap) => {
-        if (touchDragState) return;
-        const data = snap.val();
-        factoryCars = Array.isArray(data)
-            ? data.filter(Boolean)
-            : (data && typeof data === 'object' ? Object.values(data).filter(Boolean) : []);
-        refreshAll();
-    });
-
-    manualTasksRef.on('value', (snap) => {
-        const data = snap.val();
-        manualTasks = data && typeof data === 'object' ? Object.values(data).filter(Boolean) : [];
-        refreshAll();
-    });
-
-    workersRef.on('value', (snap) => {
-        const data = snap.val();
-        workerList = data && typeof data === 'object' ? Object.values(data).map(w => String(w || '').trim()).filter(Boolean) : [];
-        refreshTaskWorkerSelects();
-        refreshRegisterProcessSelects();
-        renderWorkerManageList();
-        refreshAll();
-    });
-
-    materialsRef.on('value', (snap) => {
-        const data = snap.val();
-        materialList = data && typeof data === 'object' ? Object.values(data).filter(Boolean) : [];
-        renderTopKpiCards();
-        renderMaterials();
-    });
-
-    /* ================= 담당자 공용 관리 ================= */
     function saveWorkerListToCloud() {
         workersRef.set(workerList);
     }
@@ -2156,7 +2002,6 @@
         return `background-color: hsl(${hue}, 70%, 88%); border-color: hsl(${hue}, 70%, 75%); color: hsl(${hue}, 70%, 25%);`;
     }
 
-    /* ================= 주간 업무 일정 로직 ================= */
     function onStartDateChange() {
         const startVal = document.getElementById('taskStartDate').value;
         const endInput = document.getElementById('taskEndDate');
@@ -2802,7 +2647,6 @@
         if (ok) { closeCarTaskModal(); alert('캠핑카 현황이 구글 스프레드시트에 기록되었습니다.'); }
     }
 
-    /* ================= 캠핑카 생산 현황판 로직 + 손가락 터치 드래그 ================= */
     function saveOrdersToCloud() {
         carsRef.set(factoryCars);
     }
@@ -3700,7 +3544,6 @@
         a.remove();
     }
 
-    /* ================= 자재/소모품 관리 로직 ================= */
     function saveMaterialsToCloud() {
         const obj = {};
         materialList.forEach(item => { obj[item.id] = item; });
