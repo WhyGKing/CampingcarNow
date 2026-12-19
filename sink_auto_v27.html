@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>싱크대 설계 자동화 v26 (냉장고장 중간보강목 추가 · 35Ø 원통 포켓)</title>
+<style>
+  body { font-family: 'Malgun Gothic', sans-serif; margin: 16px; background: #f3f4f6; color: #1f2937; }
+  h2, h3 { margin: 8px 0; }
+  .ai-bar { background: #1e293b; color: #fff; padding: 14px 16px; border-radius: 8px; margin-bottom: 16px; }
+  .ai-input-wrap { display: flex; gap: 8px; margin-top: 8px; }
+  .ai-input-wrap input { flex: 1; padding: 10px 12px; font-size: 14px; border: none; border-radius: 6px; width: auto; }
+  .layout { display: grid; grid-template-columns: 390px 1fr; gap: 16px; }
+  .card { background: #fff; padding: 14px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); margin-bottom: 14px; }
+  label { display: inline-block; width: 175px; font-size: 12px; margin: 3px 0; }
+  input, select { padding: 4px; font-size: 12px; width: 78px; border: 1px solid #cbd5e1; border-radius: 4px; }
+  input[readonly] { background: #eff6ff; color: #1e3a8a; font-weight: bold; border-color: #93c5fd; }
+  button { padding: 7px 11px; background: #2563eb; color: #fff; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 12px; }
+  button.mic { background: #e11d48; }
+  button.cad { background: #7c3aed; }
+  button.cad2 { background: #0f766e; }
+  button.sec { background: #475569; }
+  button.del { background: #dc2626; padding: 2px 6px; font-size: 11px; }
+  table { width: 100%; border-collapse: collapse; font-size: 11.5px; margin-top: 6px; }
+  th, td { border: 1px solid #e2e8f0; padding: 5px; text-align: center; }
+  th { background: #f8fafc; }
+  #viewer3d { width: 100%; height: 460px; background: #e2e8f0; border-radius: 6px; overflow: hidden; position: relative; }
+  .viewer-bar { position: absolute; top: 10px; left: 10px; z-index: 10; display: flex; gap: 6px; flex-wrap: wrap; }
+  .sheet-wrap { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; margin-bottom: 14px; }
+  .sheet-box { border: 1px solid #94a3b8; background: #fff; padding: 6px; border-radius: 4px; }
+  .summary { font-size: 12.5px; background: #eff6ff; padding: 9px; border-radius: 6px; margin-bottom: 8px; border-left: 4px solid #2563eb; }
+  .tag-15 { display: inline-block; background: #dbeafe; color: #1e3a8a; padding: 2px 8px; border-radius: 4px; font-weight: bold; font-size: 12px; }
+  .tag-18 { display: inline-block; background: #dcfce7; color: #166534; padding: 2px 8px; border-radius: 4px; font-weight: bold; font-size: 12px; }
+</style>
+<script src="https://unpkg.com/three@0.147.0/build/three.min.js"></script>
+<script src="https://unpkg.com/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+</head>
+<body>
+
+<h2>싱크대 설계 자동화 v26 (냉장고장 중간보강목 추가 · 35Ø 원통 포켓)</h2>
+
+<div class="ai-bar">
+  <div style="font-size:13px; font-weight:bold;">음성 / 텍스트로 현재 설계를 수정하세요</div>
+  <div style="font-size:11.5px; color:#cbd5e1; margin-top:2px;">예: "개수대 1000으로 변경", "가스대 서랍으로 바꿔, 양념장 삭제", "냉장고장 1000", "상부장 높이 800으로"</div>
+  <div class="ai-input-wrap">
+    <input id="promptInput" type="text" placeholder="수정할 내용을 말하거나 입력하세요 (예: 개수대 1000으로 변경, 가스대 서랍으로 바꿔)" onkeydown="if(event.key==='Enter') applyEditPrompt()">
+    <button id="micBtn" class="mic" onclick="startVoice()">🎤 음성수정</button>
+    <button style="background:#10b981;" onclick="applyEditPrompt()">설계 수정 적용</button>
+  </div>
+  <div id="parseLog" style="font-size:12px; color:#6ee7b7; margin-top:6px;"></div>
+</div>
+
+<div class="layout">
+  <div>
+    <div class="card">
+      <h3>1. 공통 규격 설정</h3>
+      <div><label style="font-weight:bold; color:#1e3a8a;">바닥~천장 전체 높이(mm)</label><input id="ceilingH" type="number" readonly value="2330"></div>
+      <div><label>하부 전체 높이(mm)</label><input id="totalH" type="number" value="870"></div>
+      <div><label>걸레받이 높이/셋백(mm)</label>
+        <input id="plinthH" type="number" value="170" style="width:45px"> / <input id="plinthSetback" type="number" value="40" style="width:45px">
+      </div>
+      <div><label>대리석 두께(mm)</label><input id="topH" type="number" value="50"></div>
+      <div><label>하부장 깊이(mm)</label><input id="baseD" type="number" value="550"></div>
+      <div><label>측판 따내기 가로×세로</label>
+        <input id="cutD" type="number" value="40" style="width:45px">×<input id="cutH" type="number" value="70" style="width:45px">
+      </div>
+      <div><label>목찬넬 두께(T)</label><input id="chanT" type="number" value="18"></div>
+      <div><label>목찬넬 수직/수평(mm)</label>
+        <input id="chanV" type="number" value="50" style="width:45px"> / <input id="chanH" type="number" value="40" style="width:45px">
+      </div>
+      <div><label>하부 쫄대 폭(mm)</label><input id="railW" type="number" value="60"></div>
+      <div><label>서랍 레일 좌우여유(편측)</label><input id="railClear" type="number" value="13"></div>
+      <div><label>상부장 높이/깊이(mm)</label>
+        <input id="wallH" type="number" value="780" style="width:45px"> / <input id="wallD" type="number" value="280" style="width:45px">
+      </div>
+      <div><label>냉장고장 높이(=천장)/깊이</label>
+        <input id="fridgeH" type="number" readonly value="2330" style="width:45px"> / <input id="fridgeD" type="number" value="700" style="width:45px">
+      </div>
+      <div><label>냉장고 칸 내부높이(mm)</label><input id="fridgeOpenH" type="number" value="1820"></div>
+      <div><label>상부 도어 목표 폭(mm)</label><input id="idealDoorW" type="number" value="420"></div>
+      <div><label>상부 도어 하단 내림(mm)</label><input id="wallDoorDrop" type="number" value="20"></div>
+      <div><label>도어 균일 간격/줄눈(mm)</label><input id="doorGap" type="number" value="3"></div>
+      <div><label>경첩 위/아래 타공(mm)</label><input id="hingeOffset" type="number" value="100"></div>
+      <div><label>EP 두께 / 상부돌출(mm)</label>
+        <input id="epT" type="number" value="18" style="width:45px"> / <input id="epProtrude" type="number" value="20" style="width:45px">
+      </div>
+      <div><label>천장~본체 간격(몰딩높이)</label><input id="moldingH" type="number" value="80"></div>
+      <div><label>싱크볼 타공 W×D(mm)</label>
+        <input id="sinkCutW" type="number" value="780" style="width:45px">×<input id="sinkCutD" type="number" value="420" style="width:45px">
+      </div>
+      <div><label>가스렌지 타공 W×D(mm)</label>
+        <input id="cookCutW" type="number" value="560" style="width:45px">×<input id="cookCutD" type="number" value="480" style="width:45px">
+      </div>
+      <div><label>우라홈 오프셋/폭(mm)</label>
+        <input id="backOffset" type="number" value="20" style="width:45px"> / <input id="dadoW" type="number" value="6" style="width:45px">
+      </div>
+      <div><label>본체 PB / 도어 MDF(T)</label>
+        <input id="pbT" type="number" value="15" style="width:45px"> / <input id="mdfT" type="number" value="18" style="width:45px">
+      </div>
+      <div><label>원판 가로×세로(mm)</label>
+        <input id="sheetW" type="number" value="1220" style="width:52px">×<input id="sheetH" type="number" value="2440" style="width:52px">
+      </div>
+      <div><label>톱날 두께 Kerf(mm)</label><input id="kerf" type="number" value="4"></div>
+    </div>
+
+    <div class="card">
+      <h3>2. 모듈 목록 (하부/상부/냉장고장)</h3>
+      <div>
+        <select id="modCat" style="width:142px">
+          <option value="base_sink">하부 - 개수대</option>
+          <option value="base_cook">하부 - 가스대</option>
+          <option value="base_prep">하부 - 조리대</option>
+          <option value="base_drawer">하부 - 서랍장(3단)</option>
+          <option value="base_spice">하부 - 양념장</option>
+          <option value="base_dw">하부 - 식기세척기장</option>
+          <option value="base_filler">하부 - 필러(마감목)</option>
+          <option value="wall">상부 - 일반장</option>
+          <option value="wall_hood">상부 - 후드장(플랩)</option>
+          <option value="wall_dry">상부 - 식기건조대장</option>
+          <option value="wall_filler">상부 - 필러(마감목)</option>
+          <option value="tall_fridge">키큰장 - 냉장고장</option>
+        </select>
+        <input id="modW" type="number" value="800" style="width:58px">
+        <select id="modOpt" style="width:68px">
+          <option value="door">도어</option>
+          <option value="drawer">서랍</option>
+        </select>
+        <button onclick="addModule()">+</button>
+      </div>
+      <table id="modTable">
+        <thead><tr><th>구분</th><th>폭</th><th>옵션</th><th>구성</th><th>삭제</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <div style="margin-top:10px;">
+        <button style="width:100%; background:#059669;" onclick="calculateAll()">설계 / 3D / 재단계획 업데이트</button>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="card">
+      <h3>3. 부품별 3D 미리보기</h3>
+      <div id="viewer3d">
+        <div class="viewer-bar">
+          <button onclick="toggleDoors()">문짝/서랍 열기·닫기</button>
+          <button class="sec" onclick="resetCamera()">시점 초기화</button>
+          <button class="cad" onclick="exportAutoCADSCR()">3D+15T/18T재단도(.scr) 저장</button>
+          <button class="cad2" onclick="exportNestingSCR()">15T/18T 재단배치 전용(.scr)</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>4. 설계 요약 및 부품 목록 (BOM)</h3>
+      <div id="summaryBox" class="summary"></div>
+      <div style="max-height:250px; overflow-y:auto;">
+        <table id="bomTable">
+          <thead><tr><th>모듈</th><th>부품명</th><th>자재</th><th>가로</th><th>세로</th><th>수량</th><th>비고</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>5. 원판 재단계획 — 15T / 18T 분리</h3>
+      <div id="nestSummary15" style="font-size:12.5px; margin-bottom:4px;"></div>
+      <div id="sheetsContainer15" class="sheet-wrap"></div>
+      <hr style="border:none; border-top:1px dashed #cbd5e1; margin:12px 0;">
+      <div id="nestSummary18" style="font-size:12.5px; margin-bottom:4px;"></div>
+      <div id="sheetsContainer18" class="sheet-wrap"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+let modules = [], lastPanels3D = [], lastLegs3D = [], lastSheets15 = [], lastSheets18 = [], lastTopCutouts = [];
+let doorsOpen = false, scene, camera, renderer, controls, cabinetGroup;
+
+const catNames = {
+  base_sink: '하부-개수대', base_cook: '하부-가스대', base_prep: '하부-조리대',
+  base_drawer: '하부-서랍장', base_spice: '하부-양념장', base_dw: '하부-식세기장', base_filler: '하부-필러',
+  wall: '상부-일반장', wall_hood: '상부-후드장', wall_dry: '상부-건조대장', wall_filler: '상부-필러',
+  tall_fridge: '키큰장-냉장고장'
+};
+
+function loadDefaultDesign() {
+  modules = [
+    { cat: 'base_sink', w: 900, opt: 'door' },
+    { cat: 'base_dw', w: 600, opt: 'door' },
+    { cat: 'base_spice', w: 200, opt: 'door' },
+    { cat: 'base_cook', w: 600, opt: 'drawer' },
+    { cat: 'base_drawer', w: 500, opt: 'drawer' },
+    { cat: 'wall_dry', w: 900, opt: 'door', doorCnt: 2 },
+    { cat: 'wall', w: 800, opt: 'door', doorCnt: 2 },
+    { cat: 'wall_hood', w: 600, opt: 'door', doorCnt: 1 },
+    { cat: 'wall', w: 500, opt: 'door', doorCnt: 1 },
+    { cat: 'tall_fridge', w: 950, opt: 'door', doorCnt: 2 }
+  ];
+  document.getElementById('parseLog').innerText = '기본 설계 로드됨 — 냉장고장 상부장 중간보강목(중봉) 추가 반영(v26)';
+  renderModTable(); calculateAll();
+}
+
+function startVoice() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { alert('크롬 또는 엣지를 사용해 주세요.'); return; }
+  const btn = document.getElementById('micBtn');
+  const rec = new SR(); rec.lang = 'ko-KR'; btn.innerText = '듣는 중...';
+  rec.onresult = (e) => { document.getElementById('promptInput').value = e.results[0][0].transcript; applyEditPrompt(); };
+  rec.onend = () => { btn.innerText = '🎤 음성수정'; };
+  rec.start();
+}
+
+function applyEditPrompt() {
+  const rawText = document.getElementById('promptInput').value.trim();
+  if (!rawText) return;
+
+  const commands = rawText.split(/,|그리고|하고/).map(s => s.trim()).filter(Boolean);
+  const log = [];
+
+  const kwMap = [
+    { regex: /냉장고장|냉장고/, cat: 'tall_fridge' },
+    { regex: /서랍장/, cat: 'base_drawer' },
+    { regex: /개수대|싱크볼|싱크장/, cat: 'base_sink' },
+    { regex: /가스대|가스|인덕션|쿡탑/, cat: 'base_cook' },
+    { regex: /양념장|양념/, cat: 'base_spice' },
+    { regex: /식세기|식기세척기/, cat: 'base_dw' },
+    { regex: /조리대|수납장|수납/, cat: 'base_prep' },
+    { regex: /후드장|후드/, cat: 'wall_hood' },
+    { regex: /건조대장|건조대/, cat: 'wall_dry' },
+    { regex: /상부\s*필러/, cat: 'wall_filler' },
+    { regex: /하부\s*필러|필러|마감목/, cat: 'base_filler' },
+    { regex: /상부장|상부/, cat: 'wall' }
+  ];
+
+  commands.forEach(text => {
+    const wallHMatch = text.match(/상부(?:장)?\s*높이\s*(\d{3,4})/);
+    if (wallHMatch) {
+      document.getElementById('wallH').value = wallHMatch[1];
+      log.push(`상부장 높이 → ${wallHMatch[1]}mm`);
+      return;
+    }
+    const fridgeOpenMatch = text.match(/냉장고\s*(?:칸|내부)\s*높이\s*(\d{3,4})/);
+    if (fridgeOpenMatch) {
+      document.getElementById('fridgeOpenH').value = fridgeOpenMatch[1];
+      log.push(`냉장고 칸 높이 → ${fridgeOpenMatch[1]}mm`);
+      return;
+    }
+    const baseHMatch = text.match(/하부(?:장)?\s*높이\s*(\d{3,4})/);
+    if (baseHMatch) {
+      document.getElementById('totalH').value = baseHMatch[1];
+      log.push(`하부 전체 높이 → ${baseHMatch[1]}mm`);
+      return;
+    }
+
+    let targetCat = null;
+    for (const k of kwMap) {
+      if (k.regex.test(text)) { targetCat = k.cat; break; }
+    }
+    if (!targetCat) return;
+
+    const numMatch = text.match(/(\d{2,4})/);
+    const numVal = numMatch ? parseInt(numMatch[1], 10) : null;
+    const isDelete = /(삭제|빼|지워|제거|없애)/.test(text);
+    const isAdd = /(추가|넣어|만들어|하나\s*더)/.test(text);
+    const toDrawer = /서랍/.test(text);
+    const toDoor = /도어|문짝/.test(text);
+
+    const idx = modules.findIndex(m => m.cat === targetCat);
+
+    if (isDelete) {
+      if (idx !== -1) {
+        log.push(`${catNames[targetCat]}(${modules[idx].w}) 삭제`);
+        modules.splice(idx, 1);
+      } else {
+        log.push(`${catNames[targetCat]} 없음(삭제 생략)`);
+      }
+    } else if (isAdd) {
+      const defW = targetCat === 'tall_fridge' ? 950 : (targetCat === 'base_spice' ? 200 : (targetCat === 'base_drawer' ? 600 : 800));
+      const newW = numVal || defW;
+      const opt = (targetCat === 'base_drawer' || toDrawer) ? 'drawer' : 'door';
+      modules.push({ cat: targetCat, w: newW, opt, doorCnt: newW >= 550 ? 2 : 1 });
+      log.push(`${catNames[targetCat]}(${newW}mm, ${opt === 'drawer' ? '서랍' : '도어'}) 추가`);
+    } else if (idx !== -1) {
+      if (numVal) {
+        log.push(`${catNames[targetCat]} 폭 ${modules[idx].w} → ${numVal}mm`);
+        modules[idx].w = numVal;
+        if (targetCat.startsWith('wall') || targetCat === 'tall_fridge') {
+          modules[idx].doorCnt = numVal >= 550 ? 2 : 1;
+        }
+      }
+      if (toDrawer && !targetCat.startsWith('wall') && targetCat !== 'tall_fridge') {
+        modules[idx].opt = 'drawer';
+        log.push(`${catNames[targetCat]} → 서랍 변경`);
+      } else if (toDoor) {
+        modules[idx].opt = 'door';
+        log.push(`${catNames[targetCat]} → 도어 변경`);
+      }
+    } else if (numVal) {
+      const opt = (targetCat === 'base_drawer' || toDrawer) ? 'drawer' : 'door';
+      modules.push({ cat: targetCat, w: numVal, opt, doorCnt: numVal >= 550 ? 2 : 1 });
+      log.push(`${catNames[targetCat]}(${numVal}mm) 새로 추가`);
+    }
+  });
+
+  document.getElementById('parseLog').innerText = log.length > 0
+    ? `✅ 수정 완료: ${log.join(' / ')}`
+    : '인식된 수정 명령이 없습니다. 예: "개수대 1000", "가스대 서랍으로 바꿔", "냉장고장 1000", "양념장 삭제"';
+
+  renderModTable();
+  calculateAll();
+}
+
+function init3D() {
+  const c = document.getElementById('viewer3d');
+  scene = new THREE.Scene(); scene.background = new THREE.Color(0xe2e8f0);
+  camera = new THREE.PerspectiveCamera(45, c.clientWidth / c.clientHeight, 10, 25000);
+  camera.position.set(2200, 1700, 4600);
+  renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setSize(c.clientWidth, c.clientHeight);
+  c.appendChild(renderer.domElement);
+  controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.target.set(1900, 1100, 0); controls.update();
+  scene.add(new THREE.AmbientLight(0xffffff, 0.72));
+  const dl = new THREE.DirectionalLight(0xffffff, 0.55); dl.position.set(2500, 4500, 3500); scene.add(dl);
+  const grid = new THREE.GridHelper(8000, 40, 0x94a3b8, 0xcbd5e1); grid.position.set(2000, 0, 0); scene.add(grid);
+  cabinetGroup = new THREE.Group(); scene.add(cabinetGroup);
+  (function animate() { requestAnimationFrame(animate); controls.update(); renderer.render(scene, camera); })();
+}
+
+function toggleDoors() { doorsOpen = !doorsOpen; calculateAll(); }
+function resetCamera() { camera.position.set(2200, 1700, 4600); controls.target.set(1900, 1100, 0); controls.update(); }
+
+function renderModTable() {
+  document.querySelector('#modTable tbody').innerHTML = modules.map((m, i) => {
+    const isWall = m.cat.startsWith('wall');
+    const isFridge = m.cat === 'tall_fridge';
+    const dCnt = m.doorCnt || (m.w >= 550 ? 2 : 1);
+    const info = isFridge
+      ? `천장높이 밀착(${dCnt}짝, 보강목)`
+      : isWall
+        ? (m.cat === 'wall_filler' ? '-' : (m.cat === 'wall_hood' ? '1짝(플랩)' : `${dCnt}짝(선반2)`))
+        : (m.cat === 'base_filler' ? '-' : ((m.opt === 'drawer' || m.cat === 'base_drawer') ? '3단 서랍통' : `다릿발 ${m.w > 700 ? 5 : 4}개`));
+    return `<tr><td>${catNames[m.cat]}</td><td>${m.w}</td><td>${(m.opt === 'drawer' || m.cat === 'base_drawer') ? '서랍' : '도어'}</td>
+      <td>${info}</td><td><button class="del" onclick="delMod(${i})">X</button></td></tr>`;
+  }).join('');
+}
+function addModule() {
+  const cat = document.getElementById('modCat').value;
+  const opt = cat === 'base_drawer' ? 'drawer' : document.getElementById('modOpt').value;
+  modules.push({ cat, w: +document.getElementById('modW').value || 800, opt });
+  renderModTable(); calculateAll();
+}
+function delMod(i) { modules.splice(i, 1); renderModTable(); calculateAll(); }
+
+function addPanel(layer, w, h, d, x, y, z, color, opacity = 1, doorType = '') {
+  const geo = new THREE.BoxGeometry(w, h, d);
+  const mat = new THREE.MeshStandardMaterial({ color, transparent: opacity < 1, opacity });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.position.set(x + w / 2, y + h / 2, z + d / 2);
+  mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color: 0x334155, opacity: 0.45, transparent: true })));
+  cabinetGroup.add(mesh);
+  lastPanels3D.push({ layer, x, y, z, w, h, d, doorType });
+}
+
+function addNotchedSidePanel(layer, x, yBase, baseD, baseH, T, cutD, cutouts, color) {
+  cutouts.sort((a, b) => a.y - b.y);
+  const shape = new THREE.Shape();
+  shape.moveTo(0, 0); shape.lineTo(baseD, 0);
+  let curY = 0;
+  cutouts.forEach(c => {
+    shape.lineTo(baseD, c.y);
+    shape.lineTo(baseD - cutD, c.y);
+    shape.lineTo(baseD - cutD, c.y + c.h);
+    if (c.y + c.h < baseH) shape.lineTo(baseD, c.y + c.h);
+    curY = c.y + c.h;
+  });
+  if (curY < baseH) shape.lineTo(baseD, baseH);
+  shape.lineTo(0, baseH); shape.closePath();
+
+  const geo = new THREE.ExtrudeGeometry(shape, { depth: T, bevelEnabled: false });
+  geo.rotateY(-Math.PI / 2);
+  const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color }));
+  mesh.position.set(x + T, yBase, 0);
+  mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color: 0x334155, opacity: 0.5, transparent: true })));
+  cabinetGroup.add(mesh);
+
+  let yCursor = 0;
+  cutouts.forEach(c => {
+    if (c.y > yCursor) lastPanels3D.push({ layer, x, y: yBase + yCursor, z: 0, w: T, h: c.y - yCursor, d: baseD });
+    lastPanels3D.push({ layer, x, y: yBase + c.y, z: 0, w: T, h: c.h, d: baseD - cutD });
+    yCursor = c.y + c.h;
+  });
+  if (yCursor < baseH) lastPanels3D.push({ layer, x, y: yBase + yCursor, z: 0, w: T, h: baseH - yCursor, d: baseD });
+}
+
+function addLeg(x, z, h, r = 22) {
+  const geo = new THREE.CylinderGeometry(r, r, h, 16);
+  const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0x94a3b8 }));
+  mesh.position.set(x, h / 2, z); cabinetGroup.add(mesh);
+  lastLegs3D.push({ x, z, h, r });
+}
+
+function addLChannel(bx, yBottom, baseD, modW, chanT, chanV, chanH) {
+  addPanel('CHANNEL_18T', modW, chanT, chanH, bx, yBottom, baseD - chanH, 0xd4a373);
+  addPanel('CHANNEL_18T', modW, chanV, chanT, bx, yBottom + chanT, baseD - chanH, 0x9333ea);
+}
+
+function buildTopStoneWithCutouts(startX, totalW, y, topH, stoneD, cutouts) {
+  cutouts.sort((a, b) => a.x1 - b.x1);
+  let curX = startX;
+  cutouts.forEach(c => {
+    if (c.x1 > curX) addPanel('TOP_STONE', c.x1 - curX, topH, stoneD, curX, y, 0, 0x64748b, 0.85);
+    const cw = c.x2 - c.x1;
+    if (c.z1 > 0) addPanel('TOP_STONE', cw, topH, c.z1, c.x1, y, 0, 0x64748b, 0.85);
+    if (c.z2 < stoneD) addPanel('TOP_STONE', cw, topH, stoneD - c.z2, c.x1, y, c.z2, 0x64748b, 0.85);
+    curX = c.x2;
+  });
+  if (curX < startX + totalW) addPanel('TOP_STONE', startX + totalW - curX, topH, stoneD, curX, y, 0, 0x64748b, 0.85);
+}
+
+function calculateAll() {
+  const totalH = +document.getElementById('totalH').value;
+  const plinthH = +document.getElementById('plinthH').value;
+  const plinthSetback = +document.getElementById('plinthSetback').value;
+  const topH = +document.getElementById('topH').value;
+  const baseH = totalH - plinthH - topH;
+  const baseD = +document.getElementById('baseD').value;
+  const cutD = +document.getElementById('cutD').value;
+  const cutH = +document.getElementById('cutH').value;
+  const chanT = +document.getElementById('chanT').value;
+  const chanV = +document.getElementById('chanV').value;
+  const chanH = +document.getElementById('chanH').value;
+  const chanTotalH = chanV + chanT;
+  const railW = +document.getElementById('railW').value;
+  const railClear = +document.getElementById('railClear').value;
+  const wallH = +document.getElementById('wallH').value;
+  const wallD = +document.getElementById('wallD').value;
+  const fridgeD = +document.getElementById('fridgeD').value;
+  const fridgeOpenH = +document.getElementById('fridgeOpenH').value;
+  const wallDoorDrop = +document.getElementById('wallDoorDrop').value;
+  const gap = +document.getElementById('doorGap').value;
+  const hingeOffset = +document.getElementById('hingeOffset').value;
+  const epT = +document.getElementById('epT').value;
+  const epProtrude = +document.getElementById('epProtrude').value;
+  const moldingH = +document.getElementById('moldingH').value;
+  const sinkCutW = +document.getElementById('sinkCutW').value;
+  const sinkCutD = +document.getElementById('sinkCutD').value;
+  const cookCutW = +document.getElementById('cookCutW').value;
+  const cookCutD = +document.getElementById('cookCutD').value;
+  const backOffset = +document.getElementById('backOffset').value;
+  const dadoW = +document.getElementById('dadoW').value;
+  const T = +document.getElementById('pbT').value;
+  const Td = +document.getElementById('mdfT').value;
+
+  const wallGapH = 600;
+  const wallY = totalH + wallGapH;
+  const ceilingTotalH = wallY + wallH + moldingH;
+
+  document.getElementById('ceilingH').value = ceilingTotalH;
+  document.getElementById('fridgeH').value = ceilingTotalH;
+  const fridgeH = ceilingTotalH;
+
+  const hasFridge = modules.some(m => m.cat === 'tall_fridge');
+
+  let bom = [], totalLegs = 0, baseLen = 0, wallLen = 0, fridgeLen = 0, totalWallDoors = 0;
+  let baseModuleEdges = [], wallDoorEdges = [];
+  lastPanels3D = []; lastLegs3D = []; lastTopCutouts = [];
+  while (cabinetGroup.children.length > 0) cabinetGroup.remove(cabinetGroup.children[0]);
+
+  let bx = 0, wx = 0;
+  const chanGap = 35;
+  const stoneD = baseD + 25;
+
+  const sinkBaseTotal = modules.filter(m => !m.cat.startsWith('wall') && m.cat !== 'tall_fridge').reduce((a, m) => a + m.w, 0);
+  const sinkWallTotal = modules.filter(m => m.cat.startsWith('wall')).reduce((a, m) => a + m.w, 0);
+  let fx = Math.max(sinkBaseTotal, sinkWallTotal);
+
+  modules.forEach((m, idx) => {
+    const label = `${idx+1}.${catNames[m.cat]}(${m.w})`;
+    const innerW = m.w - 2 * T;
+
+    if (m.cat === 'tall_fridge') {
+      fridgeLen += m.w;
+      const upperCabH = Math.max(180, fridgeH - fridgeOpenH);
+      const upperCabY = fridgeOpenH;
+      const grooveEnd = backOffset + dadoW;
+
+      addPanel('FRIDGE_18T', epT, fridgeH, fridgeD, fx, 0, 0, 0xd4a373);
+      addPanel('FRIDGE_18T', epT, fridgeH, fridgeD, fx + m.w - epT, 0, 0, 0xd4a373);
+      bom.push({ label, name: '냉장고장 측판', mat: `MDF ${epT}T`, w: fridgeD, h: fridgeH, qty: 2, note: `바닥~천장(${fridgeH}mm) 밀착` });
+
+      const fInnerW = m.w - 2 * epT;
+      addPanel('WALL_PB', fInnerW, T, fridgeD - grooveEnd, fx + epT, upperCabY, grooveEnd, 0xe9b44c);
+      addPanel('WALL_PB', fInnerW, T, fridgeD - grooveEnd, fx + epT, fridgeH - T, grooveEnd, 0xe9b44c);
+      addPanel('BACK_5T', fInnerW, upperCabH - 2 * T, 5, fx + epT, upperCabY + T, backOffset, 0x94a3b8);
+      bom.push({ label, name: '냉장고 상부장 지판/천판', mat: `PB ${T}T`, w: fInnerW, h: fridgeD - grooveEnd, qty: 2, note: `내부높이 ${fridgeOpenH}mm 위` });
+      bom.push({ label, name: '냉장고 상부장 뒷판', mat: '합판 5T', w: fInnerW, h: upperCabH - 2 * T, qty: 1, note: '우라홈' });
+
+      const fDoorCnt = m.w >= 700 ? 2 : 1;
+      if (fDoorCnt >= 2) {
+        const stileW = 60, stileH = upperCabH - 2 * T;
+        addPanel('WALL_PB', stileW, stileH, T, fx + m.w / 2 - stileW / 2, upperCabY + T, fridgeD - T, 0xf3c677);
+        bom.push({ label, name: '냉장고 상부장 중간보강목(중봉)', mat: `PB ${T}T`, w: stileW, h: stileH, qty: 1, note: '앞문 중앙 세로쫄대' });
+      }
+
+      const fDoorW = (fInnerW - fDoorCnt * gap) / fDoorCnt;
+      const fDoorH = upperCabH - 4;
+      if (!doorsOpen) {
+        for (let d = 0; d < fDoorCnt; d++) {
+          const dx = fx + epT + (gap / 2) + d * (fDoorW + gap);
+          addPanel('DOOR_MDF', fDoorW, fDoorH, Td, dx, upperCabY + 2, fridgeD, 0x3b8ea5, 1, 'swing');
+        }
+      }
+      bom.push({ label, name: '냉장고 상부장 도어', mat: `MDF ${Td}T`, w: +fDoorW.toFixed(1), h: fDoorH, qty: fDoorCnt, note: `경첩 상/하 ${hingeOffset}mm` });
+
+      fx += m.w;
+    } else if (m.cat.startsWith('wall')) {
+      wallLen += m.w;
+      if (m.cat === 'wall_filler') {
+        bom.push({ label, name: '필러', mat: `MDF ${Td}T`, w: m.w, h: wallH, qty: 1, note: '마감' });
+        addPanel('DOOR_MDF', m.w, wallH, Td, wx, wallY, wallD, 0x2a9d8f);
+      } else {
+        const grooveEnd = backOffset + dadoW;
+        const innerTopD = wallD - grooveEnd;
+
+        addPanel('WALL_PB', T, wallH, wallD, wx, wallY, 0, 0xe9b44c);
+        addPanel('WALL_PB', T, wallH, wallD, wx + m.w - T, wallY, 0, 0xe9b44c);
+        bom.push({ label, name: '측판', mat: `PB ${T}T`, w: wallD, h: wallH, qty: 2, note: `뒤${backOffset}mm 우라홈(${dadoW}mm)` });
+
+        if (m.cat === 'wall_hood') {
+          const hoodShelfY = 260;
+          const baffleSetback = 120;
+          addPanel('WALL_PB', innerW, T, innerTopD, wx + T, wallY + wallH - T, grooveEnd, 0xe9b44c);
+          addPanel('WALL_PB', innerW, T, wallD - grooveEnd, wx + T, wallY + hoodShelfY, grooveEnd, 0xf3c677);
+          addPanel('WALL_PB', innerW, wallH - hoodShelfY - T, T, wx + T, wallY + hoodShelfY + T, wallD - baffleSetback, 0xf3c677);
+          bom.push({ label, name: '천판(상판)', mat: `PB ${T}T`, w: innerW, h: innerTopD, qty: 1, note: '배관 타공(125/150Ø)' });
+          bom.push({ label, name: '후드 상부 선반', mat: `PB ${T}T`, w: innerW, h: wallD - grooveEnd, qty: 1, note: `바닥+${hoodShelfY}mm` });
+          bom.push({ label, name: '자바라가림판', mat: `PB ${T}T`, w: innerW, h: wallH - hoodShelfY - T, qty: 1, note: `전면 -${baffleSetback}mm` });
+        } else {
+          addPanel('WALL_PB', innerW, T, wallD, wx + T, wallY, 0, 0xe9b44c);
+          addPanel('WALL_PB', innerW, T, innerTopD, wx + T, wallY + wallH - T, grooveEnd, 0xe9b44c);
+          const shelfZ = grooveEnd + 2;
+          const frontClear = (m.w >= 800) ? (T + 5) : 10;
+          const shelfD = wallD - shelfZ - frontClear;
+          addPanel('WALL_PB', innerW - 2, T, shelfD, wx + T + 1, wallY + wallH / 3, shelfZ, 0xf1f5f9);
+          addPanel('WALL_PB', innerW - 2, T, shelfD, wx + T + 1, wallY + (wallH * 2) / 3, shelfZ, 0xf1f5f9);
+          bom.push({ label, name: '하판(지판)', mat: `PB ${T}T`, w: innerW, h: wallD, qty: 1, note: m.cat === 'wall_dry' ? '하판 유지' : '우라홈 가공' });
+          bom.push({ label, name: '천판(상판)', mat: `PB ${T}T`, w: innerW, h: innerTopD, qty: 1, note: '우라홈 안쪽' });
+          bom.push({ label, name: '선반', mat: `PB ${T}T`, w: innerW - 2, h: shelfD, qty: 2, note: '3등분 배치, 다보 거치' });
+        }
+        addPanel('WALL_PB', innerW, 50, T, wx + T, wallY + wallH - 50, backOffset, 0xe9b44c);
+        addPanel('BACK_5T', innerW + 14, wallH - 16, 5, wx + T - 7, wallY + 8, backOffset, 0x94a3b8);
+        bom.push({ label, name: '뒷턱(50mm 쫄대)', mat: `PB ${T}T`, w: innerW, h: 50, qty: 1, note: '천판 상단 맞춤' });
+        bom.push({ label, name: '뒷판', mat: '합판 5T', w: innerW + 14, h: wallH - 16, qty: 1, note: `우라홈 ${dadoW}mm` });
+
+        if (m.cat !== 'wall_hood' && m.w >= 800) {
+          const stileW = 60, stileH = wallH - 2 * T;
+          addPanel('WALL_PB', stileW, stileH, T, wx + m.w / 2 - stileW / 2, wallY + T, wallD - T, 0xf3c677);
+          bom.push({ label, name: '중앙 세로쫄대(중봉)', mat: `PB ${T}T`, w: stileW, h: stileH, qty: 1, note: '폭 800↑' });
+        }
+
+        const wallDoorH = wallH + wallDoorDrop - 2;
+        if (m.cat === 'wall_hood') {
+          totalWallDoors += 1;
+          const flapW = m.w - gap;
+          if (!doorsOpen) addPanel('DOOR_MDF', flapW, wallDoorH, Td, wx + (gap / 2), wallY - wallDoorDrop, wallD, 0x2a9d8f, 1, 'flap');
+          else addPanel('DOOR_MDF', flapW, Td, wallDoorH, wx + (gap / 2), wallY + wallH - Td, wallD, 0x2a9d8f, 1, 'flap');
+          bom.push({ label, name: '플랩도어(상하개폐)', mat: `MDF ${Td}T`, w: +flapW.toFixed(1), h: wallDoorH, qty: 1, note: '상단 경첩+쇼바' });
+        } else {
+          const dCnt = m.doorCnt || (m.w >= 550 ? 2 : 1);
+          totalWallDoors += dCnt;
+          const doorW = (m.w - dCnt * gap) / dCnt;
+          if (!doorsOpen) {
+            for (let d = 0; d < dCnt; d++) {
+              addPanel('DOOR_MDF', doorW, wallDoorH, Td, wx + (gap / 2) + d * (doorW + gap), wallY - wallDoorDrop, wallD, 0x3b8ea5, 1, 'swing');
+            }
+          }
+          bom.push({ label, name: '도어(15T아웃도어)', mat: `MDF ${Td}T`, w: +doorW.toFixed(1), h: wallDoorH, qty: dCnt, note: `경첩 상/하 ${hingeOffset}mm` });
+        }
+      }
+      wx += m.w;
+      wallDoorEdges.push(wx);
+    } else {
+      baseLen += m.w;
+      baseModuleEdges.push(baseLen);
+      const isDrawer = (m.opt === 'drawer' || m.cat === 'base_drawer');
+
+      if (m.cat === 'base_sink') {
+        const cw = Math.min(sinkCutW, m.w - 60), cd = Math.min(sinkCutD, stoneD - 100);
+        const cx1 = bx + (m.w - cw) / 2, cz1 = (stoneD - cd) / 2;
+        lastTopCutouts.push({ name: 'SINK', x1: cx1, x2: cx1 + cw, z1: cz1, z2: cz1 + cd });
+        bom.push({ label, name: '상판 싱크볼 타공', mat: '인조대리석', w: cw, h: cd, qty: 1, note: '상판 중앙 타공' });
+      } else if (m.cat === 'base_cook') {
+        const cw = Math.min(cookCutW, m.w - 30), cd = Math.min(cookCutD, stoneD - 70);
+        const cx1 = bx + (m.w - cw) / 2, cz1 = (stoneD - cd) / 2;
+        lastTopCutouts.push({ name: 'COOKTOP', x1: cx1, x2: cx1 + cw, z1: cz1, z2: cz1 + cd });
+        bom.push({ label, name: '상판 가스렌지 타공', mat: '인조대리석', w: cw, h: cd, qty: 1, note: '상판 중앙 타공' });
+      }
+
+      if (m.cat === 'base_filler') {
+        bom.push({ label, name: '필러', mat: `MDF ${Td}T`, w: m.w, h: baseH, qty: 1, note: '마감' });
+        addPanel('DOOR_MDF', m.w, baseH, Td, bx, plinthH, baseD, 0x2a9d8f);
+      } else {
+        const legCount = m.w > 700 ? 5 : 4;
+        totalLegs += legCount;
+        addLeg(bx + 45, baseD - 65, plinthH);
+        addLeg(bx + m.w - 45, baseD - 65, plinthH);
+        addLeg(bx + 45, 65, plinthH);
+        addLeg(bx + m.w - 45, 65, plinthH);
+        if (m.w > 700) addLeg(bx + m.w / 2, baseD - 65, plinthH);
+
+        let cutouts = [], dH = 0;
+        if (isDrawer) {
+          dH = Math.floor((baseH - 3 * chanGap) / 3);
+          for (let k = 0; k < 3; k++) {
+            const localTop = (k + 1) * (dH + chanGap);
+            const localBot = (k === 2) ? (baseH - cutH) : Math.min(localTop - chanTotalH / 2, baseH - cutH);
+            cutouts.push({ y: localBot, h: cutH });
+          }
+        } else {
+          cutouts.push({ y: baseH - cutH, h: cutH });
+        }
+
+        addNotchedSidePanel('BASE_PB', bx, plinthH, baseD, baseH, T, cutD, cutouts, 0xe9b44c);
+        addNotchedSidePanel('BASE_PB', bx + m.w - T, plinthH, baseD, baseH, T, cutD, cutouts, 0xe9b44c);
+        addPanel('BASE_BOTTOM', innerW, T, baseD, bx + T, plinthH, 0, 0xfde68a);
+        addPanel('BASE_PB', innerW, railW, T, bx + T, plinthH + baseH - railW, 0, 0xe9b44c);
+        addPanel('BASE_PB', innerW, T, railW, bx + T, plinthH + baseH - cutH - T, baseD - railW, 0xf3c677);
+
+        bom.push({ label, name: '측판(따내기)', mat: `PB ${T}T`, w: baseD, h: baseH, qty: 2, note: `${cutouts.length}곳 따내기` });
+        bom.push({ label, name: '밑판(지판)', mat: `PB ${T}T`, w: innerW, h: baseD, qty: 1, note: `다릿발 ${legCount}개` });
+        bom.push({ label, name: '뒤 쫄대(시공목)', mat: `PB ${T}T`, w: innerW, h: railW, qty: 1, note: `폭 ${railW}mm` });
+        bom.push({ label, name: '앞 보강 쫄대(수평)', mat: `PB ${T}T`, w: innerW, h: railW, qty: 1, note: '목찬넬 밑' });
+
+        addPanel('BACK_3T', m.w, baseH, 3, bx, plinthH, -3, 0x94a3b8);
+        bom.push({ label, name: '뒷판', mat: '합판 3T', w: m.w, h: baseH, qty: 1, note: '뒤쪽 덮개' });
+
+        cutouts.forEach(c => addLChannel(bx, plinthH + c.y, baseD, m.w, chanT, chanV, chanH));
+        bom.push({ label, name: '목찬넬 수직쫄대', mat: `자재 ${chanT}T`, w: m.w, h: chanV, qty: cutouts.length, note: '측판 위 얹힘' });
+        bom.push({ label, name: '목찬넬 수평쫄대', mat: `자재 ${chanT}T`, w: m.w, h: chanH, qty: cutouts.length, note: '측판 위 얹힘' });
+
+        if (isDrawer) {
+          const drawW = m.w - gap;
+          const boxD = Math.min(450, baseD - 100);
+          const boxOuterW = innerW - railClear * 2;
+          const boxInnerW = boxOuterW - 2 * T;
+          const boxH = Math.max(100, dH - 60);
+          const boxZOffset = doorsOpen ? 260 : 0;
+
+          for (let k = 0; k < 3; k++) {
+            const dy = plinthH + 2 + k * (dH + chanGap);
+            const boxX = bx + T + railClear;
+            const boxY = dy + 15;
+            const boxZ = baseD - boxD + boxZOffset;
+
+            addPanel('DRAWER_BOX', T, boxH, boxD, boxX, boxY, boxZ, 0xfef3c7);
+            addPanel('DRAWER_BOX', T, boxH, boxD, boxX + boxOuterW - T, boxY, boxZ, 0xfef3c7);
+            addPanel('DRAWER_BOX', boxInnerW, boxH, T, boxX + T, boxY, boxZ, 0xfde68a);
+            addPanel('DRAWER_BOX', boxInnerW, boxH, T, boxX + T, boxY, boxZ + boxD - T, 0xfde68a);
+            addPanel('BACK_5T', boxInnerW, 5, boxD - 2 * T, boxX + T, boxY + 10, boxZ + T, 0x94a3b8);
+
+            addPanel('DOOR_MDF', drawW, dH, Td, bx + (gap / 2), dy, baseD + boxZOffset, 0x3b8ea5, 1, 'drawer');
+          }
+          bom.push({ label, name: '서랍마이다', mat: `MDF ${Td}T`, w: +drawW.toFixed(1), h: dH, qty: 3, note: `3단 서랍, 줄눈 ${gap}mm` });
+          bom.push({ label, name: '서랍통 측판', mat: `PB ${T}T`, w: boxD, h: boxH, qty: 6, note: `좌/우×3단 (레일여유 ${railClear}mm)` });
+          bom.push({ label, name: '서랍통 앞/뒤판', mat: `PB ${T}T`, w: boxInnerW, h: boxH, qty: 6, note: `앞/뒤×3단` });
+          bom.push({ label, name: '서랍통 바닥판', mat: '합판 5T', w: boxInnerW, h: boxD - 2 * T, qty: 3, note: '우라홈/타카' });
+        } else if (m.cat === 'base_spice') {
+          const spW = m.w - gap;
+          bom.push({ label, name: '도어(양념장)', mat: `MDF ${Td}T`, w: +spW.toFixed(1), h: baseH - chanGap - 4, qty: 1, note: '인출망' });
+          if (!doorsOpen) addPanel('DOOR_MDF', spW, baseH - chanGap - 4, Td, bx + (gap / 2), plinthH + 2, baseD, 0x3b8ea5, 1, 'drawer');
+        } else {
+          const frontClear = (m.w >= 800) ? (T + 5) : 10;
+          const shelfZ = 10;
+          const shelfD = baseD - shelfZ - Math.max(frontClear, 50 - shelfZ);
+          addPanel('BASE_PB', innerW - 2, T, shelfD, bx + T + 1, plinthH + baseH / 2, shelfZ, 0xf1f5f9);
+          bom.push({ label, name: '선반', mat: `PB ${T}T`, w: innerW - 2, h: shelfD, qty: 1, note: '다보 위 거치' });
+
+          if (m.w >= 800) {
+            const stileW = 60, stileH = baseH - cutH - T;
+            addPanel('BASE_PB', stileW, stileH, T, bx + m.w / 2 - stileW / 2, plinthH + T, baseD - T, 0xf3c677);
+            bom.push({ label, name: '중앙 세로쫄대(중봉)', mat: `PB ${T}T`, w: stileW, h: stileH, qty: 1, note: '폭 800↑' });
+          }
+
+          const doorCnt = m.w >= 550 ? 2 : 1;
+          const doorW = (m.w - doorCnt * gap) / doorCnt;
+          const doorH = baseH - chanGap - 4;
+          bom.push({ label, name: '도어(15T아웃도어)', mat: `MDF ${Td}T`, w: +doorW.toFixed(1), h: doorH, qty: doorCnt, note: `경첩 상/하 ${hingeOffset}mm` });
+          if (!doorsOpen) {
+            for (let d = 0; d < doorCnt; d++) {
+              addPanel('DOOR_MDF', doorW, doorH, Td, bx + (gap / 2) + d * (doorW + gap), plinthH + 2, baseD, 0x3b8ea5, 1, 'swing');
+            }
+          }
+        }
+      }
+      bx += m.w;
+    }
+  });
+
+  let plinthInfo = '';
+  if (baseLen > 0) {
+    if (baseLen <= 2400 || baseModuleEdges.length < 2) {
+      addPanel('PLINTH', baseLen, plinthH, T, 0, 0, baseD - plinthSetback, 0x64748b);
+      bom.push({ label: '공통-하부', name: '걸레받이(1통)', mat: `PB ${T}T`, w: baseLen, h: plinthH, qty: 1, note: '2400mm 이하 원장' });
+      plinthInfo = `1통 (${baseLen}mm)`;
+    } else {
+      const mid = baseLen / 2;
+      let splitX = baseModuleEdges[0];
+      for (const edge of baseModuleEdges) {
+        if (edge >= baseLen) continue;
+        if (Math.abs(edge - mid) < Math.abs(splitX - mid)) splitX = edge;
+      }
+      const p1 = splitX, p2 = baseLen - splitX;
+      addPanel('PLINTH', p1, plinthH, T, 0, 0, baseD - plinthSetback, 0x64748b);
+      addPanel('PLINTH', p2, plinthH, T, splitX, 0, baseD - plinthSetback, 0x64748b);
+      bom.push({ label: '공통-하부', name: '걸레받이(좌)', mat: `PB ${T}T`, w: p1, h: plinthH, qty: 1, note: `문선 ${splitX}mm 분할` });
+      bom.push({ label: '공통-하부', name: '걸레받이(우)', mat: `PB ${T}T`, w: p2, h: plinthH, qty: 1, note: '2400 초과 분할' });
+      plinthInfo = `2분할 (${p1} + ${p2}mm)`;
+    }
+
+    const stoneW = baseLen + epT + (hasFridge ? 0 : epT);
+    buildTopStoneWithCutouts(-epT, stoneW, plinthH + baseH, topH, stoneD, lastTopCutouts);
+
+    const baseEpH = plinthH + baseH, baseEpD = baseD + Td;
+    addPanel('EP_18T', epT, baseEpH, baseEpD, -epT, 0, 0, 0x94a3b8);
+    if (!hasFridge) {
+      addPanel('EP_18T', epT, baseEpH, baseEpD, baseLen, 0, 0, 0x94a3b8);
+      bom.push({ label: '공통-하부', name: '하부 EP(좌/우)', mat: `MDF ${epT}T`, w: baseEpD, h: baseEpH, qty: 2, note: '바닥~상판밑' });
+    } else {
+      bom.push({ label: '공통-하부', name: '하부 EP(좌측만)', mat: `MDF ${epT}T`, w: baseEpD, h: baseEpH, qty: 1, note: '우측 냉장고장 밀착 제외' });
+    }
+  }
+
+  let moldingInfo = '';
+  if (wallLen > 0) {
+    const wallEpD = wallD + epProtrude, wallEpH = wallH + wallDoorDrop + moldingH, wallEpY = wallY - wallDoorDrop;
+    addPanel('EP_18T', epT, wallEpH, wallEpD, -epT, wallEpY, 0, 0x94a3b8);
+    if (!hasFridge) {
+      addPanel('EP_18T', epT, wallEpH, wallEpD, wallLen, wallEpY, 0, 0x94a3b8);
+      bom.push({ label: '공통-상부', name: '상부 EP(좌/우)', mat: `MDF ${epT}T`, w: wallEpD, h: wallEpH, qty: 2, note: `전면 +${epProtrude}mm` });
+    } else {
+      bom.push({ label: '공통-상부', name: '상부 EP(좌측만)', mat: `MDF ${epT}T`, w: wallEpD, h: wallEpH, qty: 1, note: '우측 냉장고장 밀착 제외' });
+    }
+
+    if (wallLen <= 2400 || wallDoorEdges.length < 2) {
+      addPanel('MOLDING', wallLen, moldingH, Td, 0, wallY + wallH, wallEpD - Td, 0x64748b);
+      bom.push({ label: '공통-상부', name: '천장 몰딩(1통)', mat: `MDF ${Td}T`, w: wallLen, h: moldingH, qty: 1, note: '2400mm 이하 원장' });
+      moldingInfo = `1통 (${wallLen}mm)`;
+    } else {
+      const mid = wallLen / 2;
+      let splitX = wallDoorEdges[0];
+      for (const edge of wallDoorEdges) {
+        if (edge >= wallLen) continue;
+        if (Math.abs(edge - mid) < Math.abs(splitX - mid)) splitX = edge;
+      }
+      const m1 = splitX, m2 = wallLen - splitX;
+      addPanel('MOLDING', m1, moldingH, Td, 0, wallY + wallH, wallEpD - Td, 0x64748b);
+      addPanel('MOLDING', m2, moldingH, Td, splitX, wallY + wallH, wallEpD - Td, 0x64748b);
+      bom.push({ label: '공통-상부', name: '천장 몰딩(좌)', mat: `MDF ${Td}T`, w: m1, h: moldingH, qty: 1, note: `문선 ${splitX}mm 분할` });
+      bom.push({ label: '공통-상부', name: '천장 몰딩(우)', mat: `MDF ${Td}T`, w: m2, h: moldingH, qty: 1, note: '2400 초과 분할' });
+      moldingInfo = `2분할 (${m1} + ${m2}mm)`;
+    }
+  }
+
+  const baseEpTotal = baseLen + (baseLen ? epT + (hasFridge ? 0 : epT) : 0);
+  const wallEpTotal = wallLen + (wallLen ? epT + (hasFridge ? 0 : epT) : 0);
+
+  document.getElementById('summaryBox').innerHTML =
+    `<b>바닥~천장(냉장고장):</b> ${ceilingTotalH}mm | <b>하부(EP포함):</b> ${baseEpTotal}mm | <b>상부(EP포함):</b> ${wallEpTotal}mm | <b>걸레받이:</b> ${plinthInfo} | <b>천장몰딩:</b> ${moldingInfo} | <b>냉장고장:</b> ${fridgeLen}mm${hasFridge ? ' (싱크장 밀착, 우측 EP 제외)' : ''} | <b>다릿발:</b> ${totalLegs}개`;
+
+  document.querySelector('#bomTable tbody').innerHTML = bom.map(b =>
+    `<tr><td>${b.label}</td><td>${b.name}</td><td>${b.mat}</td><td>${b.w}</td><td>${b.h}</td><td>${b.qty}</td><td>${b.note}</td></tr>`
+  ).join('');
+
+  let parts15 = [], parts18 = [];
+  bom.forEach(b => {
+    if (b.mat === `PB ${T}T`) {
+      for (let i = 0; i < b.qty; i++) parts15.push({ w: b.w, h: b.h });
+    } else if (b.mat.includes('18T') || b.mat === `MDF ${Td}T`) {
+      for (let i = 0; i < b.qty; i++) parts18.push({ w: b.w, h: b.h });
+    }
+  });
+  lastSheets15 = runNesting(parts15, 'nestSummary15', 'sheetsContainer15', '15T (PB 본체·서랍통)', 'tag-15', '#dbeafe', '#1e40af', '#1e3a8a');
+  lastSheets18 = runNesting(parts18, 'nestSummary18', 'sheetsContainer18', '18T (MDF 도어·EP·몰딩·냉장고장측판)', 'tag-18', '#dcfce7', '#15803d', '#166534');
+}
+
+function runNesting(parts, summaryId, containerId, titleLabel, tagClass, fill, stroke, textColor) {
+  const SW = +document.getElementById('sheetW').value, SH = +document.getElementById('sheetH').value, kerf = +document.getElementById('kerf').value;
+  parts.sort((a, b) => Math.max(b.h, b.w) - Math.max(a.h, a.w));
+  let sheets = [];
+  parts.forEach(p => {
+    let pw = p.w, ph = p.h;
+    if (pw > SW && ph <= SW) [pw, ph] = [ph, pw];
+    let placed = false;
+    for (let s of sheets) {
+      for (let shelf of s.shelves) {
+        if (shelf.x + pw <= SW && ph <= shelf.h) {
+          shelf.items.push({ x: shelf.x, y: shelf.y, w: pw, h: ph }); shelf.x += pw + kerf; placed = true; break;
+        }
+      }
+      if (placed) break;
+      if (s.y + ph <= SH) {
+        s.shelves.push({ y: s.y, h: ph, x: pw + kerf, items: [{ x: 0, y: s.y, w: pw, h: ph }] }); s.y += ph + kerf; placed = true; break;
+      }
+    }
+    if (!placed) sheets.push({ y: ph + kerf, shelves: [{ y: 0, h: ph, x: pw + kerf, items: [{ x: 0, y: 0, w: pw, h: ph }] }] });
+  });
+  document.getElementById(summaryId).innerHTML = `<span class="${tagClass}">${titleLabel}</span> 필요 원판: <b>${sheets.length}장</b> (${SW}×${SH}mm, 톱날 ${kerf}mm)`;
+  const cont = document.getElementById(containerId); cont.innerHTML = ''; const scale = 0.14;
+  sheets.forEach((s, i) => {
+    let rects = '';
+    s.shelves.forEach(sh => sh.items.forEach(it => {
+      rects += `<rect x="${it.x*scale}" y="${it.y*scale}" width="${it.w*scale}" height="${it.h*scale}" fill="${fill}" stroke="${stroke}" stroke-width="0.8"/>`;
+      if (it.w * scale > 32 && it.h * scale > 14) rects += `<text x="${(it.x+4)*scale}" y="${(it.y+it.h/2)*scale}" font-size="8" fill="${textColor}">${it.w}×${it.h}</text>`;
+    }));
+    cont.innerHTML += `<div class="sheet-box"><div style="font-size:11px;font-weight:bold;">${titleLabel.split(' ')[0]} #${i+1}</div><svg width="${SW*scale}" height="${SH*scale}" style="border:1px solid #333;background:#f8fafc;">${rects}</svg></div>`;
+  });
+  return sheets;
+}
+
+function downloadSCR(filename, lines) {
+  const blob = new Blob([lines.join('\r\n')], { type: 'application/octet-stream' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(a.href);
+}
+
+function buildNestingSCRLines(sheets, ox, oy, prefix, partLayer) {
+  const SW = +document.getElementById('sheetW').value, SH = +document.getElementById('sheetH').value;
+  let lines = [];
+  sheets.forEach((s, idx) => {
+    lines.push('-LAYER _S CUT_SHEET ');
+    lines.push(`_RECTANG ${ox},${oy} ${ox + SW},${oy + SH}`);
+    lines.push(`_TEXT ${ox},${oy + SH + 80} 70 0 ${prefix} SHEET #${idx + 1} (${SW}x${SH})`);
+    lines.push('-LAYER _S DIM_RED ');
+    lines.push(`_DIMLINEAR ${ox},${oy} ${ox + SW},${oy} ${ox + SW / 2},${oy - 180}`);
+    lines.push(`_DIMLINEAR ${ox},${oy} ${ox},${oy + SH} ${ox - 180},${oy + SH / 2}`);
+    lines.push(`-LAYER _S ${partLayer} `);
+    s.shelves.forEach(sh => sh.items.forEach(it => {
+      const px1 = ox + it.x, py1 = oy + it.y, px2 = px1 + it.w, py2 = py1 + it.h;
+      lines.push(`_RECTANG ${px1},${py1} ${px2},${py2}`);
+      lines.push(`_TEXT ${px1 + 15},${py1 + it.h / 2} 32 0 ${it.w}x${it.h}`);
+    }));
+    ox += SW + 450;
+  });
+  return { lines, nextOx: ox };
+}
+
+function exportNestingSCR() {
+  const SH = +document.getElementById('sheetH').value;
+  let lines = [
+    '_OSMODE 0',
+    '-LAYER _N CUT_SHEET _C 7 CUT_SHEET ',
+    '-LAYER _N CUT_PART_15T _C 5 CUT_PART_15T ',
+    '-LAYER _N CUT_PART_18T _C 3 CUT_PART_18T ',
+    '-LAYER _N DIM_RED _C 1 DIM_RED ',
+    '-LAYER _N HINGE_HOLE _C 3 HINGE_HOLE '
+  ];
+  const res15 = buildNestingSCRLines(lastSheets15, 0, 0, '15T_PB', 'CUT_PART_15T');
+  const res18 = buildNestingSCRLines(lastSheets18, 0, SH + 900, '18T_MDF', 'CUT_PART_18T');
+  lines.push(...res15.lines, ...res18.lines);
+  lines.push('_ZOOM _E');
+  downloadSCR('sink_v26_nesting_15T_18T.scr', lines);
+}
+
+function exportAutoCADSCR() {
+  const hingeOffset = +document.getElementById('hingeOffset').value;
+  const SH = +document.getElementById('sheetH').value;
+  let lines = [
+    '_OSMODE 0',
+    '-LAYER _N BASE_PB _C 40 BASE_PB ',
+    '-LAYER _N BASE_BOTTOM _C 51 BASE_BOTTOM ',
+    '-LAYER _N DRAWER_BOX _C 52 DRAWER_BOX ',
+    '-LAYER _N WALL_PB _C 40 WALL_PB ',
+    '-LAYER _N FRIDGE_18T _C 32 FRIDGE_18T ',
+    '-LAYER _N CHANNEL_18T _C 253 CHANNEL_18T ',
+    '-LAYER _N BACK_5T _C 252 BACK_5T ',
+    '-LAYER _N BACK_3T _C 252 BACK_3T ',
+    '-LAYER _N DOOR_MDF _C 134 DOOR_MDF ',
+    '-LAYER _N EP_18T _C 251 EP_18T ',
+    '-LAYER _N MOLDING _C 251 MOLDING ',
+    '-LAYER _N PLINTH _C 252 PLINTH ',
+    '-LAYER _N TOP_STONE _C 254 TOP_STONE ',
+    '-LAYER _N LEGS _C 250 LEGS ',
+    '-LAYER _N CUT_SHEET _C 7 CUT_SHEET ',
+    '-LAYER _N CUT_PART_15T _C 5 CUT_PART_15T ',
+    '-LAYER _N CUT_PART_18T _C 3 CUT_PART_18T ',
+    '-LAYER _N DIM_RED _C 1 DIM_RED ',
+    '-LAYER _N HINGE_HOLE _C 3 HINGE_HOLE '
+  ];
+
+  let maxX = 0;
+  let hingeDrawCmds = [];
+
+  lastPanels3D.forEach(p => {
+    lines.push(`-LAYER _S ${p.layer} `);
+    const x1 = p.x, x2 = x1 + p.w;
+    const y1 = -(p.z + p.d), y2 = -p.z;
+    const z1 = p.y, z2 = z1 + p.h;
+    if (x2 > maxX) maxX = x2;
+    lines.push(`_BOX ${x1.toFixed(1)},${y1.toFixed(1)},${z1.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)},${z2.toFixed(1)}`);
+
+    if (p.layer === 'DOOR_MDF' && p.h >= 400 && p.w >= 250) {
+      const innerZ = (-y2).toFixed(1);
+      const pocketDepth = 12;
+      if (p.doorType === 'flap') {
+        hingeDrawCmds.push(`_CYLINDER ${(x1 + hingeOffset).toFixed(1)},${(z2 - 22.5).toFixed(1)},${innerZ} 17.5 ${pocketDepth}`);
+        hingeDrawCmds.push(`_CYLINDER ${(x2 - hingeOffset).toFixed(1)},${(z2 - 22.5).toFixed(1)},${innerZ} 17.5 ${pocketDepth}`);
+      } else if (p.doorType === 'swing') {
+        hingeDrawCmds.push(`_CYLINDER ${(x1 + 22.5).toFixed(1)},${(z1 + hingeOffset).toFixed(1)},${innerZ} 17.5 ${pocketDepth}`);
+        hingeDrawCmds.push(`_CYLINDER ${(x1 + 22.5).toFixed(1)},${(z2 - hingeOffset).toFixed(1)},${innerZ} 17.5 ${pocketDepth}`);
+      }
+    }
+  });
+
+  if (hingeDrawCmds.length > 0) {
+    lines.push('-LAYER _S HINGE_HOLE ');
+    lines.push('_UCS _X 90');
+    lines.push(...hingeDrawCmds);
+    lines.push('_UCS _W');
+  }
+
+  lines.push('-LAYER _S LEGS ');
+  lastLegs3D.forEach(l => lines.push(`_CYLINDER ${l.x.toFixed(1)},${(-l.z).toFixed(1)},0 ${l.r} ${l.h}`));
+
+  const res15 = buildNestingSCRLines(lastSheets15, maxX + 1000, 0, '15T_PB', 'CUT_PART_15T');
+  const res18 = buildNestingSCRLines(lastSheets18, maxX + 1000, SH + 900, '18T_MDF', 'CUT_PART_18T');
+  lines.push(...res15.lines, ...res18.lines);
+
+  lines.push('_VPOINT 1,-1.5,1');
+  lines.push('_VSCURRENT _CONCEPTUAL');
+  lines.push('_ZOOM _E');
+  downloadSCR('sink_v26_complete.scr', lines);
+}
+
+init3D();
+loadDefaultDesign();
+</script>
+</body>
+</html>
