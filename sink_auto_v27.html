@@ -2,14 +2,14 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<title>싱크대 설계 자동화 v34</title>
+<title>싱크대 설계 자동화 v35</title>
 <style>
   body { font-family: 'Malgun Gothic', sans-serif; margin: 16px; background: #f3f4f6; color: #1f2937; }
   h2, h3 { margin: 8px 0; }
   .ai-bar { background: #1e293b; color: #fff; padding: 14px 16px; border-radius: 8px; margin-bottom: 16px; }
   .ai-input-wrap { display: flex; gap: 8px; margin-top: 8px; }
   .ai-input-wrap input { flex: 1; padding: 10px 12px; font-size: 14px; border: none; border-radius: 6px; width: auto; }
-  .layout { display: grid; grid-template-columns: 455px 1fr; gap: 16px; }
+  .layout { display: grid; grid-template-columns: 455px 1fr; gap: 16px; margin-top: 14px; }
   .card { background: #fff; padding: 14px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); margin-bottom: 14px; }
   label { display: inline-block; width: 175px; font-size: 12px; margin: 3px 0; }
   input, select { padding: 4px; font-size: 12px; width: 78px; border: 1px solid #cbd5e1; border-radius: 4px; }
@@ -29,7 +29,7 @@
   table { width: 100%; border-collapse: collapse; font-size: 11px; margin-top: 6px; }
   th, td { border: 1px solid #e2e8f0; padding: 3px; text-align: center; }
   th { background: #f8fafc; }
-  #viewer3d { width: 100%; height: 470px; background: #e2e8f0; border-radius: 6px; overflow: hidden; position: relative; }
+  #viewer3d { width: 100%; height: 620px; background: #e2e8f0; border-radius: 6px; overflow: hidden; position: relative; }
   .viewer-bar { position: absolute; top: 10px; left: 10px; z-index: 10; display: flex; gap: 6px; flex-wrap: wrap; }
   .sheet-wrap { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; margin-bottom: 14px; }
   .sheet-box { border: 1px solid #94a3b8; background: #fff; padding: 6px; border-radius: 4px; }
@@ -98,7 +98,7 @@
 </head>
 <body>
 
-<h2>싱크대 설계 자동화 v34</h2>
+<h2>싱크대 설계 자동화 v35</h2>
 
 <div class="ai-bar">
   <div style="font-size:13px; font-weight:bold;">음성 / 텍스트로 현재 설계를 수정하세요</div>
@@ -109,6 +109,23 @@
     <button style="background:#10b981;" onclick="applyEditPrompt()">설계 수정 적용</button>
   </div>
   <div id="parseLog" style="font-size:12px; color:#6ee7b7; margin-top:6px;"></div>
+</div>
+
+<!-- 전체 너비 3D 미리보기 -->
+<div class="card">
+  <h3>3. 부품별 3D 미리보기 (와이드)</h3>
+  <div id="viewer3d">
+    <div class="viewer-bar">
+      <button class="view" onclick="setFrontView()">정면도 (앞)</button>
+      <button class="view" onclick="setTopView()">평면도 (위)</button>
+      <button id="toggleTopBtn" class="sec" onclick="toggleTopStone()">상판 숨기기</button>
+      <button onclick="toggleDoors()">문짝/서랍 열기·닫기</button>
+      <button class="sec" onclick="resetCamera()">시점 초기화</button>
+      <button class="dxf" onclick="exportDXF()">DXF 캐드파일 저장</button>
+      <button class="cad" onclick="exportAutoCADSCR()">3D+재단도(.scr)</button>
+      <button class="cad2" onclick="exportNestingSCR()">재단배치 전용(.scr)</button>
+    </div>
+  </div>
 </div>
 
 <!-- 모듈 추가 모달 팝업창 -->
@@ -243,22 +260,6 @@
   </div>
 
   <div>
-    <div class="card">
-      <h3>3. 부품별 3D 미리보기</h3>
-      <div id="viewer3d">
-        <div class="viewer-bar">
-          <button class="view" onclick="setFrontView()">정면도 (앞)</button>
-          <button class="view" onclick="setTopView()">평면도 (위)</button>
-          <button id="toggleTopBtn" class="sec" onclick="toggleTopStone()">상판 숨기기</button>
-          <button onclick="toggleDoors()">문짝/서랍 열기·닫기</button>
-          <button class="sec" onclick="resetCamera()">시점 초기화</button>
-          <button class="dxf" onclick="exportDXF()">DXF 캐드파일 저장</button>
-          <button class="cad" onclick="exportAutoCADSCR()">3D+재단도(.scr)</button>
-          <button class="cad2" onclick="exportNestingSCR()">재단배치 전용(.scr)</button>
-        </div>
-      </div>
-    </div>
-
     <div class="card" id="cadFrontPrintArea">
       <div class="card-head-row">
         <h3>4. 치수 포함 CAD 정면도 (A벽 · B벽 · C벽 출력용)</h3>
@@ -363,7 +364,7 @@ function loadDefaultDesign() {
     { cat: 'wall', w: 500, opt: 'door', doorCnt: 1 },
     { cat: 'tall_fridge', w: 950, opt: 'door', doorCnt: 2 }
   ];
-  document.getElementById('parseLog').innerText = 'v34 준비 완료';
+  document.getElementById('parseLog').innerText = 'v35 준비 완료 (3D 와이드 뷰 / 멍장 수직쫄대 45mm)';
   renderModTable(); calculateAll();
 }
 
@@ -433,7 +434,7 @@ function init3D() {
   const c = document.getElementById('viewer3d');
   scene = new THREE.Scene(); scene.background = new THREE.Color(0xe2e8f0);
   camera = new THREE.PerspectiveCamera(45, c.clientWidth / c.clientHeight, 10, 25000);
-  camera.position.set(2200, 1700, 4600);
+  camera.position.set(2200, 1700, 4800);
   renderer = new THREE.WebGLRenderer({ antialias: true }); renderer.setSize(c.clientWidth, c.clientHeight);
   c.appendChild(renderer.domElement);
   controls = new THREE.OrbitControls(camera, renderer.domElement); controls.target.set(1900, 1100, 0); controls.update();
@@ -441,6 +442,11 @@ function init3D() {
   const dl = new THREE.DirectionalLight(0xffffff, 0.55); dl.position.set(2500, 4500, 3500); scene.add(dl);
   const grid = new THREE.GridHelper(8000, 40, 0x94a3b8, 0xcbd5e1); grid.position.set(2000, 0, 0); scene.add(grid);
   cabinetGroup = new THREE.Group(); scene.add(cabinetGroup);
+  window.addEventListener('resize', () => {
+    camera.aspect = c.clientWidth / c.clientHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(c.clientWidth, c.clientHeight);
+  });
   (function animate() { requestAnimationFrame(animate); controls.update(); renderer.render(scene, camera); })();
 }
 
@@ -455,7 +461,7 @@ function getSceneCenterX() {
   const fridgeTotal = modules.filter(m => m.cat === 'tall_fridge').reduce((a, m) => a + m.w, 0);
   return Math.max(1200, (baseTotal + fridgeTotal) / 2);
 }
-function resetCamera() { const cx = getSceneCenterX(); camera.position.set(cx + 300, 1700, 4600); controls.target.set(cx, 1100, 0); controls.update(); }
+function resetCamera() { const cx = getSceneCenterX(); camera.position.set(cx + 300, 1700, 4800); controls.target.set(cx, 1100, 0); controls.update(); }
 function setFrontView() { const cx = getSceneCenterX(); camera.position.set(cx, 1165, 5000); controls.target.set(cx, 1165, 0); controls.update(); }
 function setTopView() { const cx = getSceneCenterX(); camera.position.set(cx, 5400, 500); controls.target.set(cx, 0, 400); controls.update(); }
 
@@ -697,6 +703,8 @@ function calculateAll() {
   const sideBLen = Math.max(300, +document.getElementById('sideBLen').value || 1200);
   const sideCLen = Math.max(300, +document.getElementById('sideCLen').value || 1200);
 
+  const cleatW = 45; // 멍장 가운데 보강대 결합 쫄대 폭 (45mm)
+
   const wallGapH = 600, wallY = totalH + wallGapH, ceilingTotalH = wallY + wallH + moldingH;
   document.getElementById('ceilingH').value = ceilingTotalH;
   document.getElementById('fridgeH').value = ceilingTotalH;
@@ -767,7 +775,7 @@ function calculateAll() {
           addPanel('WALL_PB', innerW, T, innerTopD, wx + T, wallY + wallH - T, grooveEnd, 0xe9b44c);
           bom.push({ label, name: '상부 하판', mat: `PB ${T}T`, w: innerW, h: wallD, qty: 1, note: '지판' });
           bom.push({ label, name: '상부 천판', mat: `PB ${T}T`, w: innerW, h: innerTopD, qty: 1, note: '우라홈 제외' });
-          const frontClear = (m.cat === 'wall_blind') ? (T + 50 + 5) : (m.w > 700 ? T + 5 : 10);
+          const frontClear = (m.cat === 'wall_blind') ? (T + cleatW + 5) : (m.w > 700 ? T + 5 : 10);
           const shelfD = Math.max(80, wallD - (grooveEnd + 2) - frontClear);
           addPanel('WALL_PB', innerW - 2, T, shelfD, wx + T + 1, wallY + wallH / 3, grooveEnd + 2, 0xf1f5f9);
           addPanel('WALL_PB', innerW - 2, T, shelfD, wx + T + 1, wallY + (wallH * 2) / 3, grooveEnd + 2, 0xf1f5f9);
@@ -790,7 +798,7 @@ function calculateAll() {
 
           addPanel('WALL_PB', stileW, stileH, T, stileX, wallY + T, wallD - T, 0xf3c677);
           const vCleatH = Math.max(100, wallH - 2 * T);
-          addPanel('WALL_PB', T, vCleatH, 50, vCleatX, wallY + T, wallD - T - 50, 0xef4444);
+          addPanel('WALL_PB', T, vCleatH, cleatW, vCleatX, wallY + T, wallD - T - cleatW, 0xef4444);
 
           fm.blindDir = isLeftBlind ? 'L' : 'R';
           fm.stileDim = isLeftBlind ? Math.round((stileX + stileW) - wx) : Math.round((wx + m.w) - stileX);
@@ -798,7 +806,7 @@ function calculateAll() {
           fm.stileW = stileW;
 
           bom.push({ label, name: '중간보강대(중봉)', mat: `PB ${T}T`, w: stileW, h: stileH, qty: 1, note: isLeftBlind ? `좌끝→중봉우끝 ${fm.stileDim}` : `우끝→중봉좌끝 ${fm.stileDim}` });
-          bom.push({ label, name: '경첩 수직쫄대(50mm)', mat: `PB ${T}T`, w: 50, h: vCleatH, qty: 1, note: '천판 하단까지' });
+          bom.push({ label, name: `경첩 수직쫄대(${cleatW}mm)`, mat: `PB ${T}T`, w: cleatW, h: vCleatH, qty: 1, note: '천판 하단까지' });
 
           const blindPlyW = isLeftBlind ? (splitX - wx) : ((wx + m.w) - splitX);
           const blindPlyX = isLeftBlind ? wx : splitX;
@@ -880,7 +888,7 @@ function calculateAll() {
           const blindW = m.w - doorW - gap, doorH = baseH - chanGap - 4;
           const splitX = isLeftBlind ? (bx + blindW) : (bx + doorW + gap);
           const stileW = 60, stileH = baseH - cutH - T;
-          const frontClear = T + 50 + 5;
+          const frontClear = T + cleatW + 5;
           const shelfD = Math.max(120, modD - 10 - frontClear);
           addPanel('BASE_PB', innerW - 2, T, shelfD, bx + T + 1, plinthH + baseH / 2, 10, 0xf1f5f9);
           bom.push({ label, name: '선반(쫄대 간섭회피)', mat: `PB ${T}T`, w: innerW - 2, h: shelfD, qty: 1, note: `앞쪽 ${frontClear}mm 띄움` });
@@ -889,7 +897,7 @@ function calculateAll() {
           const vCleatX = isLeftBlind ? (splitX - T) : splitX;
           addPanel('BASE_PB', stileW, stileH, T, stileX, plinthH + T, modD - T, 0xf3c677);
           const vCleatH = Math.max(100, baseH - cutH - 2 * T);
-          addPanel('BASE_PB', T, vCleatH, 50, vCleatX, plinthH + T, modD - T - 50, 0xef4444);
+          addPanel('BASE_PB', T, vCleatH, cleatW, vCleatX, plinthH + T, modD - T - cleatW, 0xef4444);
 
           fm.blindDir = isLeftBlind ? 'L' : 'R';
           fm.stileDim = isLeftBlind ? Math.round((stileX + stileW) - bx) : Math.round((bx + m.w) - stileX);
@@ -897,7 +905,7 @@ function calculateAll() {
           fm.stileW = stileW;
 
           bom.push({ label, name: '중간보강대(중봉)', mat: `PB ${T}T`, w: stileW, h: stileH, qty: 1, note: isLeftBlind ? `좌끝→중봉우끝 ${fm.stileDim}` : `우끝→중봉좌끝 ${fm.stileDim}` });
-          bom.push({ label, name: '경첩 수직쫄대(50mm)', mat: `PB ${T}T`, w: 50, h: vCleatH, qty: 1, note: '상부보강대 하단까지' });
+          bom.push({ label, name: `경첩 수직쫄대(${cleatW}mm)`, mat: `PB ${T}T`, w: cleatW, h: vCleatH, qty: 1, note: '상부보강대 하단까지' });
 
           const blindPlyW = isLeftBlind ? (splitX - bx) : ((bx + m.w) - splitX);
           const blindPlyX = isLeftBlind ? bx : splitX;
@@ -1033,7 +1041,7 @@ function exportBomCSV() {
   const header = ['모듈', '부품명', '자재', '가로(mm)', '세로(mm)', '수량', '비고'];
   const rows = lastBOM.map(b => [b.label, b.name, b.mat, b.w, b.h, b.qty, b.note].map(esc).join(','));
   const csvContent = '\uFEFF' + [header.map(esc).join(','), ...rows].join('\r\n');
-  downloadFile(`sink_v34_BOM_${kitchenShape}.csv`, csvContent, 'text/csv;charset=utf-8;');
+  downloadFile(`sink_v35_BOM_${kitchenShape}.csv`, csvContent, 'text/csv;charset=utf-8;');
 }
 
 function drawWallElevationBlock(svgParts, ox, topY, spanX, scale, title, d, baseMods, wallMods, fridgeMods) {
@@ -1190,7 +1198,7 @@ function exportDXF() {
   lastSheets18.forEach(s => { ent += dxfRect(ox, oy, SW, SH, 'CUT_SHEET_18T'); s.shelves.forEach(sh => sh.items.forEach(it => { ent += dxfRect(ox+it.x, oy+it.y, it.w, it.h, 'CUT_PART_18T'); })); ox += SW + 450; });
   ox = 0; oy -= (SH + 600);
   lastSheets5.forEach(s => { ent += dxfRect(ox, oy, SW, SH, 'CUT_SHEET_5T'); s.shelves.forEach(sh => sh.items.forEach(it => { ent += dxfRect(ox+it.x, oy+it.y, it.w, it.h, 'CUT_PART_5T'); })); ox += SW + 450; });
-  downloadFile(`sink_v34_${kitchenShape}.dxf`, `0\nSECTION\n2\nHEADER\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n${ent}0\nENDSEC\n0\nEOF\n`, 'application/dxf');
+  downloadFile(`sink_v35_${kitchenShape}.dxf`, `0\nSECTION\n2\nHEADER\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n${ent}0\nENDSEC\n0\nEOF\n`, 'application/dxf');
 }
 function buildNestingSCRLines(sheets, ox, oy, prefix, partLayer) {
   const SW = +document.getElementById('sheetW').value, SH = +document.getElementById('sheetH').value;
@@ -1211,7 +1219,7 @@ function exportNestingSCR() {
     ...buildNestingSCRLines(lastSheets5, 0, (SH + 900) * 2, '5T_PLY', 'CUT_PART_5T').lines,
     '_ZOOM _E'
   );
-  downloadSCR('sink_v34_nesting_all.scr', lines);
+  downloadSCR('sink_v35_nesting_all.scr', lines);
 }
 function exportAutoCADSCR() {
   const hingeOffset = +document.getElementById('hingeOffset').value, SH = +document.getElementById('sheetH').value;
@@ -1236,7 +1244,7 @@ function exportAutoCADSCR() {
     ...buildNestingSCRLines(lastSheets5, maxX + 1000, (SH + 900) * 2, '5T_PLY', 'CUT_PART_5T').lines,
     '_VPOINT 1,-1.5,1', '_VSCURRENT _CONCEPTUAL', '_ZOOM _E'
   );
-  downloadSCR('sink_v34_complete.scr', lines);
+  downloadSCR('sink_v35_complete.scr', lines);
 }
 
 init3D();
