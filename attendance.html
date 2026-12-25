@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>근태기록 및 급여명세서</title>
+
+  <!-- Firebase compat SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <style>
+    * { box-sizing: border-box; font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; }
+    body { margin: 0; padding: 16px; background: #f3f4f6; color: #111; }
+    .container { max-width: 960px; margin: 0 auto; }
+
+    /* 로그인 화면 */
+    .login-wrap {
+      min-height: calc(100vh - 32px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .login-card {
+      background: #fff;
+      width: 100%;
+      max-width: 380px;
+      border-radius: 14px;
+      padding: 28px 24px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+    }
+    .login-title { text-align: center; font-size: 20px; font-weight: 700; margin: 0 0 6px 0; }
+    .login-desc { text-align: center; font-size: 13px; color: #6b7280; margin: 0 0 18px 0; }
+    .login-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+    .login-tabs button { background: #e5e7eb; color: #374151; padding: 10px; }
+    .login-tabs button.active { background: #2563eb; color: #fff; }
+    .login-card label { margin-bottom: 12px; }
+    .login-card input, .login-card select { width: 100%; }
+    .login-btn { width: 100%; padding: 11px; margin-top: 6px; font-size: 15px; }
+    .login-hint {
+      margin-top: 14px;
+      font-size: 12px;
+      color: #6b7280;
+      background: #f9fafb;
+      border-radius: 8px;
+      padding: 10px;
+      line-height: 1.5;
+    }
+    .sync-status {
+      text-align: center;
+      font-size: 12px;
+      margin-bottom: 12px;
+      padding: 6px 10px;
+      border-radius: 6px;
+      background: #f3f4f6;
+      color: #4b5563;
+    }
+    .sync-status.ok { background: #ecfdf5; color: #065f46; }
+    .sync-status.err { background: #fef2f2; color: #991b1b; }
+
+    /* 상단 컨트롤 UI (인쇄 시 숨김) */
+    .panel {
+      background: #fff;
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 10px; }
+    .row:last-child { margin-bottom: 0; }
+    label { font-size: 13px; font-weight: 600; color: #374151; display: flex; flex-direction: column; gap: 4px; }
+    input, select, textarea, button {
+      padding: 8px 10px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+    input[type="number"] { width: 110px; text-align: right; }
+    button {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    button:hover { background: #1d4ed8; }
+    button.secondary { background: #4b5563; }
+    button.secondary:hover { background: #374151; }
+    button.print-btn { background: #059669; }
+    button.print-btn:hover { background: #047857; }
+    button.calc-btn { background: #7c3aed; }
+    button.calc-btn:hover { background: #6d28d9; }
+    button.juhyu-btn { background: #0284c7; }
+    button.juhyu-btn:hover { background: #0369a1; }
+    button.danger { background: #dc2626; }
+    .badge {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #dbeafe;
+      color: #1e40af;
+      font-weight: 600;
+    }
+    .admin-top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    .admin-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .guide-bar {
+      font-size: 13px;
+      padding: 10px 12px;
+      border-radius: 6px;
+      background: #eff6ff;
+      color: #1e3a8a;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .sub-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+    }
+
+    /* A4 출력용 근태기록 및 급여명세서 양식 */
+    .sheet-wrap {
+      background: #fff;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      overflow-x: auto;
+    }
+    .sheet { width: 190mm; margin: 0 auto; color: #000; }
+    .sheet-title { text-align: center; font-size: 20pt; font-weight: 700; letter-spacing: 3px; margin: 0 0 14px 0; }
+    .hire-row { font-size: 10pt; margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center; }
+    table.form-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 9.5pt; }
+    table.form-table th, table.form-table td { border: 1px solid #000; padding: 2px 5px; height: 7.2mm; vertical-align: middle; }
+    .header-box td { height: 9mm; font-size: 11pt; font-weight: 600; }
+    .center { text-align: center; }
+    .right { text-align: right; }
+    .bold { font-weight: 700; }
+    .holiday-text { color: #dc2626 !important; font-weight: 700; }
+    .holiday-row-bg { background: #fef2f2; }
+    .clickable-day { cursor: pointer; transition: background 0.15s; }
+    .clickable-day:hover { background: #dbeafe !important; }
+    .leave-badge { color: #059669; font-weight: 700; font-size: 8.5pt; }
+    .unpaid-badge { color: #dc2626; font-weight: 700; font-size: 8pt; }
+    .ot-tag { color: #2563eb; font-weight: 700; margin-left: 2px; font-size: 8.5pt; }
+    .today-dot {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #2563eb;
+      margin-left: 3px;
+      vertical-align: middle;
+    }
+    .section-head { background: #e5e7eb; font-weight: 700; text-align: center; letter-spacing: 2px; }
+    .item-label { background: #f3f4f6; text-align: center; }
+    .note-cell { vertical-align: top !important; padding: 8px !important; text-align: left; white-space: pre-wrap; font-size: 9.5pt; }
+    .day-sub { font-size: 7pt; margin-left: 2px; font-weight: 400; }
+
+    /* 공통 모달 */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: #fff;
+      width: 100%;
+      max-width: 360px;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    }
+    .modal-title { font-size: 16px; font-weight: 700; margin: 0 0 8px 0; }
+    .modal-sub { font-size: 13px; margin: 0 0 14px 0; font-weight: 600; }
+    .modal-box label { margin-bottom: 10px; }
+    .modal-box input, .modal-box select { width: 100%; }
+    .modal-actions { display: flex; gap: 8px; margin-top: 16px; justify-content: flex-end; }
+    .pw-error { color: #dc2626; font-size: 12.5px; margin: 4px 0 0 0; min-height: 18px; }
+
+    @media print {
+      @page { size: A4 portrait; margin: 10mm; }
+      body { background: #fff; padding: 0; }
+      .no-print { display: none !important; }
+      .sheet-wrap { box-shadow: none; padding: 0; }
+      .sheet { width: 100%; }
+      .section-head, .item-label, .holiday-row-bg, .holiday-text, .today-dot, .ot-tag {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- 로그인 화면 -->
+  <div id="loginScreen" class="login-wrap no-print">
+    <div class="login-card">
+      <h2 class="login-title">근태기록 및 급여명세서</h2>
+      <p class="login-desc">본인 확인 후 해당 명세서만 열람할 수 있습니다.</p>
+
+      <div id="syncStatus" class="sync-status">Firebase 연결 중...</div>
+
+      <div class="login-tabs">
+        <button id="loginTabEmp" class="active" onclick="setLoginRole('employee')">직원</button>
+        <button id="loginTabAdmin" onclick="setLoginRole('admin')">사장님(관리자)</button>
+      </div>
+
+      <div id="loginEmpWrap">
+        <label>직원 선택
+          <select id="loginEmpSelect"></select>
+        </label>
+      </div>
+
+      <label>비밀번호
+        <input type="password" id="loginPassword" placeholder="비밀번호 입력" onkeydown="if(event.key==='Enter') doLogin()" />
+      </label>
+
+      <button class="login-btn" onclick="doLogin()">로그인</button>
+
+      <div class="login-hint">
+        • 초기 직원 비밀번호: <b>0000</b><br />
+        • 초기 사장님 비밀번호: <b>1234</b><br />
+        ※ 로그인 후 상단 버튼으로 변경할 수 있습니다.
+      </div>
+    </div>
+  </div>
+
+  <!-- 메인 앱 화면 -->
+  <div id="appScreen" class="container" style="display: none;">
+    <!-- 상단 공통 카드 -->
+    <div class="panel no-print">
+      <div class="row" style="justify-content: space-between;">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span id="roleBadge" class="badge"></span>
+          <span id="welcomeText" style="font-size: 14px; font-weight: 700;"></span>
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button class="print-btn" onclick="window.print()">인쇄 / PDF 저장</button>
+          <button id="adminPwBtn" class="secondary" style="display: none;" onclick="openPwModal()">비밀번호 변경</button>
+          <button class="secondary" onclick="doLogout()">로그아웃</button>
+        </div>
+      </div>
+
+      <div class="guide-bar">
+        <span>💡 아래 표에서 <b>날짜 칸을 클릭</b>하면 연장·휴일근무 시간 및 연차 입력창이 열립니다.</span>
+        <span id="leaveStatus" style="font-weight: 700;"></span>
+      </div>
+      <div id="hourlyPreview" style="font-size: 12.5px; color: #4b5563; margin-top: 6px;"></div>
+
+      <div class="row" style="margin-top: 12px;">
+        <label>조회 연월
+          <input type="month" id="monthInput" onchange="renderAll()" />
+        </label>
+      </div>
+    </div>
+
+    <!-- 아래 카드: 사장(관리자) 전용 직원 관리 패널 -->
+    <div id="adminPanel" class="panel no-print" style="display: none;">
+      <div class="admin-top-bar">
+        <label id="empSelectWrap">직원 선택 (사장님 전용)
+          <select id="empSelect" onchange="renderAll()" style="min-width: 180px;"></select>
+        </label>
+        <button onclick="openAddEmpModal()">+ 직원 추가</button>
+      </div>
+
+      <h3 style="margin: 0 0 8px 0; font-size: 15px;">선택 직원 급여·연차·공제 설정</h3>
+      <div class="admin-grid">
+        <label>개인 비밀번호 <input type="text" id="cfgEmpPin" /></label>
+        <label>급여유형
+          <select id="cfgEmpType">
+            <option value="monthly">월급제(주휴포함)</option>
+            <option value="hourly">시급·알바(주휴별도)</option>
+          </select>
+        </label>
+        <label>입사일 <input type="date" id="cfgHireDate" /></label>
+        <label>통상시급(원) <input type="number" id="cfgHourlyWage" /></label>
+        <label>연간 총 연차(개) <input type="number" id="cfgTotalLeave" min="0" /></label>
+        <label>부양가족 수(본인포함) <input type="number" id="cfgFamilyCount" min="1" value="1" /></label>
+        <label>자녀 수(8~20세) <input type="number" id="cfgChildCount" min="0" value="0" /></label>
+        <label>기본급(미입력시 누적계산) <input type="number" id="cfgBasePay" /></label>
+        <label>직책수당 <input type="number" id="cfgPositionPay" /></label>
+        <label>기타수당 <input type="number" id="cfgEtcPay" /></label>
+        <label>국민연금 <input type="number" id="cfgPension" /></label>
+        <label>건강보험 <input type="number" id="cfgHealth" /></label>
+        <label>장기요양보험 <input type="number" id="cfgCare" /></label>
+        <label>소득세 <input type="number" id="cfgIncomeTax" /></label>
+        <label>지방소득세 <input type="number" id="cfgLocalTax" /></label>
+        <label>고용보험 <input type="number" id="cfgEmpIns" /></label>
+        <label>농특세 <input type="number" id="cfgAgriTax" /></label>
+      </div>
+
+      <!-- 주휴수당 별도 계산 박스 (비정규직·시급제용) -->
+      <div class="sub-box">
+        <div class="row" style="margin-bottom: 0; align-items: flex-end;">
+          <label>월 주휴시간 (h)
+            <input type="number" id="cfgJuhyuHours" min="0" step="0.5" placeholder="예: 35" />
+          </label>
+          <label>주휴수당 (별도, 원)
+            <input type="number" id="cfgJuhyuPay" min="0" />
+          </label>
+          <button type="button" class="juhyu-btn" onclick="autoCalcJuhyu()">주휴수당 자동계산</button>
+          <span style="font-size: 12px; color: #0369a1;">※ 시급·알바 직원용. 계산된 금액은 명세서 <b>기타수당(주휴포함)</b>에 합산됩니다.</span>
+        </div>
+      </div>
+
+      <div style="margin-top: 10px;">
+        <label>비고란
+          <textarea id="cfgNote" rows="3" placeholder="비고 내용을 입력하세요."></textarea>
+        </label>
+      </div>
+      <div class="row" style="margin-top: 10px;">
+        <button id="calcInsBtn" class="calc-btn" onclick="autoCalcAllDeductions()">2026년 4대보험·세금 자동계산</button>
+        <button onclick="saveAdminConfig()">급여·연차·공제 저장</button>
+        <button class="danger" onclick="deleteEmployee()" style="margin-left: auto;">선택 직원 삭제</button>
+      </div>
+      <div id="insRateGuide" style="font-size: 12px; color: #6b7280; margin-top: 6px;"></div>
+    </div>
+
+    <!-- A4 출력 양식 -->
+    <div class="sheet-wrap">
+      <div class="sheet">
+        <div class="sheet-title">근태기록 및 급여명세서</div>
+        <div class="hire-row">
+          <div>입사일 <span id="outHireDate" class="bold"></span></div>
+          <div id="outLeaveSummary" style="font-size: 9pt; color: #374151;"></div>
+        </div>
+
+        <table class="form-table">
+          <colgroup>
+            <col style="width: 11%;" />
+            <col style="width: 11%;" />
+            <col style="width: 15%;" />
+            <col style="width: 23%;" />
+            <col style="width: 40%;" />
+          </colgroup>
+          <thead>
+            <tr class="header-box">
+              <td colspan="2" class="center">성함</td>
+              <td id="outName" class="center"></td>
+              <td colspan="2" class="right" style="padding-right: 16px;">
+                <span id="outYear">20  년</span>&nbsp;&nbsp;&nbsp;&nbsp;<span id="outMonth">  월</span>
+              </td>
+            </tr>
+            <tr>
+              <th class="center">일</th>
+              <th class="center">기본/연장</th>
+              <th class="center">연장금액</th>
+              <th colspan="2" class="section-head">지급내역</th>
+            </tr>
+          </thead>
+          <tbody id="sheetBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1. 날짜 클릭 입력 모달 -->
+  <div id="dayModal" class="modal-backdrop no-print" onclick="if(event.target === this) closeDayModal()">
+    <div class="modal-box">
+      <h3 id="modalTitle" class="modal-title">근태 입력</h3>
+      <p id="modalSub" class="modal-sub"></p>
+
+      <label>구분
+        <select id="modalWorkType" onchange="toggleModalType()">
+          <option value="work">연장 / 휴일근무 (1.5배)</option>
+          <option value="leave">연차 (소진 시 무급휴가)</option>
+        </select>
+      </label>
+
+      <label id="modalHoursLabel">근무 시간 (h)
+        <input type="number" id="modalOtHours" min="0" step="0.5" value="0" />
+      </label>
+
+      <div class="modal-actions">
+        <button class="danger" onclick="deleteModalDay()" style="margin-right: auto;">삭제</button>
+        <button class="secondary" onclick="closeDayModal()">취소</button>
+        <button onclick="saveModalDay()">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. 직원 추가 팝업 모달 -->
+  <div id="addEmpModal" class="modal-backdrop no-print" onclick="if(event.target === this) closeAddEmpModal()">
+    <div class="modal-box">
+      <h3 class="modal-title">직원 추가</h3>
+      <label>성함 <input type="text" id="newEmpName" placeholder="예: 김철수" /></label>
+      <label>급여유형
+        <select id="newEmpType">
+          <option value="monthly">월급제(주휴포함)</option>
+          <option value="hourly">시급·알바(주휴별도)</option>
+        </select>
+      </label>
+      <label>입사일 <input type="date" id="newEmpHire" /></label>
+      <label>통상시급 (원) <input type="number" id="newEmpWage" value="10700" /></label>
+      <label>연간 연차 (개) <input type="number" id="newEmpLeave" min="0" value="15" /></label>
+      <label>부양가족 수(본인포함) <input type="number" id="newEmpFamily" min="1" value="1" /></label>
+      <label>자녀 수(8~20세) <input type="number" id="newEmpChild" min="0" value="0" /></label>
+      <label>개인 비밀번호 <input type="text" id="newEmpPin" value="0000" /></label>
+      <div class="modal-actions">
+        <button class="secondary" onclick="closeAddEmpModal()">취소</button>
+        <button onclick="saveNewEmployee()">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. 관리자 비밀번호 변경 팝업 모달 -->
+  <div id="pwModal" class="modal-backdrop no-print" onclick="if(event.target === this) closePwModal()">
+    <div class="modal-box">
+      <h3 class="modal-title">사장님 비밀번호 변경</h3>
+      <label>새 비밀번호
+        <input type="password" id="newAdminPw1" placeholder="새 비밀번호 입력" />
+      </label>
+      <label>새 비밀번호 확인
+        <input type="password" id="newAdminPw2" placeholder="한 번 더 입력" onkeydown="if(event.key==='Enter') saveAdminPassword()" />
+      </label>
+      <p id="pwError" class="pw-error"></p>
+      <div class="modal-actions">
+        <button class="secondary" onclick="closePwModal()">취소</button>
+        <button onclick="saveAdminPassword()">변경 저장</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Firebase 설정
+    const firebaseConfig = {
+      apiKey: "AIzaSyAf-9eF-Qf-aIffLGGZbQ76Hs_uzlSBcT0",
+      authDomain: "campingcarnow-4b9a9.firebaseapp.com",
+      databaseURL: "https://campingcarnow-4b9a9-default-rtdb.firebaseio.com",
+      projectId: "campingcarnow-4b9a9",
+      storageBucket: "campingcarnow-4b9a9.firebasestorage.app",
+      messagingSenderId: "523870851303",
+      appId: "1:523870851303:web:f43a82e942f421b79a1242",
+      measurementId: "G-LMHVBDZRMP"
+    };
+
+    const FIRESTORE_COLLECTION = "attendance";
+    const FIRESTORE_DOC_ID = "app_data";
+
+    // 연도별 4대보험 근로자 부담 요율표
+    const INSURANCE_RATES = {
+      2026: {
+        pensionRate: 0.0475, // 국민연금 9.5%의 절반
+        pensionMin: 410000,
+        pensionMax: 6590000,
+        healthRate: 0.03595, // 건강보험 7.19%의 절반
+        careRatio: 0.009448 / 0.0719, // 장기요양보험
+        empInsRate: 0.009 // 고용보험 1.8%의 절반
+      },
+      2027: {
+        pensionRate: 0.05,   // 국민연금 10.0%의 절반 (2027년 법정 인상)
+        pensionMin: 410000,
+        pensionMax: 6590000,
+        healthRate: 0.03595,
+        careRatio: 0.009448 / 0.0719,
+        empInsRate: 0.009
+      }
+    };
+
+    function getRatesForYear(yearStr) {
+      const y = Number(yearStr);
+      if (INSURANCE_RATES[y]) return { year: y, ...INSURANCE_RATES[y] };
+      if (y > 2027) return { year: y, ...INSURANCE_RATES[2027] };
+      return { year: 2026, ...INSURANCE_RATES[2026] };
+    }
+
+    // 2026년 3월 시행 개정 국세청 근로소득 간이세액표 공식 산식
+    function calcMonthlyIncomeTax(monthlyTaxable, familyCount, childCount, monthlyPension) {
+      const fam = Math.max(1, Number(familyCount) || 1);
+      const children = Math.max(0, Number(childCount) || 0);
+      const annual = monthlyTaxable * 12;
+      if (annual <= 0) return 0;
+
+      // 1) 근로소득공제
+      let earnedDed = 0;
+      if (annual <= 5000000) earnedDed = annual * 0.7;
+      else if (annual <= 15000000) earnedDed = 3500000 + (annual - 5000000) * 0.4;
+      else if (annual <= 45000000) earnedDed = 7500000 + (annual - 15000000) * 0.15;
+      else if (annual <= 100000000) earnedDed = 12000000 + (annual - 45000000) * 0.05;
+      else earnedDed = 14750000 + (annual - 100000000) * 0.02;
+
+      // 2) 인적공제 (1인당 150만원)
+      const personalDed = fam * 1500000;
+
+      // 3) 연금보험료공제 (연간)
+      const pensionDed = (Number(monthlyPension) || 0) * 12;
+
+      // 4) 특별소득공제 (간이세액표 표준 근사 산식)
+      let specialDed = 0;
+      if (annual <= 30000000) {
+        if (fam === 1) specialDed = 3100000 + annual * 0.04;
+        else if (fam === 2) specialDed = 3600000 + annual * 0.04;
+        else specialDed = 5000000 + annual * 0.07;
+      } else if (annual <= 45000000) {
+        if (fam === 1) specialDed = 3100000 + annual * 0.04 - (annual - 30000000) * 0.05;
+        else if (fam === 2) specialDed = 3600000 + annual * 0.04 - (annual - 30000000) * 0.05;
+        else specialDed = 5000000 + annual * 0.07 - (annual - 30000000) * 0.05;
+      } else if (annual <= 70000000) {
+        if (fam === 1) specialDed = 3100000 + annual * 0.015;
+        else if (fam === 2) specialDed = 3600000 + annual * 0.02;
+        else specialDed = 5000000 + annual * 0.05;
+      } else if (annual <= 120000000) {
+        if (fam === 1) specialDed = 3100000 + annual * 0.005;
+        else if (fam === 2) specialDed = 3600000 + annual * 0.01;
+        else specialDed = 5000000 + annual * 0.03;
+      }
+
+      // 5) 과세표준
+      const taxBase = Math.max(0, annual - earnedDed - personalDed - pensionDed - specialDed);
+
+      // 6) 산출세액 (2026년 기본세율표)
+      let calcTax = 0;
+      if (taxBase <= 14000000) calcTax = taxBase * 0.06;
+      else if (taxBase <= 50000000) calcTax = taxBase * 0.15 - 1260000;
+      else if (taxBase <= 88000000) calcTax = taxBase * 0.24 - 5760000;
+      else if (taxBase <= 150000000) calcTax = taxBase * 0.35 - 15440000;
+      else if (taxBase <= 300000000) calcTax = taxBase * 0.38 - 19940000;
+      else if (taxBase <= 500000000) calcTax = taxBase * 0.40 - 25940000;
+      else if (taxBase <= 1000000000) calcTax = taxBase * 0.42 - 35940000;
+      else calcTax = taxBase * 0.45 - 65940000;
+
+      // 7) 근로소득세액공제
+      let taxCredit = 0;
+      if (calcTax <= 1300000) taxCredit = calcTax * 0.55;
+      else taxCredit = 715000 + (calcTax - 1300000) * 0.3;
+
+      // 근로소득세액공제 한도
+      let creditLimit = 740000;
+      if (annual <= 33000000) creditLimit = 740000;
+      else if (annual <= 70000000) creditLimit = Math.max(660000, 740000 - (annual - 33000000) * 0.008);
+      else creditLimit = Math.max(500000, 660000 - (annual - 70000000) * 0.5);
+      taxCredit = Math.min(taxCredit, creditLimit);
+
+      let monthlyTax = Math.max(0, (calcTax - taxCredit) / 12);
+
+      // 8) 2026년 3월 개정 자녀세액공제 (8~20세)
+      let childCredit = 0;
+      if (children === 1) childCredit = 20830;
+      else if (children === 2) childCredit = 45830;
+      else if (children >= 3) childCredit = 45830 + (children - 2) * 33330;
+
+      monthlyTax = Math.max(0, monthlyTax - childCredit);
+      return Math.floor(monthlyTax / 10) * 10;
+    }
+
+    let db = null;
+    let docRef = null;
+    let loginRole = "employee";
+    let session = null;
+    let selectedModalDay = null;
+
+    const KR_FIXED_HOLIDAYS = {
+      "01-01": "신정", "03-01": "삼일절", "05-05": "어린이날",
+      "06-06": "현충일", "08-15": "광복절", "10-03": "개천절",
+      "10-09": "한글날", "12-25": "성탄절"
+    };
+
+    const KR_SPECIAL_HOLIDAYS = {
+      "2025-01-28": "설날", "2025-01-29": "설날", "2025-01-30": "설날",
+      "2025-03-03": "대체공휴일", "2025-05-05": "부처님오신날", "2025-05-06": "대체공휴일",
+      "2025-10-05": "추석", "2025-10-06": "추석", "2025-10-07": "추석", "2025-10-08": "대체공휴일",
+      "2026-02-16": "설날", "2026-02-17": "설날", "2026-02-18": "설날",
+      "2026-03-02": "대체공휴일", "2026-05-24": "부처님오신날", "2026-05-25": "대체공휴일",
+      "2026-08-17": "대체공휴일",
+      "2026-09-24": "추석", "2026-09-25": "추석", "2026-09-26": "추석", "2026-10-05": "대체공휴일",
+      "2027-02-06": "설날", "2027-02-07": "설날", "2027-02-08": "설날", "2027-02-09": "대체공휴일",
+      "2027-05-13": "부처님오신날", "2027-08-16": "대체공휴일",
+      "2027-09-14": "추석", "2027-09-15": "추석", "2027-09-16": "추석",
+      "2027-10-04": "대체공휴일", "2027-10-11": "대체공휴일"
+    };
+
+    const DAY_NAMES = ["일", "월", "화", "수", "목", "금", "토"];
+
+    function getStandardDailyHours(yyyy) {
+      return Number(yyyy) >= 2027 ? 7 : 8;
+    }
+
+    function getDayInfo(yyyy, mm, dd) {
+      const y = Number(yyyy), m = Number(mm), d = Number(dd);
+      const dt = new Date(y, m - 1, d);
+      if (dt.getMonth() + 1 !== m) {
+        return { valid: false, isHoliday: false, dayName: "", holidayName: "" };
+      }
+      const dow = dt.getDay();
+      const mmStr = String(m).padStart(2, "0");
+      const ddStr = String(d).padStart(2, "0");
+      const holidayName = KR_SPECIAL_HOLIDAYS[`${y}-${mmStr}-${ddStr}`] || KR_FIXED_HOLIDAYS[`${mmStr}-${ddStr}`] || "";
+      const isHoliday = (dow === 0 || dow === 6) || Boolean(holidayName);
+      return { valid: true, isHoliday, holidayName, dayName: DAY_NAMES[dow] };
+    }
+
+    function getCutoffDay(yyyy, mm) {
+      const now = new Date();
+      const y = Number(yyyy), m = Number(mm);
+      const curY = now.getFullYear();
+      const curM = now.getMonth() + 1;
+      if (y < curY || (y === curY && m < curM)) return 31;
+      if (y === curY && m === curM) return now.getDate();
+      return 0;
+    }
+
+    function calcAccumulatedWork(emp, rec, yyyy, mm, wageOverride) {
+      const stdHours = getStandardDailyHours(yyyy);
+      const wage = wageOverride !== undefined ? wageOverride : (Number(emp.hourlyWage) || 0);
+      const cutoff = getCutoffDay(yyyy, mm);
+
+      let regularHours = 0;
+      let otHours = 0;
+      let otPay = 0;
+      let workedDays = 0;
+
+      for (let d = 1; d <= 31; d++) {
+        const info = getDayInfo(yyyy, mm, d);
+        if (!info.valid) continue;
+        const val = rec.days[String(d)];
+
+        if (d <= cutoff) {
+          if (val === "leave" || val === "unpaid") {
+            // 휴가일
+          } else if (info.isHoliday) {
+            if (typeof val === "number" && val > 0) {
+              otHours += val;
+              otPay += Math.round(val * wage * 1.5);
+              workedDays++;
+            }
+          } else {
+            regularHours += stdHours;
+            workedDays++;
+            if (typeof val === "number" && val > 0) {
+              otHours += val;
+              otPay += Math.round(val * wage * 1.5);
+            }
+          }
+        } else {
+          if (typeof val === "number" && val > 0) {
+            otHours += val;
+            otPay += Math.round(val * wage * 1.5);
+          }
+        }
+      }
+
+      const regularPay = Math.round(regularHours * wage);
+      return { cutoff, stdHours, workedDays, regularHours, otHours, regularPay, otPay };
+    }
+
+    function defaultData() {
+      return {
+        adminPassword: "1234",
+        employees: [
+          {
+            id: "emp_1",
+            name: "김영구",
+            empType: "monthly",
+            pin: "0000",
+            hireDate: "2024-03-11",
+            hourlyWage: 12000,
+            totalLeave: 15,
+            familyCount: 1,
+            childCount: 0,
+            monthly: {}
+          }
+        ]
+      };
+    }
+
+    let dbData = defaultData();
+
+    function setSyncStatus(text, type) {
+      const el = document.getElementById("syncStatus");
+      if (!el) return;
+      el.textContent = text;
+      el.className = "sync-status " + (type || "");
+    }
+
+    function initFirebase() {
+      try {
+        firebase.initializeApp(firebaseConfig);
+        db = firebase.firestore();
+        docRef = db.collection(FIRESTORE_COLLECTION).doc(FIRESTORE_DOC_ID);
+
+        docRef.onSnapshot(
+          (snap) => {
+            if (snap.exists) {
+              const incoming = snap.data();
+              if (incoming && Array.isArray(incoming.employees) && incoming.employees.length > 0) {
+                if (!incoming.adminPassword) incoming.adminPassword = "1234";
+                incoming.employees.forEach(e => {
+                  if (!e.pin) e.pin = "0000";
+                  if (!e.empType) e.empType = "monthly";
+                  if (!e.familyCount) e.familyCount = 1;
+                  if (e.childCount === undefined) e.childCount = 0;
+                });
+                dbData = incoming;
+              }
+            } else {
+              docRef.set(dbData).catch((e) => console.error("초기 문서 생성 오류:", e));
+            }
+            setSyncStatus("Firebase 실시간 연결됨", "ok");
+            populateLoginEmpSelect();
+            if (session) {
+              const keepId = session.role === "employee"
+                ? session.empId
+                : (document.getElementById("empSelect").value || session.empId);
+              populateEmployeeSelect(keepId);
+              renderAll();
+            }
+          },
+          (err) => {
+            console.error("Firestore 오류:", err);
+            setSyncStatus("Firebase 연결 실패: " + err.message, "err");
+            populateLoginEmpSelect();
+          }
+        );
+      } catch (e) {
+        console.error("Firebase 초기화 오류:", e);
+        setSyncStatus("Firebase 초기화 오류: " + e.message, "err");
+        populateLoginEmpSelect();
+      }
+    }
+
+    async function saveData(data) {
+      if (!docRef) {
+        alert("Firebase가 연결되지 않았습니다.");
+        return;
+      }
+      try {
+        await docRef.set(data);
+      } catch (e) {
+        console.error("저장 오류:", e);
+        alert("저장 중 오류가 발생했습니다: " + e.message);
+      }
+    }
+
+    function floor10(val) {
+      return Math.floor(val / 10) * 10;
+    }
+
+    // 주휴수당 별도 자동계산 (비정규직/시급제)
+    function autoCalcJuhyu() {
+      const wage = Number(document.getElementById("cfgHourlyWage").value) || 0;
+      const hours = Number(document.getElementById("cfgJuhyuHours").value) || 0;
+      if (wage <= 0 || hours <= 0) {
+        alert("통상시급과 월 주휴시간을 입력해 주세요.\n(예: 주 20시간 근무 시 1주 주휴시간 4h × 4.345주 ≈ 17.5h)");
+        return;
+      }
+      const juhyuPay = floor10(wage * hours);
+      document.getElementById("cfgJuhyuPay").value = juhyuPay;
+      alert(
+        `주휴수당이 계산되었습니다.\n` +
+        `• 계산식: ${wage.toLocaleString("ko-KR")}원 × ${hours}h = ${juhyuPay.toLocaleString("ko-KR")}원\n\n` +
+        `※ [급여·연차·공제 저장]을 눌러야 명세서 기타수당(주휴포함)에 반영됩니다.`
+      );
+    }
+
+    // 4대보험 + 소득세 + 지방소득세 한 번에 자동계산
+    function autoCalcAllDeductions() {
+      const emp = getSelectedEmployee();
+      if (!emp) return;
+      const monthKey = getMonthKey();
+      const [yyyy, mm] = monthKey.split("-");
+      const rec = getMonthRecord(emp, monthKey);
+      const wage = Number(document.getElementById("cfgHourlyWage").value) || 0;
+      const rates = getRatesForYear(yyyy);
+
+      const acc = calcAccumulatedWork(emp, rec, yyyy, mm, wage);
+      const inputBasePay = Number(document.getElementById("cfgBasePay").value) || 0;
+      const basePayUsed = inputBasePay > 0 ? inputBasePay : acc.regularPay;
+      const positionPay = Number(document.getElementById("cfgPositionPay").value) || 0;
+      const etcPay = Number(document.getElementById("cfgEtcPay").value) || 0;
+      const juhyuPay = Number(document.getElementById("cfgJuhyuPay").value) || 0;
+      const grossPay = basePayUsed + acc.otPay + positionPay + etcPay + juhyuPay;
+
+      if (grossPay <= 0) {
+        alert("계산할 지급액이 0원입니다. 통상시급 또는 기본급을 입력해 주세요.");
+        return;
+      }
+
+      // 4대보험 계산
+      let pensionBase = Math.floor(grossPay / 1000) * 1000;
+      if (pensionBase < rates.pensionMin) pensionBase = rates.pensionMin;
+      if (pensionBase > rates.pensionMax) pensionBase = rates.pensionMax;
+      const pension = floor10(pensionBase * rates.pensionRate);
+      const health = floor10(grossPay * rates.healthRate);
+      const care = floor10(health * rates.careRatio);
+      const empIns = floor10(grossPay * rates.empInsRate);
+
+      // 최신 법률기준(2026년 3월 시행) 소득세 및 지방소득세(10%) 계산
+      const familyCount = Number(document.getElementById("cfgFamilyCount").value) || 1;
+      const childCount = Number(document.getElementById("cfgChildCount").value) || 0;
+      const incomeTax = calcMonthlyIncomeTax(grossPay, familyCount, childCount, pension);
+      const localTax = floor10(incomeTax * 0.1);
+
+      document.getElementById("cfgPension").value = pension;
+      document.getElementById("cfgHealth").value = health;
+      document.getElementById("cfgCare").value = care;
+      document.getElementById("cfgEmpIns").value = empIns;
+      document.getElementById("cfgIncomeTax").value = incomeTax;
+      document.getElementById("cfgLocalTax").value = localTax;
+
+      const baseNote = inputBasePay > 0
+        ? `기본급 입력값(${inputBasePay.toLocaleString("ko-KR")}원)`
+        : `1일~${acc.cutoff}일 누적 기본근무 ${acc.regularHours}h × 시급(${acc.regularPay.toLocaleString("ko-KR")}원)`;
+
+      alert(
+        `${rates.year}년 기준 4대보험·세금이 자동계산되었습니다.\n` +
+        `• 산정 기준: ${baseNote} + 연장 ${acc.otPay.toLocaleString("ko-KR")}원 + 기타/주휴\n` +
+        `• 지급합계: ${grossPay.toLocaleString("ko-KR")}원 (가족 ${familyCount}명, 자녀 ${childCount}명)\n\n` +
+        `• 국민연금(${(rates.pensionRate * 100).toFixed(2)}%): ${pension.toLocaleString("ko-KR")}원\n` +
+        `• 건강보험(${(rates.healthRate * 100).toFixed(3)}%): ${health.toLocaleString("ko-KR")}원\n` +
+        `• 장기요양보험: ${care.toLocaleString("ko-KR")}원\n` +
+        `• 고용보험(${(rates.empInsRate * 100).toFixed(1)}%): ${empIns.toLocaleString("ko-KR")}원\n` +
+        `• 소득세(간이세액): ${incomeTax.toLocaleString("ko-KR")}원\n` +
+        `• 지방소득세(10%): ${localTax.toLocaleString("ko-KR")}원\n\n` +
+        `※ 확인 후 [급여·연차·공제 저장] 버튼을 눌러 확정하세요.`
+      );
+    }
+
+    // 로그인
+    function setLoginRole(role) {
+      loginRole = role;
+      document.getElementById("loginTabEmp").classList.toggle("active", role === "employee");
+      document.getElementById("loginTabAdmin").classList.toggle("active", role === "admin");
+      document.getElementById("loginEmpWrap").style.display = role === "employee" ? "block" : "none";
+      document.getElementById("loginPassword").value = "";
+      document.getElementById("loginPassword").focus();
+    }
+
+    function populateLoginEmpSelect() {
+      const sel = document.getElementById("loginEmpSelect");
+      if (!sel) return;
+      const prev = sel.value;
+      sel.innerHTML = "";
+      dbData.employees.forEach(e => {
+        const opt = document.createElement("option");
+        opt.value = e.id;
+        opt.textContent = e.name;
+        if (e.id === prev) opt.selected = true;
+        sel.appendChild(opt);
+      });
+    }
+
+    function doLogin() {
+      const pw = document.getElementById("loginPassword").value.trim();
+      if (loginRole === "admin") {
+        if (pw !== (dbData.adminPassword || "1234")) {
+          alert("사장님 비밀번호가 일치하지 않습니다.");
+          return;
+        }
+        session = { role: "admin", empId: dbData.employees[0].id };
+      } else {
+        const empId = document.getElementById("loginEmpSelect").value;
+        const emp = dbData.employees.find(e => e.id === empId);
+        if (!emp || pw !== (emp.pin || "0000")) {
+          alert("개인 비밀번호가 일치하지 않습니다.");
+          return;
+        }
+        session = { role: "employee", empId: emp.id };
+      }
+
+      document.getElementById("loginScreen").style.display = "none";
+      document.getElementById("appScreen").style.display = "block";
+      document.getElementById("loginPassword").value = "";
+
+      const isAdmin = session.role === "admin";
+      document.getElementById("roleBadge").textContent = isAdmin ? "사장님(관리자)" : "직원(본인 전용)";
+      document.getElementById("adminPanel").style.display = isAdmin ? "block" : "none";
+      document.getElementById("adminPwBtn").style.display = isAdmin ? "inline-block" : "none";
+
+      populateEmployeeSelect(session.empId);
+      const curEmp = getSelectedEmployee();
+      document.getElementById("welcomeText").textContent = isAdmin
+        ? "전체 직원 관리 모드"
+        : `${curEmp.name}님 본인 명세서`;
+
+      renderAll();
+    }
+
+    function doLogout() {
+      session = null;
+      document.getElementById("appScreen").style.display = "none";
+      document.getElementById("loginScreen").style.display = "flex";
+      populateLoginEmpSelect();
+      document.getElementById("loginPassword").value = "";
+    }
+
+    // 직원 추가 팝업
+    function openAddEmpModal() {
+      document.getElementById("newEmpName").value = "";
+      document.getElementById("newEmpType").value = "monthly";
+      document.getElementById("newEmpHire").value = "";
+      document.getElementById("newEmpWage").value = 10700;
+      document.getElementById("newEmpLeave").value = 15;
+      document.getElementById("newEmpFamily").value = 1;
+      document.getElementById("newEmpChild").value = 0;
+      document.getElementById("newEmpPin").value = "0000";
+      document.getElementById("addEmpModal").classList.add("open");
+      document.getElementById("newEmpName").focus();
+    }
+
+    function closeAddEmpModal() {
+      document.getElementById("addEmpModal").classList.remove("open");
+    }
+
+    async function saveNewEmployee() {
+      if (!session || session.role !== "admin") return;
+      const name = document.getElementById("newEmpName").value.trim();
+      if (!name) {
+        alert("직원 성함을 입력하세요.");
+        return;
+      }
+      const id = "emp_" + Date.now();
+      dbData.employees.push({
+        id,
+        name,
+        empType: document.getElementById("newEmpType").value || "monthly",
+        pin: document.getElementById("newEmpPin").value.trim() || "0000",
+        hireDate: document.getElementById("newEmpHire").value || "",
+        hourlyWage: Number(document.getElementById("newEmpWage").value) || 0,
+        totalLeave: Number(document.getElementById("newEmpLeave").value) || 0,
+        familyCount: Number(document.getElementById("newEmpFamily").value) || 1,
+        childCount: Number(document.getElementById("newEmpChild").value) || 0,
+        monthly: {}
+      });
+      await saveData(dbData);
+      populateEmployeeSelect(id);
+      closeAddEmpModal();
+      renderAll();
+      alert(`${name} 직원이 추가되었습니다.`);
+    }
+
+    // 비밀번호 변경 팝업
+    function openPwModal() {
+      document.getElementById("newAdminPw1").value = "";
+      document.getElementById("newAdminPw2").value = "";
+      document.getElementById("pwError").textContent = "";
+      document.getElementById("pwModal").classList.add("open");
+      document.getElementById("newAdminPw1").focus();
+    }
+
+    function closePwModal() {
+      document.getElementById("pwModal").classList.remove("open");
+    }
+
+    async function saveAdminPassword() {
+      const pw1 = document.getElementById("newAdminPw1").value.trim();
+      const pw2 = document.getElementById("newAdminPw2").value.trim();
+      const errEl = document.getElementById("pwError");
+
+      if (!pw1) {
+        errEl.textContent = "새 비밀번호를 입력해 주세요.";
+        return;
+      }
+      if (pw1 !== pw2) {
+        errEl.textContent = "두 비밀번호가 일치하지 않습니다.";
+        return;
+      }
+
+      dbData.adminPassword = pw1;
+      await saveData(dbData);
+      closePwModal();
+      alert("사장님 비밀번호가 변경되었습니다.");
+    }
+
+    function getMonthKey() {
+      return document.getElementById("monthInput").value || "2026-12";
+    }
+
+    function getSelectedEmployee() {
+      if (session && session.role === "employee") {
+        return dbData.employees.find(e => e.id === session.empId) || dbData.employees[0];
+      }
+      const id = document.getElementById("empSelect").value;
+      return dbData.employees.find(e => e.id === id) || dbData.employees[0];
+    }
+
+    function getMonthRecord(emp, monthKey) {
+      if (!emp.monthly) emp.monthly = {};
+      if (!emp.monthly[monthKey]) {
+        emp.monthly[monthKey] = {
+          days: {},
+          basePay: 0, positionPay: 0, etcPay: 0,
+          juhyuHours: 0, juhyuPay: 0,
+          pension: 0, health: 0, care: 0,
+          incomeTax: 0, localTax: 0, empIns: 0, agriTax: 0,
+          note: ""
+        };
+      }
+      return emp.monthly[monthKey];
+    }
+
+    function getYearlyLeaveStats(emp, year) {
+      let usedLeave = 0;
+      let unpaidCount = 0;
+      if (emp.monthly) {
+        Object.keys(emp.monthly).forEach(mk => {
+          if (mk.startsWith(`${year}-`)) {
+            const days = emp.monthly[mk].days || {};
+            Object.values(days).forEach(v => {
+              if (v === "leave") usedLeave++;
+              if (v === "unpaid") unpaidCount++;
+            });
+          }
+        });
+      }
+      const total = Number(emp.totalLeave) || 0;
+      return { total, usedLeave, remaining: Math.max(0, total - usedLeave), unpaidCount };
+    }
+
+    function fmt(num) {
+      const n = Number(num) || 0;
+      return n === 0 ? "" : n.toLocaleString("ko-KR");
+    }
+
+    function fmtZero(num) {
+      return (Number(num) || 0).toLocaleString("ko-KR");
+    }
+
+    function populateEmployeeSelect(selectedId) {
+      const sel = document.getElementById("empSelect");
+      if (!sel) return;
+      sel.innerHTML = "";
+      dbData.employees.forEach(e => {
+        const opt = document.createElement("option");
+        opt.value = e.id;
+        opt.textContent = e.name + (e.empType === "hourly" ? " (시급·알바)" : "");
+        if (e.id === selectedId) opt.selected = true;
+        sel.appendChild(opt);
+      });
+    }
+
+    // 날짜 클릭 모달
+    function openDayModal(day) {
+      const [yyyy, mm] = getMonthKey().split("-");
+      const info = getDayInfo(yyyy, mm, day);
+      if (!info.valid) return;
+
+      const stdHours = getStandardDailyHours(yyyy);
+      selectedModalDay = String(day);
+      const emp = getSelectedEmployee();
+      const rec = getMonthRecord(emp, getMonthKey());
+      const cur = rec.days[selectedModalDay];
+
+      document.getElementById("modalTitle").textContent = `${Number(mm)}월 ${day}일 (${info.dayName}) 근태 입력`;
+      const subEl = document.getElementById("modalSub");
+      if (info.isHoliday) {
+        subEl.style.color = "#dc2626";
+        subEl.textContent = info.holidayName ? `${info.holidayName} — 휴일근무 1.5배 적용` : `주말 — 휴일근무 1.5배 적용`;
+      } else {
+        subEl.style.color = "#2563eb";
+        subEl.textContent = `평일 (기본 ${stdHours}h) — 추가 연장근로(1.5배) 입력`;
+      }
+
+      if (cur === "leave" || cur === "unpaid") {
+        document.getElementById("modalWorkType").value = "leave";
+        document.getElementById("modalOtHours").value = 0;
+      } else {
+        document.getElementById("modalWorkType").value = "work";
+        document.getElementById("modalOtHours").value = typeof cur === "number" ? cur : 0;
+      }
+
+      toggleModalType();
+      document.getElementById("dayModal").classList.add("open");
+    }
+
+    function closeDayModal() {
+      document.getElementById("dayModal").classList.remove("open");
+      selectedModalDay = null;
+    }
+
+    function toggleModalType() {
+      const type = document.getElementById("modalWorkType").value;
+      document.getElementById("modalHoursLabel").style.display = type === "work" ? "flex" : "none";
+    }
+
+    async function saveModalDay() {
+      if (!selectedModalDay) return;
+      const emp = getSelectedEmployee();
+      const monthKey = getMonthKey();
+      const [yyyy, mm] = monthKey.split("-");
+      const rec = getMonthRecord(emp, monthKey);
+      const type = document.getElementById("modalWorkType").value;
+
+      if (type === "leave") {
+        const prev = rec.days[selectedModalDay];
+        const stats = getYearlyLeaveStats(emp, yyyy);
+        if (prev !== "leave") {
+          if (stats.remaining <= 0) {
+            alert(`⚠️ ${yyyy}년 연차(${stats.total}개)를 모두 소진했습니다.\n${Number(mm)}월 ${selectedModalDay}일은 [무급휴가]로 처리됩니다.`);
+            rec.days[selectedModalDay] = "unpaid";
+          } else {
+            rec.days[selectedModalDay] = "leave";
+          }
+        }
+      } else {
+        const hours = Number(document.getElementById("modalOtHours").value) || 0;
+        if (hours > 0) rec.days[selectedModalDay] = hours;
+        else delete rec.days[selectedModalDay];
+      }
+
+      await saveData(dbData);
+      closeDayModal();
+      renderAll();
+    }
+
+    async function deleteModalDay() {
+      if (!selectedModalDay) return;
+      const emp = getSelectedEmployee();
+      const rec = getMonthRecord(emp, getMonthKey());
+      delete rec.days[selectedModalDay];
+      await saveData(dbData);
+      closeDayModal();
+      renderAll();
+    }
+
+    async function deleteEmployee() {
+      if (!session || session.role !== "admin") return;
+      if (dbData.employees.length <= 1) {
+        alert("최소 1명의 직원은 유지해야 합니다.");
+        return;
+      }
+      const emp = getSelectedEmployee();
+      if (!confirm(`${emp.name} 직원을 삭제할까요?`)) return;
+      dbData.employees = dbData.employees.filter(e => e.id !== emp.id);
+      await saveData(dbData);
+      populateEmployeeSelect(dbData.employees[0].id);
+      renderAll();
+    }
+
+    async function saveAdminConfig() {
+      if (!session || session.role !== "admin") return;
+      const emp = getSelectedEmployee();
+      if (!emp) return;
+      emp.pin = document.getElementById("cfgEmpPin").value.trim() || "0000";
+      emp.empType = document.getElementById("cfgEmpType").value || "monthly";
+      emp.hireDate = document.getElementById("cfgHireDate").value;
+      emp.hourlyWage = Number(document.getElementById("cfgHourlyWage").value) || 0;
+      emp.totalLeave = Number(document.getElementById("cfgTotalLeave").value) || 0;
+      emp.familyCount = Number(document.getElementById("cfgFamilyCount").value) || 1;
+      emp.childCount = Number(document.getElementById("cfgChildCount").value) || 0;
+      const rec = getMonthRecord(emp, getMonthKey());
+      rec.basePay = Number(document.getElementById("cfgBasePay").value) || 0;
+      rec.positionPay = Number(document.getElementById("cfgPositionPay").value) || 0;
+      rec.etcPay = Number(document.getElementById("cfgEtcPay").value) || 0;
+      rec.juhyuHours = Number(document.getElementById("cfgJuhyuHours").value) || 0;
+      rec.juhyuPay = Number(document.getElementById("cfgJuhyuPay").value) || 0;
+      rec.pension = Number(document.getElementById("cfgPension").value) || 0;
+      rec.health = Number(document.getElementById("cfgHealth").value) || 0;
+      rec.care = Number(document.getElementById("cfgCare").value) || 0;
+      rec.incomeTax = Number(document.getElementById("cfgIncomeTax").value) || 0;
+      rec.localTax = Number(document.getElementById("cfgLocalTax").value) || 0;
+      rec.empIns = Number(document.getElementById("cfgEmpIns").value) || 0;
+      rec.agriTax = Number(document.getElementById("cfgAgriTax").value) || 0;
+      rec.note = document.getElementById("cfgNote").value;
+      await saveData(dbData);
+      populateEmployeeSelect(emp.id);
+      renderAll();
+      alert("저장되었습니다.");
+    }
+
+    function fillAdminInputs(emp, rec, yyyy, mm) {
+      document.getElementById("cfgEmpPin").value = emp.pin || "0000";
+      document.getElementById("cfgEmpType").value = emp.empType || "monthly";
+      document.getElementById("cfgHireDate").value = emp.hireDate || "";
+      document.getElementById("cfgHourlyWage").value = emp.hourlyWage || 0;
+      document.getElementById("cfgTotalLeave").value = emp.totalLeave ?? 15;
+      document.getElementById("cfgFamilyCount").value = emp.familyCount || 1;
+      document.getElementById("cfgChildCount").value = emp.childCount || 0;
+      document.getElementById("cfgBasePay").value = rec.basePay || 0;
+      document.getElementById("cfgPositionPay").value = rec.positionPay || 0;
+      document.getElementById("cfgEtcPay").value = rec.etcPay || 0;
+      document.getElementById("cfgJuhyuHours").value = rec.juhyuHours || 0;
+      document.getElementById("cfgJuhyuPay").value = rec.juhyuPay || 0;
+      document.getElementById("cfgPension").value = rec.pension || 0;
+      document.getElementById("cfgHealth").value = rec.health || 0;
+      document.getElementById("cfgCare").value = rec.care || 0;
+      document.getElementById("cfgIncomeTax").value = rec.incomeTax || 0;
+      document.getElementById("cfgLocalTax").value = rec.localTax || 0;
+      document.getElementById("cfgEmpIns").value = rec.empIns || 0;
+      document.getElementById("cfgAgriTax").value = rec.agriTax || 0;
+      document.getElementById("cfgNote").value = rec.note || "";
+
+      const rates = getRatesForYear(yyyy);
+      document.getElementById("calcInsBtn").textContent = `${rates.year}년 4대보험·세금 자동계산`;
+      document.getElementById("insRateGuide").innerHTML =
+        `※ <b>${rates.year}년 기준 근로자 부담:</b> 국민연금 ${(rates.pensionRate * 100).toFixed(2)}% · 건강보험 ${(rates.healthRate * 100).toFixed(3)}% · 장기요양 · 고용보험 ${(rates.empInsRate * 100).toFixed(1)}% + <b>국세청 2026년 3월 개정 간이세액표(소득세·지방소득세 10%)</b> 자동 계산.`;
+
+      const acc = calcAccumulatedWork(emp, rec, yyyy, mm);
+      const typeText = emp.empType === "hourly" ? "시급·알바(주휴별도)" : "월급제(주휴포함)";
+      const cutoffText = acc.cutoff > 0 ? `1일~${acc.cutoff}일 누적 기본 ${acc.regularHours}h + 연장 ${acc.otHours}h` : "아직 근무 전";
+      document.getElementById("hourlyPreview").textContent =
+        `[${typeText}] ${cutoffText} | 통상시급: ${fmtZero(emp.hourlyWage)}원 (연장·휴일 1시간당 ${fmtZero(Math.round((emp.hourlyWage || 0) * 1.5))}원)`;
+
+      const stats = getYearlyLeaveStats(emp, yyyy);
+      document.getElementById("leaveStatus").textContent =
+        `연차 ${stats.usedLeave}/${stats.total} (잔여 ${stats.remaining}개, 무급 ${stats.unpaidCount}일)`;
+    }
+
+    function renderSheet() {
+      const emp = getSelectedEmployee();
+      if (!emp) return;
+      const monthKey = getMonthKey();
+      const [yyyy, mm] = monthKey.split("-");
+      const rec = getMonthRecord(emp, monthKey);
+      const wage = Number(emp.hourlyWage) || 0;
+      const stdHours = getStandardDailyHours(yyyy);
+      const stats = getYearlyLeaveStats(emp, yyyy);
+      const acc = calcAccumulatedWork(emp, rec, yyyy, mm);
+
+      const now = new Date();
+      const isCurrentMonth = now.getFullYear() === Number(yyyy) && (now.getMonth() + 1) === Number(mm);
+      const todayDate = now.getDate();
+
+      document.getElementById("outHireDate").textContent = emp.hireDate || "";
+      document.getElementById("outLeaveSummary").textContent =
+        acc.cutoff > 0
+          ? `누적 기본 ${acc.regularHours}h / 연장 ${acc.otHours}h (${Number(mm)}/1~${Math.min(acc.cutoff, 31)}) | 연차 ${stats.usedLeave}/${stats.total}`
+          : `평일 기본 ${stdHours}h 기준 | 연차 ${stats.usedLeave}/${stats.total}`;
+      document.getElementById("outName").textContent = emp.name || "";
+      document.getElementById("outYear").textContent = `${yyyy}년`;
+      document.getElementById("outMonth").textContent = `${Number(mm)}월`;
+
+      const inputBasePay = Number(rec.basePay) || 0;
+      const basePayDisplay = inputBasePay > 0 ? inputBasePay : acc.regularPay;
+      const baseLabel = inputBasePay > 0 ? "기본급" : `기본급(누적 ${acc.regularHours}h)`;
+
+      const etcTotal = (Number(rec.etcPay) || 0) + (Number(rec.juhyuPay) || 0);
+      const etcLabel = (Number(rec.juhyuPay) || 0) > 0 ? "기타수당(주휴포함)" : "기타수당";
+
+      const payTotal = basePayDisplay + acc.otPay + (Number(rec.positionPay) || 0) + etcTotal;
+      const dedTotal =
+        (Number(rec.pension) || 0) +
+        (Number(rec.health) || 0) +
+        (Number(rec.care) || 0) +
+        (Number(rec.incomeTax) || 0) +
+        (Number(rec.localTax) || 0) +
+        (Number(rec.empIns) || 0) +
+        (Number(rec.agriTax) || 0);
+      const netPay = payTotal - dedTotal;
+
+      const rightCells = {
+        1: `<td class="item-label">${baseLabel}</td><td class="right">${fmt(basePayDisplay)}</td>`,
+        2: `<td class="item-label">연장근로</td><td class="right">${fmt(acc.otPay)}</td>`,
+        3: `<td class="item-label">직책수당</td><td class="right">${fmt(rec.positionPay)}</td>`,
+        4: `<td class="item-label">${etcLabel}</td><td class="right">${fmt(etcTotal)}</td>`,
+        5: `<td class="item-label bold">합계</td><td class="right bold">${fmtZero(payTotal)}</td>`,
+        6: `<td colspan="2" class="section-head">공제내역</td>`,
+        7: `<td class="item-label">국민연금</td><td class="right">${fmt(rec.pension)}</td>`,
+        8: `<td class="item-label">건강보험</td><td class="right">${fmt(rec.health)}</td>`,
+        9: `<td class="item-label">장기요양보험</td><td class="right">${fmt(rec.care)}</td>`,
+        10: `<td class="item-label">소득세</td><td class="right">${fmt(rec.incomeTax)}</td>`,
+        11: `<td class="item-label">지방소득세</td><td class="right">${fmt(rec.localTax)}</td>`,
+        12: `<td class="item-label">고용보험</td><td class="right">${fmt(rec.empIns)}</td>`,
+        13: `<td class="item-label">농특세</td><td class="right">${fmt(rec.agriTax)}</td>`,
+        14: `<td class="item-label bold">합계</td><td class="right bold">${fmtZero(dedTotal)}</td>`,
+        15: `<td class="item-label bold">차인지급액</td><td class="right bold">${fmtZero(netPay)}</td>`,
+        16: `<td colspan="2" class="section-head">비고란</td>`,
+        17: `<td colspan="2" rowspan="15" class="note-cell">${rec.note || ""}</td>`
+      };
+
+      const tbody = document.getElementById("sheetBody");
+      tbody.innerHTML = "";
+      for (let d = 1; d <= 31; d++) {
+        const info = getDayInfo(yyyy, mm, d);
+        const val = info.valid ? rec.days[String(d)] : null;
+        const isPastOrToday = d <= acc.cutoff;
+        let otCol = "";
+        let amtCol = "";
+
+        if (info.valid) {
+          if (val === "leave") {
+            otCol = `<span class="leave-badge">연차</span>`;
+          } else if (val === "unpaid") {
+            otCol = `<span class="unpaid-badge">무급휴가</span>`;
+          } else if (info.isHoliday) {
+            if (typeof val === "number" && val > 0) {
+              otCol = `<span class="ot-tag">+${val}</span>`;
+              amtCol = fmtZero(Math.round(val * wage * 1.5));
+            }
+          } else {
+            if (isPastOrToday) {
+              if (typeof val === "number" && val > 0) {
+                otCol = `${stdHours}<span class="ot-tag">+${val}</span>`;
+                amtCol = fmtZero(Math.round(val * wage * 1.5));
+              } else {
+                otCol = `${stdHours}`;
+              }
+            } else {
+              if (typeof val === "number" && val > 0) {
+                otCol = `<span class="ot-tag">+${val}</span>`;
+                amtCol = fmtZero(Math.round(val * wage * 1.5));
+              }
+            }
+          }
+        }
+
+        const holClass = info.valid && info.isHoliday ? "holiday-text" : "";
+        const bgClass = info.valid && info.isHoliday ? "holiday-row-bg" : "";
+        const clickClass = info.valid ? "clickable-day" : "";
+        const clickAttr = info.valid ? `onclick="openDayModal(${d})"` : "";
+        const titleAttr = info.holidayName ? `title="${info.holidayName}"` : "";
+        const dot = (isCurrentMonth && d === todayDate) ? `<span class="today-dot" title="오늘"></span>` : "";
+        const dayText = info.valid
+          ? `${d}<span class="day-sub">(${info.dayName})</span>${dot}`
+          : `${d}`;
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="center ${holClass} ${bgClass} ${clickClass}" ${clickAttr} ${titleAttr}>${dayText}</td>
+          <td class="center ${holClass} ${bgClass} ${clickClass}" ${clickAttr}>${otCol}</td>
+          <td class="right ${holClass} ${bgClass} ${clickClass}" ${clickAttr}>${amtCol}</td>
+          ${rightCells[d] || ""}
+        `;
+        tbody.appendChild(tr);
+      }
+    }
+
+    function renderAll() {
+      const emp = getSelectedEmployee();
+      if (!emp) return;
+      const monthKey = getMonthKey();
+      const [yyyy, mm] = monthKey.split("-");
+      const rec = getMonthRecord(emp, monthKey);
+      fillAdminInputs(emp, rec, yyyy, mm);
+      renderSheet();
+    }
+
+    (function init() {
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, "0");
+      document.getElementById("monthInput").value = `${yyyy}-${mm}`;
+      initFirebase();
+    })();
+  </script>
+</body>
+</html>
