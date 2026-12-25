@@ -155,8 +155,8 @@
     .bold { font-weight: 700; }
     .holiday-text { color: #dc2626 !important; font-weight: 700; }
     .holiday-row-bg { background: #fef2f2; }
-    .clickable-day { cursor: pointer; transition: background 0.15s; }
-    .clickable-day:hover { background: #dbeafe !important; }
+    .clickable-day, .clickable-cell { cursor: pointer; transition: background 0.15s; }
+    .clickable-day:hover, .clickable-cell:hover { background: #dbeafe !important; }
     .leave-badge { color: #059669; font-weight: 700; font-size: 8.5pt; }
     .unpaid-badge { color: #dc2626; font-weight: 700; font-size: 8pt; }
     .ot-tag { color: #2563eb; font-weight: 700; margin-left: 2px; font-size: 8.5pt; }
@@ -171,7 +171,7 @@
     }
     .section-head { background: #e5e7eb; font-weight: 700; text-align: center; letter-spacing: 2px; }
     .item-label { background: #f3f4f6; text-align: center; }
-    .note-cell { vertical-align: top !important; padding: 8px !important; text-align: left; white-space: pre-wrap; font-size: 9.5pt; }
+    .note-cell { vertical-align: top !important; padding: 8px !important; text-align: left; white-space: pre-wrap; font-size: 9pt; }
     .day-sub { font-size: 7pt; margin-left: 2px; font-weight: 400; }
 
     /* 공통 모달 */
@@ -197,7 +197,7 @@
     .modal-title { font-size: 16px; font-weight: 700; margin: 0 0 8px 0; }
     .modal-sub { font-size: 13px; margin: 0 0 14px 0; font-weight: 600; }
     .modal-box label { margin-bottom: 10px; }
-    .modal-box input, .modal-box select { width: 100%; }
+    .modal-box input, .modal-box select, .modal-box textarea { width: 100%; }
     .modal-actions { display: flex; gap: 8px; margin-top: 16px; justify-content: flex-end; }
     .pw-error { color: #dc2626; font-size: 12.5px; margin: 4px 0 0 0; min-height: 18px; }
 
@@ -265,7 +265,7 @@
       </div>
 
       <div class="guide-bar">
-        <span>💡 아래 표에서 <b>날짜 칸을 클릭</b>하면 연장·휴일근무 시간 및 연차 입력창이 열립니다.</span>
+        <span>💡 아래 표에서 <b>날짜 칸</b> 또는 <b>급여·공제·비고 칸을 클릭</b>하면 바로 입력·수정창이 열립니다.</span>
         <span id="leaveStatus" style="font-weight: 700;"></span>
       </div>
       <div id="hourlyPreview" style="font-size: 12.5px; color: #4b5563; margin-top: 6px;"></div>
@@ -310,6 +310,10 @@
         <label>지방소득세 <input type="number" id="cfgLocalTax" /></label>
         <label>고용보험 <input type="number" id="cfgEmpIns" /></label>
         <label>농특세 <input type="number" id="cfgAgriTax" /></label>
+        <label>연말정산소득세 <input type="number" id="cfgYearEndIncomeTax" /></label>
+        <label>연말정산지방소득세 <input type="number" id="cfgYearEndLocalTax" /></label>
+        <label>기타상여금(비고) <input type="number" id="cfgEtcBonus" /></label>
+        <label>교통비(비고) <input type="number" id="cfgTransportPay" /></label>
       </div>
 
       <!-- 주휴수당 별도 계산 박스 (비정규직·시급제용) -->
@@ -327,8 +331,8 @@
       </div>
 
       <div style="margin-top: 10px;">
-        <label>비고란
-          <textarea id="cfgNote" rows="3" placeholder="비고 내용을 입력하세요."></textarea>
+        <label>기타 비고 메모
+          <textarea id="cfgNote" rows="2" placeholder="기타 메모 내용을 입력하세요."></textarea>
         </label>
       </div>
       <div class="row" style="margin-top: 10px;">
@@ -345,7 +349,7 @@
         <div class="sheet-title">근태기록 및 급여명세서</div>
         <div class="hire-row">
           <div>입사일 <span id="outHireDate" class="bold"></span></div>
-          <div id="outLeaveSummary" style="font-size: 9pt; color: #374151;"></div>
+          <div>시급 <span id="outHourlyWage" class="bold"></span></div>
         </div>
 
         <table class="form-table">
@@ -353,8 +357,8 @@
             <col style="width: 11%;" />
             <col style="width: 11%;" />
             <col style="width: 15%;" />
-            <col style="width: 23%;" />
-            <col style="width: 40%;" />
+            <col style="width: 25%;" />
+            <col style="width: 38%;" />
           </colgroup>
           <thead>
             <tr class="header-box">
@@ -373,6 +377,7 @@
           </thead>
           <tbody id="sheetBody"></tbody>
         </table>
+        <div id="outLeaveSummary" style="font-size: 8.5pt; color: #4b5563; margin-top: 6px; text-align: right;"></div>
       </div>
     </div>
   </div>
@@ -402,7 +407,25 @@
     </div>
   </div>
 
-  <!-- 2. 직원 추가 팝업 모달 -->
+  <!-- 2. 명세서 셀 직접 클릭 수정 모달 (사장님 전용) -->
+  <div id="cellModal" class="modal-backdrop no-print" onclick="if(event.target === this) closeCellModal()">
+    <div class="modal-box">
+      <h3 id="cellModalTitle" class="modal-title">항목 수정</h3>
+      <p id="cellModalDesc" class="modal-sub" style="color: #4b5563; font-weight: 400;"></p>
+      <label id="cellNumLabel">금액 (원)
+        <input type="number" id="cellNumInput" onkeydown="if(event.key==='Enter') saveCellModal()" />
+      </label>
+      <label id="cellTextLabel" style="display: none;">메모 내용
+        <textarea id="cellTextInput" rows="4"></textarea>
+      </label>
+      <div class="modal-actions">
+        <button class="secondary" onclick="closeCellModal()">취소</button>
+        <button onclick="saveCellModal()">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. 직원 추가 팝업 모달 -->
   <div id="addEmpModal" class="modal-backdrop no-print" onclick="if(event.target === this) closeAddEmpModal()">
     <div class="modal-box">
       <h3 class="modal-title">직원 추가</h3>
@@ -426,7 +449,7 @@
     </div>
   </div>
 
-  <!-- 3. 관리자 비밀번호 변경 팝업 모달 -->
+  <!-- 4. 관리자 비밀번호 변경 팝업 모달 -->
   <div id="pwModal" class="modal-backdrop no-print" onclick="if(event.target === this) closePwModal()">
     <div class="modal-box">
       <h3 class="modal-title">사장님 비밀번호 변경</h3>
@@ -463,15 +486,15 @@
     // 연도별 4대보험 근로자 부담 요율표
     const INSURANCE_RATES = {
       2026: {
-        pensionRate: 0.0475, // 국민연금 9.5%의 절반
+        pensionRate: 0.0475,
         pensionMin: 410000,
         pensionMax: 6590000,
-        healthRate: 0.03595, // 건강보험 7.19%의 절반
-        careRatio: 0.009448 / 0.0719, // 장기요양보험
-        empInsRate: 0.009 // 고용보험 1.8%의 절반
+        healthRate: 0.03595,
+        careRatio: 0.009448 / 0.0719,
+        empInsRate: 0.009
       },
       2027: {
-        pensionRate: 0.05,   // 국민연금 10.0%의 절반 (2027년 법정 인상)
+        pensionRate: 0.05,
         pensionMin: 410000,
         pensionMax: 6590000,
         healthRate: 0.03595,
@@ -494,7 +517,6 @@
       const annual = monthlyTaxable * 12;
       if (annual <= 0) return 0;
 
-      // 1) 근로소득공제
       let earnedDed = 0;
       if (annual <= 5000000) earnedDed = annual * 0.7;
       else if (annual <= 15000000) earnedDed = 3500000 + (annual - 5000000) * 0.4;
@@ -502,13 +524,9 @@
       else if (annual <= 100000000) earnedDed = 12000000 + (annual - 45000000) * 0.05;
       else earnedDed = 14750000 + (annual - 100000000) * 0.02;
 
-      // 2) 인적공제 (1인당 150만원)
       const personalDed = fam * 1500000;
-
-      // 3) 연금보험료공제 (연간)
       const pensionDed = (Number(monthlyPension) || 0) * 12;
 
-      // 4) 특별소득공제 (간이세액표 표준 근사 산식)
       let specialDed = 0;
       if (annual <= 30000000) {
         if (fam === 1) specialDed = 3100000 + annual * 0.04;
@@ -528,10 +546,8 @@
         else specialDed = 5000000 + annual * 0.03;
       }
 
-      // 5) 과세표준
       const taxBase = Math.max(0, annual - earnedDed - personalDed - pensionDed - specialDed);
 
-      // 6) 산출세액 (2026년 기본세율표)
       let calcTax = 0;
       if (taxBase <= 14000000) calcTax = taxBase * 0.06;
       else if (taxBase <= 50000000) calcTax = taxBase * 0.15 - 1260000;
@@ -542,12 +558,10 @@
       else if (taxBase <= 1000000000) calcTax = taxBase * 0.42 - 35940000;
       else calcTax = taxBase * 0.45 - 65940000;
 
-      // 7) 근로소득세액공제
       let taxCredit = 0;
       if (calcTax <= 1300000) taxCredit = calcTax * 0.55;
       else taxCredit = 715000 + (calcTax - 1300000) * 0.3;
 
-      // 근로소득세액공제 한도
       let creditLimit = 740000;
       if (annual <= 33000000) creditLimit = 740000;
       else if (annual <= 70000000) creditLimit = Math.max(660000, 740000 - (annual - 33000000) * 0.008);
@@ -556,7 +570,6 @@
 
       let monthlyTax = Math.max(0, (calcTax - taxCredit) / 12);
 
-      // 8) 2026년 3월 개정 자녀세액공제 (8~20세)
       let childCredit = 0;
       if (children === 1) childCredit = 20830;
       else if (children === 2) childCredit = 45830;
@@ -571,6 +584,7 @@
     let loginRole = "employee";
     let session = null;
     let selectedModalDay = null;
+    let selectedCellField = null;
 
     const KR_FIXED_HOLIDAYS = {
       "01-01": "신정", "03-01": "삼일절", "05-05": "어린이날",
@@ -758,6 +772,72 @@
       return Math.floor(val / 10) * 10;
     }
 
+    // 명세서 셀 직접 클릭 수정 (사장님 전용)
+    const CELL_LABELS = {
+      basePay: { title: "기본급", desc: "0으로 두면 월초(1일)~오늘 누적 근무시간 × 시급으로 자동 계산됩니다.", type: "number" },
+      positionPay: { title: "직책수당", desc: "지급할 직책수당 금액을 입력하세요.", type: "number" },
+      etcPay: { title: "기타수당", desc: "지급할 기타수당 금액을 입력하세요. (주휴수당과 합산 표시)", type: "number" },
+      pension: { title: "국민연금", desc: "공제할 국민연금 금액을 입력하세요.", type: "number" },
+      health: { title: "건강보험", desc: "공제할 건강보험 금액을 입력하세요.", type: "number" },
+      care: { title: "장기요양보험", desc: "공제할 장기요양보험 금액을 입력하세요.", type: "number" },
+      incomeTax: { title: "소득세", desc: "공제할 소득세 금액을 입력하세요.", type: "number" },
+      localTax: { title: "지방소득세", desc: "공제할 지방소득세 금액을 입력하세요.", type: "number" },
+      empIns: { title: "고용보험", desc: "공제할 고용보험 금액을 입력하세요.", type: "number" },
+      agriTax: { title: "농특세", desc: "공제할 농특세 금액을 입력하세요.", type: "number" },
+      yearEndIncomeTax: { title: "연말정산소득세", desc: "공제/환급할 연말정산소득세를 입력하세요. (환급 시 - 입력)", type: "number" },
+      yearEndLocalTax: { title: "연말정산지방소득세", desc: "공제/환급할 연말정산지방소득세를 입력하세요. (환급 시 - 입력)", type: "number" },
+      etcBonus: { title: "기타상여금 (비고)", desc: "비고란에 표시할 기타상여금 금액을 입력하세요.", type: "number" },
+      transportPay: { title: "교통비 (비고)", desc: "비고란에 표시할 교통비 금액을 입력하세요.", type: "number" },
+      note: { title: "기타 비고 메모", desc: "명세서 하단 비고란에 표시할 메모를 입력하세요.", type: "text" }
+    };
+
+    function openCellModal(field) {
+      if (!session || session.role !== "admin") return;
+      const meta = CELL_LABELS[field];
+      if (!meta) return;
+
+      selectedCellField = field;
+      const emp = getSelectedEmployee();
+      const rec = getMonthRecord(emp, getMonthKey());
+
+      document.getElementById("cellModalTitle").textContent = `${meta.title} 수정`;
+      document.getElementById("cellModalDesc").textContent = meta.desc;
+
+      if (meta.type === "text") {
+        document.getElementById("cellNumLabel").style.display = "none";
+        document.getElementById("cellTextLabel").style.display = "flex";
+        document.getElementById("cellTextInput").value = rec[field] || "";
+        setTimeout(() => document.getElementById("cellTextInput").focus(), 50);
+      } else {
+        document.getElementById("cellNumLabel").style.display = "flex";
+        document.getElementById("cellTextLabel").style.display = "none";
+        document.getElementById("cellNumInput").value = rec[field] || 0;
+        setTimeout(() => document.getElementById("cellNumInput").select(), 50);
+      }
+      document.getElementById("cellModal").classList.add("open");
+    }
+
+    function closeCellModal() {
+      document.getElementById("cellModal").classList.remove("open");
+      selectedCellField = null;
+    }
+
+    async function saveCellModal() {
+      if (!selectedCellField || !session || session.role !== "admin") return;
+      const emp = getSelectedEmployee();
+      const rec = getMonthRecord(emp, getMonthKey());
+      const meta = CELL_LABELS[selectedCellField];
+
+      if (meta.type === "text") {
+        rec[selectedCellField] = document.getElementById("cellTextInput").value;
+      } else {
+        rec[selectedCellField] = Number(document.getElementById("cellNumInput").value) || 0;
+      }
+      await saveData(dbData);
+      closeCellModal();
+      renderAll();
+    }
+
     // 주휴수당 별도 자동계산 (비정규직/시급제)
     function autoCalcJuhyu() {
       const wage = Number(document.getElementById("cfgHourlyWage").value) || 0;
@@ -798,7 +878,6 @@
         return;
       }
 
-      // 4대보험 계산
       let pensionBase = Math.floor(grossPay / 1000) * 1000;
       if (pensionBase < rates.pensionMin) pensionBase = rates.pensionMin;
       if (pensionBase > rates.pensionMax) pensionBase = rates.pensionMax;
@@ -807,7 +886,6 @@
       const care = floor10(health * rates.careRatio);
       const empIns = floor10(grossPay * rates.empInsRate);
 
-      // 최신 법률기준(2026년 3월 시행) 소득세 및 지방소득세(10%) 계산
       const familyCount = Number(document.getElementById("cfgFamilyCount").value) || 1;
       const childCount = Number(document.getElementById("cfgChildCount").value) || 0;
       const incomeTax = calcMonthlyIncomeTax(grossPay, familyCount, childCount, pension);
@@ -1005,6 +1083,8 @@
           juhyuHours: 0, juhyuPay: 0,
           pension: 0, health: 0, care: 0,
           incomeTax: 0, localTax: 0, empIns: 0, agriTax: 0,
+          yearEndIncomeTax: 0, yearEndLocalTax: 0,
+          etcBonus: 0, transportPay: 0,
           note: ""
         };
       }
@@ -1173,6 +1253,10 @@
       rec.localTax = Number(document.getElementById("cfgLocalTax").value) || 0;
       rec.empIns = Number(document.getElementById("cfgEmpIns").value) || 0;
       rec.agriTax = Number(document.getElementById("cfgAgriTax").value) || 0;
+      rec.yearEndIncomeTax = Number(document.getElementById("cfgYearEndIncomeTax").value) || 0;
+      rec.yearEndLocalTax = Number(document.getElementById("cfgYearEndLocalTax").value) || 0;
+      rec.etcBonus = Number(document.getElementById("cfgEtcBonus").value) || 0;
+      rec.transportPay = Number(document.getElementById("cfgTransportPay").value) || 0;
       rec.note = document.getElementById("cfgNote").value;
       await saveData(dbData);
       populateEmployeeSelect(emp.id);
@@ -1200,6 +1284,10 @@
       document.getElementById("cfgLocalTax").value = rec.localTax || 0;
       document.getElementById("cfgEmpIns").value = rec.empIns || 0;
       document.getElementById("cfgAgriTax").value = rec.agriTax || 0;
+      document.getElementById("cfgYearEndIncomeTax").value = rec.yearEndIncomeTax || 0;
+      document.getElementById("cfgYearEndLocalTax").value = rec.yearEndLocalTax || 0;
+      document.getElementById("cfgEtcBonus").value = rec.etcBonus || 0;
+      document.getElementById("cfgTransportPay").value = rec.transportPay || 0;
       document.getElementById("cfgNote").value = rec.note || "";
 
       const rates = getRatesForYear(yyyy);
@@ -1221,6 +1309,7 @@
     function renderSheet() {
       const emp = getSelectedEmployee();
       if (!emp) return;
+      const isAdmin = session && session.role === "admin";
       const monthKey = getMonthKey();
       const [yyyy, mm] = monthKey.split("-");
       const rec = getMonthRecord(emp, monthKey);
@@ -1234,6 +1323,7 @@
       const todayDate = now.getDate();
 
       document.getElementById("outHireDate").textContent = emp.hireDate || "";
+      document.getElementById("outHourlyWage").textContent = `${fmtZero(wage)}원`;
       document.getElementById("outLeaveSummary").textContent =
         acc.cutoff > 0
           ? `누적 기본 ${acc.regularHours}h / 연장 ${acc.otHours}h (${Number(mm)}/1~${Math.min(acc.cutoff, 31)}) | 연차 ${stats.usedLeave}/${stats.total}`
@@ -1257,27 +1347,40 @@
         (Number(rec.incomeTax) || 0) +
         (Number(rec.localTax) || 0) +
         (Number(rec.empIns) || 0) +
-        (Number(rec.agriTax) || 0);
+        (Number(rec.agriTax) || 0) +
+        (Number(rec.yearEndIncomeTax) || 0) +
+        (Number(rec.yearEndLocalTax) || 0);
       const netPay = payTotal - dedTotal;
 
+      const cellAttr = (field) => isAdmin
+        ? `class="right clickable-cell" onclick="openCellModal('${field}')" title="클릭하여 수정"`
+        : `class="right"`;
+      const noteAttr = isAdmin
+        ? `onclick="openCellModal('note')" title="클릭하여 수정"`
+        : ``;
+
       const rightCells = {
-        1: `<td class="item-label">${baseLabel}</td><td class="right">${fmt(basePayDisplay)}</td>`,
+        1: `<td class="item-label">${baseLabel}</td><td ${cellAttr('basePay')}>${fmt(basePayDisplay)}</td>`,
         2: `<td class="item-label">연장근로</td><td class="right">${fmt(acc.otPay)}</td>`,
-        3: `<td class="item-label">직책수당</td><td class="right">${fmt(rec.positionPay)}</td>`,
-        4: `<td class="item-label">${etcLabel}</td><td class="right">${fmt(etcTotal)}</td>`,
+        3: `<td class="item-label">직책수당</td><td ${cellAttr('positionPay')}>${fmt(rec.positionPay)}</td>`,
+        4: `<td class="item-label">${etcLabel}</td><td ${cellAttr('etcPay')}>${fmt(etcTotal)}</td>`,
         5: `<td class="item-label bold">합계</td><td class="right bold">${fmtZero(payTotal)}</td>`,
         6: `<td colspan="2" class="section-head">공제내역</td>`,
-        7: `<td class="item-label">국민연금</td><td class="right">${fmt(rec.pension)}</td>`,
-        8: `<td class="item-label">건강보험</td><td class="right">${fmt(rec.health)}</td>`,
-        9: `<td class="item-label">장기요양보험</td><td class="right">${fmt(rec.care)}</td>`,
-        10: `<td class="item-label">소득세</td><td class="right">${fmt(rec.incomeTax)}</td>`,
-        11: `<td class="item-label">지방소득세</td><td class="right">${fmt(rec.localTax)}</td>`,
-        12: `<td class="item-label">고용보험</td><td class="right">${fmt(rec.empIns)}</td>`,
-        13: `<td class="item-label">농특세</td><td class="right">${fmt(rec.agriTax)}</td>`,
-        14: `<td class="item-label bold">합계</td><td class="right bold">${fmtZero(dedTotal)}</td>`,
-        15: `<td class="item-label bold">차인지급액</td><td class="right bold">${fmtZero(netPay)}</td>`,
-        16: `<td colspan="2" class="section-head">비고란</td>`,
-        17: `<td colspan="2" rowspan="15" class="note-cell">${rec.note || ""}</td>`
+        7: `<td class="item-label">국민연금</td><td ${cellAttr('pension')}>${fmt(rec.pension)}</td>`,
+        8: `<td class="item-label">건강보험</td><td ${cellAttr('health')}>${fmt(rec.health)}</td>`,
+        9: `<td class="item-label">장기요양보험</td><td ${cellAttr('care')}>${fmt(rec.care)}</td>`,
+        10: `<td class="item-label">소득세</td><td ${cellAttr('incomeTax')}>${fmt(rec.incomeTax)}</td>`,
+        11: `<td class="item-label">지방소득세</td><td ${cellAttr('localTax')}>${fmt(rec.localTax)}</td>`,
+        12: `<td class="item-label">고용보험</td><td ${cellAttr('empIns')}>${fmt(rec.empIns)}</td>`,
+        13: `<td class="item-label">농특세</td><td ${cellAttr('agriTax')}>${fmt(rec.agriTax)}</td>`,
+        14: `<td class="item-label">연말정산소득세</td><td ${cellAttr('yearEndIncomeTax')}>${fmt(rec.yearEndIncomeTax)}</td>`,
+        15: `<td class="item-label">연말정산지방소득세</td><td ${cellAttr('yearEndLocalTax')}>${fmt(rec.yearEndLocalTax)}</td>`,
+        16: `<td class="item-label bold">합계</td><td class="right bold">${fmtZero(dedTotal)}</td>`,
+        17: `<td class="item-label bold">차인지급액</td><td class="right bold">${fmtZero(netPay)}</td>`,
+        18: `<td colspan="2" class="section-head">비고란</td>`,
+        19: `<td class="item-label">기타상여금</td><td ${cellAttr('etcBonus')}>${fmt(rec.etcBonus)}</td>`,
+        20: `<td class="item-label">교통비</td><td ${cellAttr('transportPay')}>${fmt(rec.transportPay)}</td>`,
+        21: `<td colspan="2" rowspan="11" class="note-cell ${isAdmin ? 'clickable-cell' : ''}" ${noteAttr}>${rec.note || ""}</td>`
       };
 
       const tbody = document.getElementById("sheetBody");
