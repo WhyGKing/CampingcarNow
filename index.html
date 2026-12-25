@@ -143,30 +143,54 @@
             .kpi-summary-grid { grid-template-columns: 1fr; }
         }
 
-        /* 메인 탭 */
+        /* 메인 탭 (시인성 강화) */
         .main-tab-nav {
             display: flex;
-            gap: 6px;
-            margin-bottom: 12px;
-            background: #e2e8f0;
-            padding: 4px;
-            border-radius: 8px;
+            gap: 8px;
+            margin-bottom: 14px;
+            background: #cbd5e1;
+            padding: 6px;
+            border-radius: 12px;
+            box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.12);
         }
         .main-tab-btn {
             flex: 1;
-            padding: 10px 8px;
-            border: none;
-            background: transparent;
-            border-radius: 6px;
-            font-size: 14px;
-            font-weight: 700;
-            color: #475569;
+            padding: 13px 10px;
+            border: 2px solid transparent;
+            background: rgba(255, 255, 255, 0.65);
+            border-radius: 9px;
+            font-size: 15px;
+            font-weight: 800;
+            color: #334155;
             cursor: pointer;
+            transition: all 0.15s ease;
+            white-space: nowrap;
         }
-        .main-tab-btn.active {
+        .main-tab-btn:hover {
             background: #ffffff;
-            color: var(--primary);
-            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            color: #0f172a;
+        }
+        #tab-btn-weekly.active {
+            background: #2563eb;
+            color: #ffffff;
+            border-color: #1d4ed8;
+            box-shadow: 0 4px 10px rgba(37, 99, 235, 0.3);
+        }
+        #tab-btn-car.active {
+            background: #0284c7;
+            color: #ffffff;
+            border-color: #0369a1;
+            box-shadow: 0 4px 10px rgba(2, 132, 199, 0.3);
+        }
+        #tab-btn-material.active {
+            background: #16a34a;
+            color: #ffffff;
+            border-color: #15803d;
+            box-shadow: 0 4px 10px rgba(22, 163, 74, 0.3);
+        }
+        @media (max-width: 640px) {
+            .main-tab-nav { gap: 5px; padding: 5px; }
+            .main-tab-btn { padding: 11px 4px; font-size: 13px; }
         }
         .tab-panel { display: none; }
         .tab-panel.active { display: block; }
@@ -476,7 +500,38 @@
             flex-direction: column;
             gap: 5px;
         }
+        .cc-process-input-row.is-excluded {
+            background: #f1f5f9;
+            border-style: dashed;
+            opacity: 0.65;
+        }
         .cc-process-input-row label { font-size: 12px; color: #312e81; font-weight: bold; margin: 0; }
+        .cc-exclude-check {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 11px !important;
+            font-weight: 700 !important;
+            color: #64748b !important;
+            cursor: pointer;
+            user-select: none;
+        }
+        .cc-exclude-btn {
+            padding: 3px 7px;
+            font-size: 10px;
+            font-weight: 700;
+            border-radius: 4px;
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            color: #475569;
+            cursor: pointer;
+            margin-left: 4px;
+        }
+        .cc-exclude-btn.excluded {
+            background: #e2e8f0;
+            color: #1e293b;
+            border-color: #94a3b8;
+        }
         .cc-process-inputs-grid { display: flex; gap: 5px; align-items: center; }
         .cc-process-inputs-grid input, .cc-process-inputs-grid select { padding: 6px; font-size: 12px; }
 
@@ -626,6 +681,11 @@
             margin-bottom: 8px;
             transition: background-color 0.3s ease, border-color 0.3s ease;
         }
+        .cc-process-box.is-excluded {
+            background: #f1f5f9;
+            border: 1px dashed #cbd5e1;
+            opacity: 0.78;
+        }
         .cc-process-box:last-child { margin-bottom: 0; }
         .cc-process-box.highlighted-proc {
             background: #eff6ff;
@@ -640,6 +700,9 @@
             color: #333;
             margin-bottom: 5px;
             font-size: 13px;
+        }
+        .cc-process-box.is-excluded .cc-process-header {
+            margin-bottom: 0;
         }
         .cc-process-details { display: flex; flex-direction: column; gap: 5px; margin-top: 4px; }
         .cc-process-details-row { display: flex; gap: 5px; align-items: center; }
@@ -1304,7 +1367,7 @@
 
                     <div class="cc-form-block cc-block-process">
                         <div class="cc-block-header">
-                            <span>📋 공정 단계 일정 (8단계)</span>
+                            <span>📋 공정 단계 일정 (8단계 · 차량별 제외 가능)</span>
                             <button type="button" onclick="openWorkerManageModal()" style="padding:3px 8px; font-size:11px; background:#ffffff; color:#0f766e; border:1px solid #99f6e4; border-radius:4px; font-weight:bold; cursor:pointer;">+ 담당자 명단 편집</button>
                         </div>
                         <div id="cc-register-process-container" style="margin-bottom:10px;"></div>
@@ -1514,7 +1577,7 @@
                 <div class="cc-furniture-box"><label>🏷️ 기타 가구:</label><input type="text" id="editMemoEtc" class="cc-input"></div>
             </div>
             <div class="cc-form-block cc-block-process" style="margin-bottom:0;">
-                <div class="cc-block-header"><span>📋 공정 단계 일정 (8단계)</span></div>
+                <div class="cc-block-header"><span>📋 공정 단계 일정 (8단계 · 차량별 제외 가능)</span></div>
                 <div id="editProcessContainer" style="margin-bottom:10px;"></div>
                 <div class="cc-form-group">
                     <label class="cc-label">📁 CNC 가공 파일 수정/추가:</label>
@@ -2026,23 +2089,37 @@
         return 'pending';
     }
 
+    function isProcessExcluded(proc) {
+        return Boolean(proc && proc.excluded === true);
+    }
+
     function isCarCompletedAll(processes) {
         const list = Array.isArray(processes) ? processes : Object.values(processes || {});
-        if (list.length < PROCESS_LIST.length) return false;
-        return PROCESS_LIST.every((_, idx) => list[idx] && list[idx].statusText === '완료');
+        let activeCount = 0;
+        let allDone = true;
+        PROCESS_LIST.forEach((_, idx) => {
+            const proc = list[idx];
+            if (isProcessExcluded(proc)) return;
+            activeCount++;
+            if (!proc || proc.statusText !== '완료') allDone = false;
+        });
+        return activeCount > 0 && allDone;
     }
 
     function computeCarStatus(processes) {
         const list = Array.isArray(processes) ? processes : Object.values(processes || {});
-        if (list.length === 0) return 'pending';
+        let activeCount = 0;
         let allDone = true;
         let hasActivity = false;
-        list.forEach(p => {
-            if (!p) return;
-            if (p.statusText === '완료') hasActivity = true;
-            else if (p.statusText === '진행중') { hasActivity = true; allDone = false; }
+        PROCESS_LIST.forEach((_, idx) => {
+            const p = list[idx];
+            if (isProcessExcluded(p)) return;
+            activeCount++;
+            if (p && p.statusText === '완료') hasActivity = true;
+            else if (p && p.statusText === '진행중') { hasActivity = true; allDone = false; }
             else allDone = false;
         });
+        if (activeCount === 0) return 'pending';
         if (allDone) return 'completed';
         if (hasActivity) return 'in-progress';
         return 'pending';
@@ -2053,6 +2130,7 @@
         if (list.length === 0) return '공정 정보 없음';
         return list.map((proc, idx) => {
             const label = (PROCESS_LIST[idx] || `${idx + 1}단계`).replace(/^\d+\.\s*/, '');
+            if (isProcessExcluded(proc)) return `${label}(제외)`;
             return `${label}(${proc && proc.statusText ? proc.statusText : '대기중'})`;
         }).join(' / ');
     }
@@ -2100,7 +2178,7 @@
             let hasDated = false;
 
             procList.forEach((proc, pIdx) => {
-                if (!proc || !proc.date) return;
+                if (!proc || isProcessExcluded(proc) || !proc.date) return;
                 hasDated = true;
                 const procName = PROCESS_LIST[pIdx] || `${pIdx + 1}단계 공정`;
                 const shortProcName = procName.replace(/^\d+\.\s*/, '');
@@ -2638,6 +2716,7 @@
         const car = carTask.carObj;
         const allWorkers = new Set();
         (Array.isArray(car.processes) ? car.processes : []).forEach(p => {
+            if (isProcessExcluded(p)) return;
             getProcessWorkersArray(p).forEach(w => allWorkers.add(w));
         });
         const ok = await sendArchiveToSheet({
@@ -2852,28 +2931,51 @@
         renderCarCards();
     }
 
+    function toggleProcessExcluded(carIndex, procIndex) {
+        const pData = factoryCars[carIndex]?.processes?.[procIndex];
+        if (!pData) return;
+        pData.excluded = !pData.excluded;
+        saveOrdersToCloud();
+    }
+
+    function toggleFormRowExcluded(rowId, isExcluded) {
+        const row = document.getElementById(rowId);
+        if (row) row.classList.toggle('is-excluded', isExcluded);
+    }
+
     function getProcessProgressInfo(car) {
-        const total = PROCESS_LIST.length;
         const list = car && Array.isArray(car.processes) ? car.processes : [];
+        let total = 0;
         let doneCount = 0;
+        let excludedCount = 0;
         const inProgressNames = [];
         let nextPendingName = '';
 
         PROCESS_LIST.forEach((procName, idx) => {
-            const st = list[idx] && list[idx].statusText ? list[idx].statusText : '대기중';
+            const proc = list[idx];
+            if (isProcessExcluded(proc)) {
+                excludedCount++;
+                return;
+            }
+            total++;
+            const st = proc && proc.statusText ? proc.statusText : '대기중';
             const shortName = procName.replace(/^\d+\.\s*/, '');
             if (st === '완료') doneCount++;
             else if (st === '진행중') inProgressNames.push(shortName);
             else if (!nextPendingName) nextPendingName = shortName;
         });
 
-        const percent = Math.round((doneCount / total) * 100);
+        const percent = total > 0 ? Math.round((doneCount / total) * 100) : 0;
         let stageText = '';
         let headerBadgeText = '';
         let headerBadgeClass = 'badge-stage-idle';
 
-        if (doneCount === total) {
-            stageText = '전 공정 완료 (8/8)';
+        if (total === 0) {
+            stageText = '진행 대상 공정 없음 (전부 제외됨)';
+            headerBadgeText = '대상 없음';
+            headerBadgeClass = 'badge-stage-idle';
+        } else if (doneCount === total) {
+            stageText = `전 공정 완료 (${doneCount}/${total}${excludedCount ? `, 제외 ${excludedCount}` : ''})`;
             headerBadgeText = '완료 · 100%';
             headerBadgeClass = 'badge-completed';
         } else if (inProgressNames.length > 0) {
@@ -2889,21 +2991,26 @@
             headerBadgeText = `${nextLabel} 대기 · ${percent}%`;
             headerBadgeClass = 'badge-stage-idle';
         } else {
-            const firstLabel = PROCESS_LIST[0].replace(/^\d+\.\s*/, '');
+            const firstLabel = nextPendingName || PROCESS_LIST[0].replace(/^\d+\.\s*/, '');
             stageText = `착수 전 (${firstLabel} 대기)`;
             headerBadgeText = `${firstLabel} 대기 · 0%`;
             headerBadgeClass = 'badge-stage-idle';
         }
 
-        return { doneCount, total, percent, stageText, headerBadgeText, headerBadgeClass };
+        return { doneCount, total, excludedCount, percent, stageText, headerBadgeText, headerBadgeClass };
     }
 
     function initRegisterProcessInputs() {
         const container = document.getElementById('cc-register-process-container');
         if (!container) return;
         container.innerHTML = PROCESS_LIST.map((procName, index) => `
-            <div class="cc-process-input-row">
-                <label>${procName}</label>
+            <div id="regRow_${index}" class="cc-process-input-row">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <label>${procName}</label>
+                    <label class="cc-exclude-check">
+                        <input type="checkbox" id="regExclude_${index}" onchange="toggleFormRowExcluded('regRow_${index}', this.checked)"> 이 차량 제외
+                    </label>
+                </div>
                 <div class="cc-process-inputs-grid">
                     <span style="font-size:11px; color:#475569; font-weight:700; white-space:nowrap;">기한:</span>
                     <input type="date" id="regDate_${index}" style="flex:1;">
@@ -3038,10 +3145,11 @@
             if (!Array.isArray(car.processes)) car.processes = [];
             PROCESS_LIST.forEach((procName, pIndex) => {
                 if (!car.processes[pIndex]) {
-                    car.processes[pIndex] = { worker: '', workers: [], date: '', desc: '', photos: [], statusText: '대기중', statusClass: 'btn-ready' };
+                    car.processes[pIndex] = { worker: '', workers: [], date: '', desc: '', photos: [], statusText: '대기중', statusClass: 'btn-ready', excluded: false };
                 }
                 const pData = car.processes[pIndex];
                 if (!pData.photos) pData.photos = [];
+                const isExcluded = isProcessExcluded(pData);
                 const photoCount = pData.photos.length;
                 const photoBtnClass = photoCount > 0 ? 'cc-photo-btn has-photo' : 'cc-photo-btn';
                 const photoBtnText = photoCount > 0 ? `📷 사진(${photoCount})` : '📷 사진추가';
@@ -3049,14 +3157,18 @@
                 const isHighlighted = highlightedTarget && highlightedTarget.carIndex === carIndex && highlightedTarget.procIndex === pIndex;
 
                 processHtml += `
-                    <div id="cc-proc-box-${carIndex}-${pIndex}" class="cc-process-box ${isHighlighted ? 'highlighted-proc' : ''}">
+                    <div id="cc-proc-box-${carIndex}-${pIndex}" class="cc-process-box ${isHighlighted ? 'highlighted-proc' : ''} ${isExcluded ? 'is-excluded' : ''}">
                         <div class="cc-process-header">
                             <div>
-                                <span>${procName}</span>
-                                <button type="button" class="${photoBtnClass}" onclick="handleProcessPhoto(${carIndex}, ${pIndex})">${photoBtnText}</button>
+                                <span style="${isExcluded ? 'text-decoration:line-through; color:#64748b;' : ''}">${procName}</span>
+                                ${!isExcluded ? `<button type="button" class="${photoBtnClass}" onclick="handleProcessPhoto(${carIndex}, ${pIndex})">${photoBtnText}</button>` : ''}
+                                <button type="button" class="cc-exclude-btn ${isExcluded ? 'excluded' : ''}" onclick="toggleProcessExcluded(${carIndex}, ${pIndex})">${isExcluded ? '복원' : '제외'}</button>
                             </div>
-                            <button type="button" class="cc-status-btn ${pData.statusClass}" onclick="ccChangeProcessStatus(${carIndex}, ${pIndex})">${pData.statusText}</button>
+                            ${!isExcluded
+                                ? `<button type="button" class="cc-status-btn ${pData.statusClass}" onclick="ccChangeProcessStatus(${carIndex}, ${pIndex})">${pData.statusText}</button>`
+                                : `<span style="font-size:11px; font-weight:700; color:#64748b;">제외됨</span>`}
                         </div>
+                        ${!isExcluded ? `
                         <div class="cc-process-details">
                             <div id="inlineProcWorkers_${carIndex}_${pIndex}" class="cc-worker-chips">
                                 ${buildWorkerChipsHtml(selectedProcWorkers, `toggleInlineProcessWorker(${carIndex}, ${pIndex})`)}
@@ -3067,18 +3179,19 @@
                                 <span style="font-size:11px; color:#555; width:30px;">세부:</span>
                                 <input type="text" value="${escapeHtml(pData.desc || '')}" placeholder="세부사항 입력" style="flex:1;" onchange="updateProcessField(${carIndex}, ${pIndex}, 'desc', this.value)">
                             </div>
-                        </div>
+                        </div>` : ''}
                     </div>
                 `;
             });
 
             const progInfo = getProcessProgressInfo(car);
-            const doneClass = progInfo.doneCount === progInfo.total ? 'all-done' : '';
+            const doneClass = progInfo.total > 0 && progInfo.doneCount === progInfo.total ? 'all-done' : '';
+            const excludedBadgeText = progInfo.excludedCount > 0 ? ` · 제외 ${progInfo.excludedCount}` : '';
             const processSectionHtml = `
                 <div class="cc-proc-wrap">
                     <div class="cc-proc-header" onclick="toggleProcessSection(${carIndex}, event)">
                         <div class="cc-proc-title">
-                            <span>📋 8단계 공정별 관리</span>
+                            <span>📋 ${progInfo.total}단계 공정별 관리${excludedBadgeText}</span>
                             <span style="font-size:12px; color:#475569;">${isProcOpen ? '▲ 접기' : '▼ 펼치기'}</span>
                         </div>
                         <span class="cc-progress-badge ${doneClass}">완료 ${progInfo.doneCount}/${progInfo.total} (${progInfo.percent}%)</span>
@@ -3197,7 +3310,8 @@
                 desc: (document.getElementById(`regDesc_${idx}`)?.value || '').trim(),
                 photos: [],
                 statusText: '대기중',
-                statusClass: 'btn-ready'
+                statusClass: 'btn-ready',
+                excluded: document.getElementById(`regExclude_${idx}`)?.checked || false
             };
         });
 
@@ -3259,7 +3373,7 @@
 
     function ccChangeProcessStatus(carIndex, procIndex) {
         const pData = factoryCars[carIndex]?.processes?.[procIndex];
-        if (!pData) return;
+        if (!pData || isProcessExcluded(pData)) return;
         if (pData.statusText === '대기중') { pData.statusText = '진행중'; pData.statusClass = 'btn-ing'; }
         else if (pData.statusText === '진행중') { pData.statusText = '완료'; pData.statusClass = 'btn-done'; }
         else { pData.statusText = '대기중'; pData.statusClass = 'btn-ready'; }
@@ -3283,11 +3397,17 @@
 
         const editContainer = document.getElementById('editProcessContainer');
         editContainer.innerHTML = PROCESS_LIST.map((procName, pIndex) => {
-            const pData = car.processes?.[pIndex] || { worker: '', workers: [], date: '', desc: '' };
+            const pData = car.processes?.[pIndex] || { worker: '', workers: [], date: '', desc: '', excluded: false };
+            const isExcluded = isProcessExcluded(pData);
             const selectedProcWorkers = getProcessWorkersArray(pData);
             return `
-                <div class="cc-process-input-row">
-                    <label>${procName}</label>
+                <div id="editRow_${pIndex}" class="cc-process-input-row ${isExcluded ? 'is-excluded' : ''}">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <label>${procName}</label>
+                        <label class="cc-exclude-check">
+                            <input type="checkbox" id="editExclude_${pIndex}" ${isExcluded ? 'checked' : ''} onchange="toggleFormRowExcluded('editRow_${pIndex}', this.checked)"> 이 차량 제외
+                        </label>
+                    </div>
                     <div class="cc-process-inputs-grid">
                         <span style="font-size:11px; color:#475569; font-weight:700; white-space:nowrap;">기한:</span>
                         <input type="date" id="editDate_${pIndex}" value="${pData.date || ''}" style="flex:1;">
@@ -3327,12 +3447,13 @@
         };
         if (!Array.isArray(car.processes)) car.processes = [];
         PROCESS_LIST.forEach((_, pIndex) => {
-            if (!car.processes[pIndex]) car.processes[pIndex] = { photos: [], statusText: '대기중', statusClass: 'btn-ready' };
+            if (!car.processes[pIndex]) car.processes[pIndex] = { photos: [], statusText: '대기중', statusClass: 'btn-ready', excluded: false };
             const selectedWorkers = getCheckedWorkersFromContainer(`editWorkers_${pIndex}`);
             car.processes[pIndex].workers = selectedWorkers;
             car.processes[pIndex].worker = selectedWorkers.join(', ');
             car.processes[pIndex].date = document.getElementById(`editDate_${pIndex}`).value;
             car.processes[pIndex].desc = document.getElementById(`editDesc_${pIndex}`).value.trim();
+            car.processes[pIndex].excluded = document.getElementById(`editExclude_${pIndex}`)?.checked || false;
         });
         saveOrdersToCloud();
         closeEditCarModal();
