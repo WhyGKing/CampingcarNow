@@ -93,6 +93,15 @@
     button.juhyu-btn { background: #0284c7; }
     button.juhyu-btn:hover { background: #0369a1; }
     button.danger { background: #dc2626; }
+    button.save-mini {
+      padding: 5px 10px;
+      font-size: 12px;
+      border-radius: 5px;
+    }
+    button.save-mini.pay { background: #0284c7; }
+    button.save-mini.pay:hover { background: #0369a1; }
+    button.save-mini.ded { background: #b91c1c; }
+    button.save-mini.ded:hover { background: #991b1b; }
     .badge {
       font-size: 12px;
       padding: 4px 10px;
@@ -111,11 +120,50 @@
       margin-bottom: 12px;
       border-bottom: 1px solid #e5e7eb;
     }
+
+    /* 관리자 설정 3개 구역 박스 */
+    .cfg-section {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      border: 1px solid #e5e7eb;
+      background: #f9fafb;
+    }
+    .cfg-section.pay {
+      background: #f0f9ff;
+      border-color: #bae6fd;
+    }
+    .cfg-section.ded {
+      background: #fef2f2;
+      border-color: #fecaca;
+    }
+    .cfg-section-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .cfg-section-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      margin: 0;
+      color: #1f2937;
+    }
+    .cfg-section.pay .cfg-section-title { color: #0369a1; }
+    .cfg-section.ded .cfg-section-title { color: #b91c1c; }
+
     .admin-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
       gap: 10px;
-      margin-top: 8px;
+    }
+    .admin-grid input[type="number"],
+    .admin-grid input[type="text"],
+    .admin-grid input[type="date"],
+    .admin-grid select {
+      width: 100%;
     }
     .guide-bar {
       font-size: 13px;
@@ -132,9 +180,9 @@
     .sub-box {
       margin-top: 12px;
       padding: 10px 12px;
-      border-radius: 8px;
-      background: #f0f9ff;
-      border: 1px solid #bae6fd;
+      border-radius: 6px;
+      background: #e0f2fe;
+      border: 1px solid #7dd3fc;
     }
 
     /* A4 출력용 근태기록 및 급여명세서 양식 */
@@ -160,6 +208,7 @@
     .leave-badge { color: #059669; font-weight: 700; font-size: 8.5pt; }
     .unpaid-badge { color: #dc2626; font-weight: 700; font-size: 8pt; }
     .ot-tag { color: #2563eb; font-weight: 700; margin-left: 2px; font-size: 8.5pt; }
+    .minus-tag { color: #dc2626; font-weight: 700; margin-left: 2px; font-size: 8.5pt; }
     .today-dot {
       display: inline-block;
       width: 6px;
@@ -199,6 +248,16 @@
     .modal-box label { margin-bottom: 10px; }
     .modal-box input, .modal-box select, .modal-box textarea { width: 100%; }
     .modal-actions { display: flex; gap: 8px; margin-top: 16px; justify-content: flex-end; }
+    .quick-btns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 6px; }
+    .quick-btns button {
+      padding: 6px 4px;
+      font-size: 12px;
+      background: #f3f4f6;
+      color: #111;
+      border: 1px solid #d1d5db;
+    }
+    .quick-btns button.q-minus { color: #b91c1c; background: #fef2f2; border-color: #fecaca; }
+    .quick-btns button.q-plus { color: #1d4ed8; background: #eff6ff; border-color: #bfdbfe; }
     .pw-error { color: #dc2626; font-size: 12.5px; margin: 4px 0 0 0; min-height: 18px; }
 
     @media print {
@@ -207,7 +266,7 @@
       .no-print { display: none !important; }
       .sheet-wrap { box-shadow: none; padding: 0; }
       .sheet { width: 100%; }
-      .section-head, .item-label, .holiday-row-bg, .holiday-text, .today-dot, .ot-tag {
+      .section-head, .item-label, .holiday-row-bg, .holiday-text, .today-dot, .ot-tag, .minus-tag {
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
       }
@@ -259,7 +318,7 @@
         </div>
         <div style="display: flex; gap: 8px; flex-wrap: wrap;">
           <button class="print-btn" onclick="window.print()">인쇄 / PDF 저장</button>
-          <button id="adminPwBtn" class="secondary" style="display: none;" onclick="openPwModal()">비밀번호 변경</button>
+          <button id="pwChangeBtn" class="secondary" onclick="openPwModal()">비밀번호 변경</button>
           <button class="secondary" onclick="doLogout()">로그아웃</button>
         </div>
       </div>
@@ -286,61 +345,92 @@
         <button onclick="openAddEmpModal()">+ 직원 추가</button>
       </div>
 
-      <h3 style="margin: 0 0 8px 0; font-size: 15px;">선택 직원 급여·연차·공제 설정</h3>
-      <div class="admin-grid">
-        <label>개인 비밀번호 <input type="text" id="cfgEmpPin" /></label>
-        <label>급여유형
-          <select id="cfgEmpType">
-            <option value="monthly">월급제(주휴포함)</option>
-            <option value="hourly">시급·알바(주휴별도)</option>
-          </select>
-        </label>
-        <label>입사일 <input type="date" id="cfgHireDate" /></label>
-        <label>통상시급(원) <input type="number" id="cfgHourlyWage" /></label>
-        <label>연간 총 연차(개) <input type="number" id="cfgTotalLeave" min="0" /></label>
-        <label>부양가족 수(본인포함) <input type="number" id="cfgFamilyCount" min="1" value="1" /></label>
-        <label>자녀 수(8~20세) <input type="number" id="cfgChildCount" min="0" value="0" /></label>
-        <label>기본급(미입력시 누적계산) <input type="number" id="cfgBasePay" /></label>
-        <label>직책수당 <input type="number" id="cfgPositionPay" /></label>
-        <label>기타수당 <input type="number" id="cfgEtcPay" /></label>
-        <label>국민연금 <input type="number" id="cfgPension" /></label>
-        <label>건강보험 <input type="number" id="cfgHealth" /></label>
-        <label>장기요양보험 <input type="number" id="cfgCare" /></label>
-        <label>소득세 <input type="number" id="cfgIncomeTax" /></label>
-        <label>지방소득세 <input type="number" id="cfgLocalTax" /></label>
-        <label>고용보험 <input type="number" id="cfgEmpIns" /></label>
-        <label>농특세 <input type="number" id="cfgAgriTax" /></label>
-        <label>연말정산소득세 <input type="number" id="cfgYearEndIncomeTax" /></label>
-        <label>연말정산지방소득세 <input type="number" id="cfgYearEndLocalTax" /></label>
-        <label>기타상여금(비고) <input type="number" id="cfgEtcBonus" /></label>
-        <label>교통비(비고) <input type="number" id="cfgTransportPay" /></label>
-      </div>
+      <h3 style="margin: 0 0 6px 0; font-size: 15px;">선택 직원 급여·연차·공제 설정</h3>
 
-      <!-- 주휴수당 별도 계산 박스 (비정규직·시급제용) -->
-      <div class="sub-box">
-        <div class="row" style="margin-bottom: 0; align-items: flex-end;">
-          <label>월 주휴시간 (h)
-            <input type="number" id="cfgJuhyuHours" min="0" step="0.5" placeholder="예: 35" />
+      <!-- 1. 기본정보 (인사 · 근무 기준) -->
+      <div class="cfg-section">
+        <div class="cfg-section-head">
+          <div class="cfg-section-title">1. 직원 기본정보 (인사 · 근무 기준)</div>
+          <button type="button" class="save-mini secondary" onclick="saveBasicInfo()">기본정보 저장</button>
+        </div>
+        <div class="admin-grid">
+          <label>개인 비밀번호 <input type="text" id="cfgEmpPin" /></label>
+          <label>급여유형
+            <select id="cfgEmpType">
+              <option value="monthly">월급제(주휴포함)</option>
+              <option value="hourly">시급·알바(주휴별도)</option>
+            </select>
           </label>
-          <label>주휴수당 (별도, 원)
-            <input type="number" id="cfgJuhyuPay" min="0" />
-          </label>
-          <button type="button" class="juhyu-btn" onclick="autoCalcJuhyu()">주휴수당 자동계산</button>
-          <span style="font-size: 12px; color: #0369a1;">※ 시급·알바 직원용. 계산된 금액은 명세서 <b>기타수당(주휴포함)</b>에 합산됩니다.</span>
+          <label>입사일 <input type="date" id="cfgHireDate" /></label>
+          <label>통상시급(원) <input type="number" id="cfgHourlyWage" /></label>
+          <label>연간 총 연차(개) <input type="number" id="cfgTotalLeave" min="0" /></label>
+          <label>부양가족 수(본인포함) <input type="number" id="cfgFamilyCount" min="1" value="1" /></label>
+          <label>자녀 수(8~20세) <input type="number" id="cfgChildCount" min="0" value="0" /></label>
         </div>
       </div>
 
-      <div style="margin-top: 10px;">
-        <label>기타 비고 메모
-          <textarea id="cfgNote" rows="2" placeholder="기타 메모 내용을 입력하세요."></textarea>
-        </label>
+      <!-- 2. 급여 · 수당 · 비고 (지급 금액) -->
+      <div class="cfg-section pay">
+        <div class="cfg-section-head">
+          <div class="cfg-section-title">2. 급여 · 수당 · 비고 (지급 금액)</div>
+          <button type="button" class="save-mini pay" onclick="savePayInfo()">지급·비고 저장</button>
+        </div>
+        <div class="admin-grid">
+          <label>기본급(미입력시 누적계산) <input type="number" id="cfgBasePay" /></label>
+          <label>직책수당 <input type="number" id="cfgPositionPay" /></label>
+          <label>기타수당 <input type="number" id="cfgEtcPay" /></label>
+          <label>기타상여금(비고) <input type="number" id="cfgEtcBonus" /></label>
+          <label>교통비(비고) <input type="number" id="cfgTransportPay" /></label>
+        </div>
+
+        <!-- 주휴수당 별도 계산 박스 (비정규직·시급제용) -->
+        <div class="sub-box">
+          <div class="row" style="margin-bottom: 0; align-items: flex-end;">
+            <label>월 주휴시간 (h)
+              <input type="number" id="cfgJuhyuHours" min="0" step="0.5" placeholder="예: 35" />
+            </label>
+            <label>주휴수당 (별도, 원)
+              <input type="number" id="cfgJuhyuPay" min="0" />
+            </label>
+            <button type="button" class="juhyu-btn" onclick="autoCalcJuhyu()">주휴수당 자동계산</button>
+            <span style="font-size: 12px; color: #0369a1;">※ 시급·알바 직원용. 계산된 금액은 명세서 <b>기타수당(주휴포함)</b>에 합산됩니다.</span>
+          </div>
+        </div>
+
+        <div style="margin-top: 10px;">
+          <label>기타 비고 메모
+            <textarea id="cfgNote" rows="2" placeholder="기타 메모 내용을 입력하세요."></textarea>
+          </label>
+        </div>
       </div>
-      <div class="row" style="margin-top: 10px;">
-        <button id="calcInsBtn" class="calc-btn" onclick="autoCalcAllDeductions()">2026년 4대보험·세금 자동계산</button>
-        <button onclick="saveAdminConfig()">급여·연차·공제 저장</button>
+
+      <!-- 3. 공제 · 세금 (차감 금액) -->
+      <div class="cfg-section ded">
+        <div class="cfg-section-head">
+          <div class="cfg-section-title">3. 공제 · 세금 (차감 금액)</div>
+          <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+            <button type="button" id="calcInsBtn" class="save-mini calc-btn" onclick="autoCalcAllDeductions()">2026년 4대보험·세금 자동계산</button>
+            <button type="button" class="save-mini ded" onclick="saveDedInfo()">공제·세금 저장</button>
+          </div>
+        </div>
+        <div class="admin-grid">
+          <label>국민연금 <input type="number" id="cfgPension" /></label>
+          <label>건강보험 <input type="number" id="cfgHealth" /></label>
+          <label>장기요양보험 <input type="number" id="cfgCare" /></label>
+          <label>고용보험 <input type="number" id="cfgEmpIns" /></label>
+          <label>소득세 <input type="number" id="cfgIncomeTax" /></label>
+          <label>지방소득세 <input type="number" id="cfgLocalTax" /></label>
+          <label>농특세 <input type="number" id="cfgAgriTax" /></label>
+          <label>연말정산소득세 <input type="number" id="cfgYearEndIncomeTax" /></label>
+          <label>연말정산지방소득세 <input type="number" id="cfgYearEndLocalTax" /></label>
+        </div>
+        <div id="insRateGuide" style="font-size: 12px; color: #6b7280; margin-top: 8px;"></div>
+      </div>
+
+      <div class="row" style="margin-top: 12px;">
+        <button onclick="saveAdminConfig()">전체 저장</button>
         <button class="danger" onclick="deleteEmployee()" style="margin-left: auto;">선택 직원 삭제</button>
       </div>
-      <div id="insRateGuide" style="font-size: 12px; color: #6b7280; margin-top: 6px;"></div>
     </div>
 
     <!-- A4 출력 양식 -->
@@ -382,7 +472,7 @@
     </div>
   </div>
 
-  <!-- 1. 날짜 클릭 입력 모달 -->
+  <!-- 1. 날짜 클릭 입력 모달 (+/- 증감 지원) -->
   <div id="dayModal" class="modal-backdrop no-print" onclick="if(event.target === this) closeDayModal()">
     <div class="modal-box">
       <h3 id="modalTitle" class="modal-title">근태 입력</h3>
@@ -390,14 +480,22 @@
 
       <label>구분
         <select id="modalWorkType" onchange="toggleModalType()">
-          <option value="work">연장 / 휴일근무 (1.5배)</option>
+          <option value="work">근무시간 증감 (+연장 / -무급휴가)</option>
           <option value="leave">연차 (소진 시 무급휴가)</option>
         </select>
       </label>
 
-      <label id="modalHoursLabel">근무 시간 (h)
-        <input type="number" id="modalOtHours" min="0" step="0.5" value="0" />
-      </label>
+      <div id="modalHoursWrap">
+        <label style="margin-bottom: 4px;">기본시간 대비 증감 (h) — <span style="font-weight: 400; color: #6b7280;">예: 2(연장), -2(조퇴), -4(반차)</span>
+          <input type="number" id="modalOtHours" step="0.5" value="0" />
+        </label>
+        <div class="quick-btns">
+          <button type="button" class="q-minus" onclick="setModalDelta(-4)">반차(-4)</button>
+          <button type="button" class="q-minus" onclick="setModalDelta(-2)">조퇴(-2)</button>
+          <button type="button" class="q-plus" onclick="setModalDelta(1)">+1h</button>
+          <button type="button" class="q-plus" onclick="setModalDelta(2)">+2h</button>
+        </div>
+      </div>
 
       <div class="modal-actions">
         <button class="danger" onclick="deleteModalDay()" style="margin-right: auto;">삭제</button>
@@ -449,20 +547,20 @@
     </div>
   </div>
 
-  <!-- 4. 관리자 비밀번호 변경 팝업 모달 -->
+  <!-- 4. 비밀번호 변경 팝업 모달 (사장님 / 직원 본인 공통) -->
   <div id="pwModal" class="modal-backdrop no-print" onclick="if(event.target === this) closePwModal()">
     <div class="modal-box">
-      <h3 class="modal-title">사장님 비밀번호 변경</h3>
+      <h3 id="pwModalTitle" class="modal-title">비밀번호 변경</h3>
       <label>새 비밀번호
-        <input type="password" id="newAdminPw1" placeholder="새 비밀번호 입력" />
+        <input type="password" id="newPw1" placeholder="새 비밀번호 입력" />
       </label>
       <label>새 비밀번호 확인
-        <input type="password" id="newAdminPw2" placeholder="한 번 더 입력" onkeydown="if(event.key==='Enter') saveAdminPassword()" />
+        <input type="password" id="newPw2" placeholder="한 번 더 입력" onkeydown="if(event.key==='Enter') savePassword()" />
       </label>
       <p id="pwError" class="pw-error"></p>
       <div class="modal-actions">
         <button class="secondary" onclick="closePwModal()">취소</button>
-        <button onclick="saveAdminPassword()">변경 저장</button>
+        <button onclick="savePassword()">변경 저장</button>
       </div>
     </div>
   </div>
@@ -636,6 +734,7 @@
       return 0;
     }
 
+    // +/- 증감 반영 누적 근무시간 및 수당 계산
     function calcAccumulatedWork(emp, rec, yyyy, mm, wageOverride) {
       const stdHours = getStandardDailyHours(yyyy);
       const wage = wageOverride !== undefined ? wageOverride : (Number(emp.hourlyWage) || 0);
@@ -643,6 +742,7 @@
 
       let regularHours = 0;
       let otHours = 0;
+      let unpaidHours = 0;
       let otPay = 0;
       let workedDays = 0;
 
@@ -653,7 +753,7 @@
 
         if (d <= cutoff) {
           if (val === "leave" || val === "unpaid") {
-            // 휴가일
+            // 종일 연차 / 무급휴가일
           } else if (info.isHoliday) {
             if (typeof val === "number" && val > 0) {
               otHours += val;
@@ -661,11 +761,17 @@
               workedDays++;
             }
           } else {
-            regularHours += stdHours;
             workedDays++;
             if (typeof val === "number" && val > 0) {
+              regularHours += stdHours;
               otHours += val;
               otPay += Math.round(val * wage * 1.5);
+            } else if (typeof val === "number" && val < 0) {
+              const minusH = Math.abs(val);
+              unpaidHours += minusH;
+              regularHours += Math.max(0, stdHours - minusH);
+            } else {
+              regularHours += stdHours;
             }
           }
         } else {
@@ -677,7 +783,7 @@
       }
 
       const regularPay = Math.round(regularHours * wage);
-      return { cutoff, stdHours, workedDays, regularHours, otHours, regularPay, otPay };
+      return { cutoff, stdHours, workedDays, regularHours, otHours, unpaidHours, regularPay, otPay };
     }
 
     function defaultData() {
@@ -851,7 +957,7 @@
       alert(
         `주휴수당이 계산되었습니다.\n` +
         `• 계산식: ${wage.toLocaleString("ko-KR")}원 × ${hours}h = ${juhyuPay.toLocaleString("ko-KR")}원\n\n` +
-        `※ [급여·연차·공제 저장]을 눌러야 명세서 기타수당(주휴포함)에 반영됩니다.`
+        `※ [지급·비고 저장] 또는 [전체 저장]을 눌러야 명세서 기타수당(주휴포함)에 반영됩니다.`
       );
     }
 
@@ -912,7 +1018,7 @@
         `• 고용보험(${(rates.empInsRate * 100).toFixed(1)}%): ${empIns.toLocaleString("ko-KR")}원\n` +
         `• 소득세(간이세액): ${incomeTax.toLocaleString("ko-KR")}원\n` +
         `• 지방소득세(10%): ${localTax.toLocaleString("ko-KR")}원\n\n` +
-        `※ 확인 후 [급여·연차·공제 저장] 버튼을 눌러 확정하세요.`
+        `※ 확인 후 [공제·세금 저장] 또는 [전체 저장] 버튼을 눌러 확정하세요.`
       );
     }
 
@@ -965,7 +1071,6 @@
       const isAdmin = session.role === "admin";
       document.getElementById("roleBadge").textContent = isAdmin ? "사장님(관리자)" : "직원(본인 전용)";
       document.getElementById("adminPanel").style.display = isAdmin ? "block" : "none";
-      document.getElementById("adminPwBtn").style.display = isAdmin ? "inline-block" : "none";
 
       populateEmployeeSelect(session.empId);
       const curEmp = getSelectedEmployee();
@@ -1029,22 +1134,26 @@
       alert(`${name} 직원이 추가되었습니다.`);
     }
 
-    // 비밀번호 변경 팝업
+    // 비밀번호 변경 팝업 (사장님 / 직원 본인 공통)
     function openPwModal() {
-      document.getElementById("newAdminPw1").value = "";
-      document.getElementById("newAdminPw2").value = "";
+      if (!session) return;
+      const isAdmin = session.role === "admin";
+      document.getElementById("pwModalTitle").textContent = isAdmin ? "사장님 비밀번호 변경" : "개인 비밀번호 변경";
+      document.getElementById("newPw1").value = "";
+      document.getElementById("newPw2").value = "";
       document.getElementById("pwError").textContent = "";
       document.getElementById("pwModal").classList.add("open");
-      document.getElementById("newAdminPw1").focus();
+      document.getElementById("newPw1").focus();
     }
 
     function closePwModal() {
       document.getElementById("pwModal").classList.remove("open");
     }
 
-    async function saveAdminPassword() {
-      const pw1 = document.getElementById("newAdminPw1").value.trim();
-      const pw2 = document.getElementById("newAdminPw2").value.trim();
+    async function savePassword() {
+      if (!session) return;
+      const pw1 = document.getElementById("newPw1").value.trim();
+      const pw2 = document.getElementById("newPw2").value.trim();
       const errEl = document.getElementById("pwError");
 
       if (!pw1) {
@@ -1056,10 +1165,22 @@
         return;
       }
 
-      dbData.adminPassword = pw1;
-      await saveData(dbData);
-      closePwModal();
-      alert("사장님 비밀번호가 변경되었습니다.");
+      if (session.role === "admin") {
+        dbData.adminPassword = pw1;
+        await saveData(dbData);
+        closePwModal();
+        alert("사장님 비밀번호가 변경되었습니다.");
+      } else {
+        const emp = dbData.employees.find(e => e.id === session.empId);
+        if (!emp) {
+          errEl.textContent = "직원 정보를 찾을 수 없습니다.";
+          return;
+        }
+        emp.pin = pw1;
+        await saveData(dbData);
+        closePwModal();
+        alert(`${emp.name}님의 개인 비밀번호가 변경되었습니다.`);
+      }
     }
 
     function getMonthKey() {
@@ -1131,7 +1252,13 @@
       });
     }
 
-    // 날짜 클릭 모달
+    // 날짜 클릭 모달 (+/- 증감 지원)
+    function setModalDelta(val) {
+      document.getElementById("modalWorkType").value = "work";
+      toggleModalType();
+      document.getElementById("modalOtHours").value = val;
+    }
+
     function openDayModal(day) {
       const [yyyy, mm] = getMonthKey().split("-");
       const info = getDayInfo(yyyy, mm, day);
@@ -1147,10 +1274,10 @@
       const subEl = document.getElementById("modalSub");
       if (info.isHoliday) {
         subEl.style.color = "#dc2626";
-        subEl.textContent = info.holidayName ? `${info.holidayName} — 휴일근무 1.5배 적용` : `주말 — 휴일근무 1.5배 적용`;
+        subEl.textContent = info.holidayName ? `${info.holidayName} — 휴일근무(+시간) 1.5배` : `주말 — 휴일근무(+시간) 1.5배`;
       } else {
         subEl.style.color = "#2563eb";
-        subEl.textContent = `평일 (기본 ${stdHours}h) — 추가 연장근로(1.5배) 입력`;
+        subEl.textContent = `평일 기본 ${stdHours}h 기준 (+연장 / -무급휴가)`;
       }
 
       if (cur === "leave" || cur === "unpaid") {
@@ -1172,7 +1299,7 @@
 
     function toggleModalType() {
       const type = document.getElementById("modalWorkType").value;
-      document.getElementById("modalHoursLabel").style.display = type === "work" ? "flex" : "none";
+      document.getElementById("modalHoursWrap").style.display = type === "work" ? "block" : "none";
     }
 
     async function saveModalDay() {
@@ -1196,7 +1323,7 @@
         }
       } else {
         const hours = Number(document.getElementById("modalOtHours").value) || 0;
-        if (hours > 0) rec.days[selectedModalDay] = hours;
+        if (hours !== 0) rec.days[selectedModalDay] = hours;
         else delete rec.days[selectedModalDay];
       }
 
@@ -1229,6 +1356,62 @@
       renderAll();
     }
 
+    // 구역별 개별 저장 함수
+    async function saveBasicInfo() {
+      if (!session || session.role !== "admin") return;
+      const emp = getSelectedEmployee();
+      if (!emp) return;
+      emp.pin = document.getElementById("cfgEmpPin").value.trim() || "0000";
+      emp.empType = document.getElementById("cfgEmpType").value || "monthly";
+      emp.hireDate = document.getElementById("cfgHireDate").value;
+      emp.hourlyWage = Number(document.getElementById("cfgHourlyWage").value) || 0;
+      emp.totalLeave = Number(document.getElementById("cfgTotalLeave").value) || 0;
+      emp.familyCount = Number(document.getElementById("cfgFamilyCount").value) || 1;
+      emp.childCount = Number(document.getElementById("cfgChildCount").value) || 0;
+      await saveData(dbData);
+      populateEmployeeSelect(emp.id);
+      renderAll();
+      alert("기본정보가 저장되었습니다.");
+    }
+
+    async function savePayInfo() {
+      if (!session || session.role !== "admin") return;
+      const emp = getSelectedEmployee();
+      if (!emp) return;
+      const rec = getMonthRecord(emp, getMonthKey());
+      rec.basePay = Number(document.getElementById("cfgBasePay").value) || 0;
+      rec.positionPay = Number(document.getElementById("cfgPositionPay").value) || 0;
+      rec.etcPay = Number(document.getElementById("cfgEtcPay").value) || 0;
+      rec.juhyuHours = Number(document.getElementById("cfgJuhyuHours").value) || 0;
+      rec.juhyuPay = Number(document.getElementById("cfgJuhyuPay").value) || 0;
+      rec.etcBonus = Number(document.getElementById("cfgEtcBonus").value) || 0;
+      rec.transportPay = Number(document.getElementById("cfgTransportPay").value) || 0;
+      rec.note = document.getElementById("cfgNote").value;
+      await saveData(dbData);
+      renderAll();
+      alert("지급·비고 내역이 저장되었습니다.");
+    }
+
+    async function saveDedInfo() {
+      if (!session || session.role !== "admin") return;
+      const emp = getSelectedEmployee();
+      if (!emp) return;
+      const rec = getMonthRecord(emp, getMonthKey());
+      rec.pension = Number(document.getElementById("cfgPension").value) || 0;
+      rec.health = Number(document.getElementById("cfgHealth").value) || 0;
+      rec.care = Number(document.getElementById("cfgCare").value) || 0;
+      rec.incomeTax = Number(document.getElementById("cfgIncomeTax").value) || 0;
+      rec.localTax = Number(document.getElementById("cfgLocalTax").value) || 0;
+      rec.empIns = Number(document.getElementById("cfgEmpIns").value) || 0;
+      rec.agriTax = Number(document.getElementById("cfgAgriTax").value) || 0;
+      rec.yearEndIncomeTax = Number(document.getElementById("cfgYearEndIncomeTax").value) || 0;
+      rec.yearEndLocalTax = Number(document.getElementById("cfgYearEndLocalTax").value) || 0;
+      await saveData(dbData);
+      renderAll();
+      alert("공제·세금 내역이 저장되었습니다.");
+    }
+
+    // 전체 일괄 저장 함수
     async function saveAdminConfig() {
       if (!session || session.role !== "admin") return;
       const emp = getSelectedEmployee();
@@ -1261,7 +1444,7 @@
       await saveData(dbData);
       populateEmployeeSelect(emp.id);
       renderAll();
-      alert("저장되었습니다.");
+      alert("전체 항목이 저장되었습니다.");
     }
 
     function fillAdminInputs(emp, rec, yyyy, mm) {
@@ -1297,7 +1480,8 @@
 
       const acc = calcAccumulatedWork(emp, rec, yyyy, mm);
       const typeText = emp.empType === "hourly" ? "시급·알바(주휴별도)" : "월급제(주휴포함)";
-      const cutoffText = acc.cutoff > 0 ? `1일~${acc.cutoff}일 누적 기본 ${acc.regularHours}h + 연장 ${acc.otHours}h` : "아직 근무 전";
+      const minusText = acc.unpaidHours > 0 ? ` / 무급차감 -${acc.unpaidHours}h` : "";
+      const cutoffText = acc.cutoff > 0 ? `1일~${acc.cutoff}일 누적 기본 ${acc.regularHours}h + 연장 ${acc.otHours}h${minusText}` : "아직 근무 전";
       document.getElementById("hourlyPreview").textContent =
         `[${typeText}] ${cutoffText} | 통상시급: ${fmtZero(emp.hourlyWage)}원 (연장·휴일 1시간당 ${fmtZero(Math.round((emp.hourlyWage || 0) * 1.5))}원)`;
 
@@ -1324,9 +1508,10 @@
 
       document.getElementById("outHireDate").textContent = emp.hireDate || "";
       document.getElementById("outHourlyWage").textContent = `${fmtZero(wage)}원`;
+      const minusSummary = acc.unpaidHours > 0 ? ` / 무급차감 -${acc.unpaidHours}h` : "";
       document.getElementById("outLeaveSummary").textContent =
         acc.cutoff > 0
-          ? `누적 기본 ${acc.regularHours}h / 연장 ${acc.otHours}h (${Number(mm)}/1~${Math.min(acc.cutoff, 31)}) | 연차 ${stats.usedLeave}/${stats.total}`
+          ? `누적 기본 ${acc.regularHours}h / 연장 ${acc.otHours}h${minusSummary} (${Number(mm)}/1~${Math.min(acc.cutoff, 31)}) | 연차 ${stats.usedLeave}/${stats.total}`
           : `평일 기본 ${stdHours}h 기준 | 연차 ${stats.usedLeave}/${stats.total}`;
       document.getElementById("outName").textContent = emp.name || "";
       document.getElementById("outYear").textContent = `${yyyy}년`;
@@ -1407,6 +1592,9 @@
               if (typeof val === "number" && val > 0) {
                 otCol = `${stdHours}<span class="ot-tag">+${val}</span>`;
                 amtCol = fmtZero(Math.round(val * wage * 1.5));
+              } else if (typeof val === "number" && val < 0) {
+                otCol = `${stdHours}<span class="minus-tag">${val}</span>`;
+                amtCol = `<span class="minus-tag" style="font-size:8pt;">무급</span>`;
               } else {
                 otCol = `${stdHours}`;
               }
@@ -1414,6 +1602,9 @@
               if (typeof val === "number" && val > 0) {
                 otCol = `<span class="ot-tag">+${val}</span>`;
                 amtCol = fmtZero(Math.round(val * wage * 1.5));
+              } else if (typeof val === "number" && val < 0) {
+                otCol = `<span class="minus-tag">${val}</span>`;
+                amtCol = `<span class="minus-tag" style="font-size:8pt;">무급예정</span>`;
               }
             }
           }
