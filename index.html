@@ -502,11 +502,25 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
             font-weight: 800;
             font-size: 13px;
             color: #1e293b;
             margin-bottom: 8px;
         }
+        .cc-batch-done-btn {
+            padding: 4px 10px;
+            font-size: 11px;
+            font-weight: 700;
+            background: #dcfce7;
+            color: #15803d;
+            border: 1px solid #86efac;
+            border-radius: 4px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .cc-batch-done-btn:hover { background: #bbf7d0; }
         .cc-form-group { margin-bottom: 8px; }
         .cc-label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 3px; }
         .cc-input {
@@ -1335,6 +1349,7 @@
                 <div class="cc-toolbar-row">
                     <div class="cc-filter-bar" style="margin-bottom:0;">
                         <button type="button" id="cc-filter-btn-all" onclick="filterCars('all', this)" class="cc-filter-btn active">전체 보기</button>
+                        <button type="button" id="cc-filter-btn-waiting" onclick="filterCars('waiting', this)" class="cc-filter-btn">대기중</button>
                         <button type="button" id="cc-filter-btn-progress" onclick="filterCars('progress', this)" class="cc-filter-btn">진행중</button>
                         <button type="button" id="cc-filter-btn-completed" onclick="filterCars('completed', this)" class="cc-filter-btn">완료건</button>
                         <button type="button" id="cc-filter-btn-archived" onclick="filterCars('archived', this)" class="cc-filter-btn">아카이브함</button>
@@ -1625,7 +1640,10 @@
                 <div class="cc-furniture-box"><label>🏷️ 기타 가구:</label><input type="text" id="editMemoEtc" class="cc-input"></div>
             </div>
             <div class="cc-form-block cc-block-process" style="margin-bottom:0;">
-                <div class="cc-block-header"><span>📋 공정 단계 일정 (8단계 · 차량별 제외 가능)</span></div>
+                <div class="cc-block-header">
+                    <span>📋 공정 단계 일정 (8단계 · 차량별 제외 가능)</span>
+                    <button type="button" class="cc-batch-done-btn" onclick="completeAllProcessesInEdit()">✅ 전체 공정 일괄 완료</button>
+                </div>
                 <div id="editProcessContainer" style="margin-bottom:10px;"></div>
                 <div class="cc-form-group">
                     <label class="cc-label">📁 CNC 가공 파일 수정/추가:</label>
@@ -2645,8 +2663,11 @@
         if (factoryCars[carIndex].isArchived) {
             currentCarFilter = 'archived';
         } else {
-            const allDone = isCarCompletedAll(factoryCars[carIndex].processes);
-            if (currentCarFilter === 'archived' || (currentCarFilter === 'progress' && allDone) || (currentCarFilter === 'completed' && !allDone)) {
+            const carStatus = computeCarStatus(factoryCars[carIndex].processes);
+            if (currentCarFilter === 'archived'
+                || (currentCarFilter === 'waiting' && carStatus !== 'pending')
+                || (currentCarFilter === 'progress' && carStatus !== 'in-progress')
+                || (currentCarFilter === 'completed' && carStatus !== 'completed')) {
                 currentCarFilter = 'all';
             }
         }
@@ -3071,6 +3092,11 @@
                 <input type="text" id="regDesc_${index}" placeholder="해당 공정 세부사항 (예: 주의사항 등)" style="width:100%; padding:6px; font-size:12px; margin-top:2px;">
             </div>
         `).join('');
+        // 이 차량 제외 기본값: 공란(체크 해제) 보장
+        PROCESS_LIST.forEach((_, index) => {
+            const chk = document.getElementById(`regExclude_${index}`);
+            if (chk) chk.checked = false;
+        });
         regFiles = [];
         renderFileTags('reg');
     }
@@ -3166,10 +3192,12 @@
         let visibleCount = 0;
         factoryCars.forEach((car, carIndex) => {
             const allDone = isCarCompletedAll(car.processes);
+            const carStatus = computeCarStatus(car.processes);
             const isArchived = car.isArchived === true;
             if (currentCarFilter === 'archived' && !isArchived) return;
             if (currentCarFilter !== 'archived' && isArchived) return;
-            if (currentCarFilter === 'progress' && allDone) return;
+            if (currentCarFilter === 'waiting' && carStatus !== 'pending') return;
+            if (currentCarFilter === 'progress' && carStatus !== 'in-progress') return;
             if (currentCarFilter === 'completed' && !allDone) return;
 
             visibleCount++;
@@ -3475,6 +3503,27 @@
             `;
         }).join('');
         document.getElementById('editCarModal').style.display = 'flex';
+    }
+
+    function completeAllProcessesInEdit() {
+        if (activeEditCarIndex === null || !factoryCars[activeEditCarIndex]) return;
+        if (!confirm('제외된 공정을 제외한 모든 공정을 일괄 완료 처리하시겠습니까?')) return;
+        const car = factoryCars[activeEditCarIndex];
+        if (!Array.isArray(car.processes)) car.processes = [];
+        let changedCount = 0;
+        PROCESS_LIST.forEach((_, pIndex) => {
+            if (!car.processes[pIndex]) {
+                car.processes[pIndex] = { worker: '', workers: [], date: '', desc: '', photos: [], statusText: '대기중', statusClass: 'btn-ready', excluded: false };
+            }
+            const excludeChecked = document.getElementById(`editExclude_${pIndex}`)?.checked || false;
+            if (!excludeChecked) {
+                car.processes[pIndex].statusText = '완료';
+                car.processes[pIndex].statusClass = 'btn-done';
+                changedCount++;
+            }
+        });
+        saveOrdersToCloud();
+        alert(`총 ${changedCount}개 공정이 완료 처리되었습니다.`);
     }
 
     function closeEditCarModal() {
