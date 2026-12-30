@@ -366,6 +366,8 @@
           <label>연간 총 연차(개) <input type="number" id="cfgTotalLeave" min="0" /></label>
           <label>부양가족 수(본인포함) <input type="number" id="cfgFamilyCount" min="1" value="1" /></label>
           <label>자녀 수(8~20세) <input type="number" id="cfgChildCount" min="0" value="0" /></label>
+          <label>비과세 식대(원) <input type="number" id="cfgNonTaxMeal" value="200000" /></label>
+          <label>국민연금 기준월액(0=자동) <input type="number" id="cfgPensionBase" value="0" /></label>
         </div>
       </div>
 
@@ -734,12 +736,16 @@
       return 0;
     }
 
-    // +/- 증감 반영 누적 근무시간 및 수당 계산
+    // +/- 증감 반영 누적 근무시간 및 수당 계산 (월급제: 209h/183h 일할 계산)
     function calcAccumulatedWork(emp, rec, yyyy, mm, wageOverride) {
       const stdHours = getStandardDailyHours(yyyy);
+      const isMonthly = (emp.empType || "monthly") === "monthly";
+      const monthlyPaidHours = stdHours === 7 ? 183 : 209; // 2027년(7h): 183h, 2026년(8h): 209h
       const wage = wageOverride !== undefined ? wageOverride : (Number(emp.hourlyWage) || 0);
       const cutoff = getCutoffDay(yyyy, mm);
 
+      let totalWeekdays = 0;
+      let paidWeekdays = 0;
       let regularHours = 0;
       let otHours = 0;
       let unpaidHours = 0;
@@ -751,9 +757,18 @@
         if (!info.valid) continue;
         const val = rec.days[String(d)];
 
+        if (!info.isHoliday) {
+          totalWeekdays++;
+        }
+
         if (d <= cutoff) {
-          if (val === "leave" || val === "unpaid") {
-            // 종일 연차 / 무급휴가일
+          if (val === "unpaid") {
+            // 종일 무급휴가일 (유급일수 미포함)
+          } else if (val === "leave") {
+            // 종일 유급연차 (월급제는 유급일수에 포함)
+            if (isMonthly && !info.isHoliday) {
+              paidWeekdays++;
+            }
           } else if (info.isHoliday) {
             if (typeof val === "number" && val > 0) {
               otHours += val;
@@ -762,6 +777,7 @@
             }
           } else {
             workedDays++;
+            paidWeekdays++;
             if (typeof val === "number" && val > 0) {
               regularHours += stdHours;
               otHours += val;
@@ -782,6 +798,18 @@
         }
       }
 
+      // 월급제(주휴포함)는 월 고정 유급시간(209h / 183h)을 평일 수 기준으로 일할 계산
+      if (isMonthly && totalWeekdays > 0) {
+        const proratedHours = (paidWeekdays === totalWeekdays)
+          ? monthlyPaidHours
+          : (monthlyPaidHours * (paidWeekdays / totalWeekdays));
+        const effectiveHours = Math.max(0, proratedHours - unpaidHours);
+        regularHours = Math.round(effectiveHours * 10) / 10;
+        const regularPay = Math.round(effectiveHours * wage);
+        return { cutoff, stdHours, workedDays, regularHours, otHours, unpaidHours, regularPay, otPay };
+      }
+
+      // 시급·알바(주휴별도)는 실제 근무시간만 계산
       const regularPay = Math.round(regularHours * wage);
       return { cutoff, stdHours, workedDays, regularHours, otHours, unpaidHours, regularPay, otPay };
     }
@@ -800,6 +828,8 @@
             totalLeave: 15,
             familyCount: 1,
             childCount: 0,
+            nonTaxMeal: 200000,
+            pensionBase: 0,
             monthly: {}
           }
         ]
@@ -832,6 +862,8 @@
                   if (!e.empType) e.empType = "monthly";
                   if (!e.familyCount) e.familyCount = 1;
                   if (e.childCount === undefined) e.childCount = 0;
+                  if (e.nonTaxMeal === undefined) e.nonTaxMeal = 200000;
+                  if (e.pensionBase === undefined) e.pensionBase = 0;
                 });
                 dbData = incoming;
               }
@@ -880,7 +912,7 @@
 
     // 명세서 셀 직접 클릭 수정 (사장님 전용)
     const CELL_LABELS = {
-      basePay: { title: "기본급", desc: "0으로 두면 월초(1일)~오늘 누적 근무시간 × 시급으로 자동 계산됩니다.", type: "number" },
+      basePay: { title: "기본급", desc: "0으로 두면 월급제는 209h/183h 일할 계산, 시급제는 누적 실근무시간 × 시급으로 자동 계산됩니다.", type: "number" },
       positionPay: { title: "직책수당", desc: "지급할 직책수당 금액을 입력하세요.", type: "number" },
       etcPay: { title: "기타수당", desc: "지급할 기타수당 금액을 입력하세요. (주휴수당과 합산 표시)", type: "number" },
       pension: { title: "국민연금", desc: "공제할 국민연금 금액을 입력하세요.", type: "number" },
@@ -961,7 +993,7 @@
       );
     }
 
-    // 4대보험 + 소득세 + 지방소득세 한 번에 자동계산
+    // 4대보험 + 소득세 + 지방소득세 한 번에 자동계산 (비과세 식대 & 국민연금 기준월액 반영)
     function autoCalcAllDeductions() {
       const emp = getSelectedEmployee();
       if (!emp) return;
@@ -984,17 +1016,26 @@
         return;
       }
 
-      let pensionBase = Math.floor(grossPay / 1000) * 1000;
+      // 비과세 식대 제외 과세급여 산정
+      const nonTaxMeal = Number(document.getElementById("cfgNonTaxMeal").value) || 0;
+      const taxablePay = Math.max(0, grossPay - nonTaxMeal);
+
+      // 국민연금 기준소득월액 (직접 입력값이 있으면 우선 적용, 0이면 과세급여 기준)
+      const customPensionBase = Number(document.getElementById("cfgPensionBase").value) || 0;
+      let pensionBase = customPensionBase > 0
+        ? Math.floor(customPensionBase / 1000) * 1000
+        : Math.floor(taxablePay / 1000) * 1000;
       if (pensionBase < rates.pensionMin) pensionBase = rates.pensionMin;
       if (pensionBase > rates.pensionMax) pensionBase = rates.pensionMax;
+
       const pension = floor10(pensionBase * rates.pensionRate);
-      const health = floor10(grossPay * rates.healthRate);
+      const health = floor10(taxablePay * rates.healthRate);
       const care = floor10(health * rates.careRatio);
-      const empIns = floor10(grossPay * rates.empInsRate);
+      const empIns = floor10(taxablePay * rates.empInsRate);
 
       const familyCount = Number(document.getElementById("cfgFamilyCount").value) || 1;
       const childCount = Number(document.getElementById("cfgChildCount").value) || 0;
-      const incomeTax = calcMonthlyIncomeTax(grossPay, familyCount, childCount, pension);
+      const incomeTax = calcMonthlyIncomeTax(taxablePay, familyCount, childCount, pension);
       const localTax = floor10(incomeTax * 0.1);
 
       document.getElementById("cfgPension").value = pension;
@@ -1004,14 +1045,11 @@
       document.getElementById("cfgIncomeTax").value = incomeTax;
       document.getElementById("cfgLocalTax").value = localTax;
 
-      const baseNote = inputBasePay > 0
-        ? `기본급 입력값(${inputBasePay.toLocaleString("ko-KR")}원)`
-        : `1일~${acc.cutoff}일 누적 기본근무 ${acc.regularHours}h × 시급(${acc.regularPay.toLocaleString("ko-KR")}원)`;
-
       alert(
         `${rates.year}년 기준 4대보험·세금이 자동계산되었습니다.\n` +
-        `• 산정 기준: ${baseNote} + 연장 ${acc.otPay.toLocaleString("ko-KR")}원 + 기타/주휴\n` +
-        `• 지급합계: ${grossPay.toLocaleString("ko-KR")}원 (가족 ${familyCount}명, 자녀 ${childCount}명)\n\n` +
+        `• 지급합계: ${grossPay.toLocaleString("ko-KR")}원 (비과세 식대 ${nonTaxMeal.toLocaleString("ko-KR")}원 제외)\n` +
+        `• 과세급여(건보·고용·세금 기준): ${taxablePay.toLocaleString("ko-KR")}원\n` +
+        `• 국민연금 기준월액: ${pensionBase.toLocaleString("ko-KR")}원\n\n` +
         `• 국민연금(${(rates.pensionRate * 100).toFixed(2)}%): ${pension.toLocaleString("ko-KR")}원\n` +
         `• 건강보험(${(rates.healthRate * 100).toFixed(3)}%): ${health.toLocaleString("ko-KR")}원\n` +
         `• 장기요양보험: ${care.toLocaleString("ko-KR")}원\n` +
@@ -1125,6 +1163,8 @@
         totalLeave: Number(document.getElementById("newEmpLeave").value) || 0,
         familyCount: Number(document.getElementById("newEmpFamily").value) || 1,
         childCount: Number(document.getElementById("newEmpChild").value) || 0,
+        nonTaxMeal: 200000,
+        pensionBase: 0,
         monthly: {}
       });
       await saveData(dbData);
@@ -1368,6 +1408,8 @@
       emp.totalLeave = Number(document.getElementById("cfgTotalLeave").value) || 0;
       emp.familyCount = Number(document.getElementById("cfgFamilyCount").value) || 1;
       emp.childCount = Number(document.getElementById("cfgChildCount").value) || 0;
+      emp.nonTaxMeal = Number(document.getElementById("cfgNonTaxMeal").value) || 0;
+      emp.pensionBase = Number(document.getElementById("cfgPensionBase").value) || 0;
       await saveData(dbData);
       populateEmployeeSelect(emp.id);
       renderAll();
@@ -1423,6 +1465,8 @@
       emp.totalLeave = Number(document.getElementById("cfgTotalLeave").value) || 0;
       emp.familyCount = Number(document.getElementById("cfgFamilyCount").value) || 1;
       emp.childCount = Number(document.getElementById("cfgChildCount").value) || 0;
+      emp.nonTaxMeal = Number(document.getElementById("cfgNonTaxMeal").value) || 0;
+      emp.pensionBase = Number(document.getElementById("cfgPensionBase").value) || 0;
       const rec = getMonthRecord(emp, getMonthKey());
       rec.basePay = Number(document.getElementById("cfgBasePay").value) || 0;
       rec.positionPay = Number(document.getElementById("cfgPositionPay").value) || 0;
@@ -1455,6 +1499,8 @@
       document.getElementById("cfgTotalLeave").value = emp.totalLeave ?? 15;
       document.getElementById("cfgFamilyCount").value = emp.familyCount || 1;
       document.getElementById("cfgChildCount").value = emp.childCount || 0;
+      document.getElementById("cfgNonTaxMeal").value = emp.nonTaxMeal ?? 200000;
+      document.getElementById("cfgPensionBase").value = emp.pensionBase || 0;
       document.getElementById("cfgBasePay").value = rec.basePay || 0;
       document.getElementById("cfgPositionPay").value = rec.positionPay || 0;
       document.getElementById("cfgEtcPay").value = rec.etcPay || 0;
