@@ -935,6 +935,16 @@
             color: #ffffff;
             border-color: #16a34a;
         }
+        .mat-cat-btn.low-filter {
+            border-color: #fca5a5;
+            color: #b91c1c;
+            background: #fff5f5;
+        }
+        .mat-cat-btn.low-filter.active {
+            background: #dc2626;
+            color: #ffffff;
+            border-color: #dc2626;
+        }
         .mat-search-input {
             padding: 7px 11px;
             border: 1px solid var(--border-color);
@@ -1228,7 +1238,6 @@
             <div class="top-actions">
                 <a href="./sink_auto_v27.html" class="top-sub-btn btn-sink">🚰 싱크 자동설계</a>
                 <button type="button" class="top-sub-btn btn-worker" onclick="openWorkerManageModal()">👷 담당자 관리</button>
-                <button type="button" class="top-sub-btn btn-archive" onclick="openDriveArchive()">📊 시트 아카이브</button>
                 <button type="button" class="top-sub-btn btn-archive" onclick="openCarArchiveModal()">📂 차량 보관함</button>
                 <button type="button" class="top-sub-btn btn-logout" onclick="handleLogout()">로그아웃</button>
             </div>
@@ -1365,10 +1374,11 @@
 
             <div class="mat-toolbar">
                 <div class="mat-cat-tabs" id="mat-cat-filter-bar">
-                    <button type="button" class="mat-cat-btn active" onclick="setMaterialCategoryFilter('all', this)">전체</button>
-                    <button type="button" class="mat-cat-btn" onclick="setMaterialCategoryFilter('목재', this)">목재</button>
-                    <button type="button" class="mat-cat-btn" onclick="setMaterialCategoryFilter('가구철물', this)">가구철물</button>
-                    <button type="button" class="mat-cat-btn" onclick="setMaterialCategoryFilter('소모품', this)">소모품</button>
+                    <button type="button" id="mat-cat-btn-all" class="mat-cat-btn active" onclick="setMaterialCategoryFilter('all', this)">전체</button>
+                    <button type="button" id="mat-cat-btn-wood" class="mat-cat-btn" onclick="setMaterialCategoryFilter('목재', this)">목재</button>
+                    <button type="button" id="mat-cat-btn-hardware" class="mat-cat-btn" onclick="setMaterialCategoryFilter('가구철물', this)">가구철물</button>
+                    <button type="button" id="mat-cat-btn-consumable" class="mat-cat-btn" onclick="setMaterialCategoryFilter('소모품', this)">소모품</button>
+                    <button type="button" id="mat-cat-btn-low" class="mat-cat-btn low-filter" onclick="setMaterialCategoryFilter('low', this)">⚠️ 부족자재</button>
                 </div>
                 <input type="text" id="mat-search-input" class="mat-search-input" placeholder="자재명·규격·비고 검색" oninput="renderMaterials()">
             </div>
@@ -1727,7 +1737,6 @@
 </div>
 
 <script>
-    const ARCHIVE_SHEET_URL = 'https://docs.google.com/spreadsheets/d/1bDJuqA23BVkaMWR8rCl9AavrMVvk02TWpdohjG12G4c/edit?usp=drivesdk';
     const ARCHIVE_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbxTcBibBTaqCZb4Xck2h-4zFzt_S17tNUpvEoIhDPLpcqnsv6_H8PfPPTD9X7zhEoMj/exec';
 
     const firebaseConfig = {
@@ -1981,15 +1990,13 @@
     }
 
     function focusLowMaterials() {
+        const lowBtn = document.getElementById('mat-cat-btn-low');
+        setMaterialCategoryFilter('low', lowBtn);
         switchMainTab('material');
     }
 
     function preventBgClose(e) {
         e.stopPropagation();
-    }
-
-    function openDriveArchive() {
-        window.open(ARCHIVE_SHEET_URL, '_blank', 'noopener,noreferrer');
     }
 
     async function sendArchiveToSheet(recordPayload, buttonEl) {
@@ -3833,7 +3840,7 @@
         editingMaterialId = null;
         document.getElementById('mat-form-title').innerText = '➕ 자재/소모품 등록';
         document.getElementById('mat-submit-btn').innerText = '자재 등록';
-        document.getElementById('mat-category').value = currentMatCategory !== 'all' ? currentMatCategory : '목재';
+        document.getElementById('mat-category').value = (currentMatCategory !== 'all' && currentMatCategory !== 'low') ? currentMatCategory : '목재';
         ['mat-name', 'mat-spec', 'mat-unit', 'mat-note'].forEach(id => {
             document.getElementById(id).value = '';
         });
@@ -3905,7 +3912,12 @@
         const q = (document.getElementById('mat-search-input')?.value || '').trim().toLowerCase();
         const filtered = materialList.filter(m => {
             if (!m) return false;
-            if (currentMatCategory !== 'all' && m.category !== currentMatCategory) return false;
+            const qty = parseInt(m.qty, 10) || 0;
+            const minQty = parseInt(m.minQty, 10) || 0;
+            const isLow = minQty > 0 && qty <= minQty;
+
+            if (currentMatCategory === 'low' && !isLow) return false;
+            if (currentMatCategory !== 'all' && currentMatCategory !== 'low' && m.category !== currentMatCategory) return false;
             if (!q) return true;
             return `${m.category || ''} ${m.name || ''} ${m.spec || ''} ${m.note || ''}`.toLowerCase().includes(q);
         });
@@ -3913,8 +3925,11 @@
         if (totalBadge) totalBadge.innerText = `${filtered.length}건`;
 
         if (filtered.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#6b7280; padding:24px;">등록된 자재/소모품이 없습니다.</td></tr>`;
-            mobileList.innerHTML = `<div style="text-align:center; color:#6b7280; padding:28px 12px; font-size:14px; background:#f8fafc; border-radius:8px;">등록된 자재/소모품이 없습니다.</div>`;
+            const emptyMsg = currentMatCategory === 'low'
+                ? '부족한 자재가 없습니다.'
+                : '등록된 자재/소모품이 없습니다.';
+            tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#6b7280; padding:24px;">${emptyMsg}</td></tr>`;
+            mobileList.innerHTML = `<div style="text-align:center; color:#6b7280; padding:28px 12px; font-size:14px; background:#f8fafc; border-radius:8px;">${emptyMsg}</div>`;
             return;
         }
 
