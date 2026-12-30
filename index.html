@@ -231,6 +231,9 @@
             color: #64748b;
             padding: 4px 0;
         }
+        .wk-cal-day-name.holiday {
+            color: #dc2626;
+        }
         .wk-cal-cell {
             min-height: 44px;
             border: 1px solid #e2e8f0;
@@ -245,8 +248,28 @@
             position: relative;
         }
         .wk-cal-cell.other-month { color: #cbd5e1; background: #f8fafc; }
+        .wk-cal-cell.holiday:not(.other-month):not(.selected) {
+            color: #dc2626;
+            font-weight: 700;
+        }
         .wk-cal-cell.today { border-color: var(--primary); font-weight: 800; background: #eff6ff; }
         .wk-cal-cell.selected { background: var(--primary); color: #ffffff; font-weight: 800; }
+        .wk-holiday-name {
+            font-size: 9px;
+            line-height: 1.1;
+            margin-top: 1px;
+            color: #dc2626;
+            font-weight: 700;
+            text-align: center;
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            padding: 0 2px;
+        }
+        .wk-cal-cell.selected .wk-holiday-name {
+            color: #fee2e2;
+        }
         .wk-dot-indicator { width: 6px; height: 6px; border-radius: 50%; background: #f59e0b; margin-top: 2px; }
         .wk-cal-cell.selected .wk-dot-indicator { background: #ffffff; }
 
@@ -322,6 +345,9 @@
             border-bottom: 1px solid #e2e8f0;
             padding-bottom: 4px;
             cursor: pointer;
+        }
+        .wk-day-header.holiday {
+            color: #dc2626;
         }
         .wk-task-item {
             background: #ffffff;
@@ -1297,13 +1323,13 @@
                     <button type="button" onclick="wkChangeMonth(1)">&gt;</button>
                 </div>
                 <div class="wk-cal-grid">
-                    <div class="wk-cal-day-name">일</div>
+                    <div class="wk-cal-day-name holiday">일</div>
                     <div class="wk-cal-day-name">월</div>
                     <div class="wk-cal-day-name">화</div>
                     <div class="wk-cal-day-name">수</div>
                     <div class="wk-cal-day-name">목</div>
                     <div class="wk-cal-day-name">금</div>
-                    <div class="wk-cal-day-name">토</div>
+                    <div class="wk-cal-day-name holiday">토</div>
                 </div>
                 <div class="wk-cal-grid" id="wk-cal-days-container" style="margin-top: 4px;"></div>
             </div>
@@ -1874,6 +1900,91 @@
         "8. 출고"
     ];
 
+    // 대한민국 공휴일 (대체공휴일 포함, 2025~2028)
+    const KR_HOLIDAYS = {
+        // 2025
+        '2025-01-01': '신정',
+        '2025-01-27': '임시공휴일',
+        '2025-01-28': '설날연휴',
+        '2025-01-29': '설날',
+        '2025-01-30': '설날연휴',
+        '2025-03-01': '삼일절',
+        '2025-03-03': '대체공휴일',
+        '2025-05-05': '어린이날',
+        '2025-05-06': '대체공휴일',
+        '2025-06-06': '현충일',
+        '2025-08-15': '광복절',
+        '2025-10-03': '개천절',
+        '2025-10-05': '추석연휴',
+        '2025-10-06': '추석',
+        '2025-10-07': '추석연휴',
+        '2025-10-08': '대체공휴일',
+        '2025-10-09': '한글날',
+        '2025-12-25': '성탄절',
+        // 2026
+        '2026-01-01': '신정',
+        '2026-02-16': '설날연휴',
+        '2026-02-17': '설날',
+        '2026-02-18': '설날연휴',
+        '2026-03-01': '삼일절',
+        '2026-03-02': '대체공휴일',
+        '2026-05-05': '어린이날',
+        '2026-05-24': '부처님오신날',
+        '2026-05-25': '대체공휴일',
+        '2026-06-03': '지방선거',
+        '2026-06-06': '현충일',
+        '2026-08-15': '광복절',
+        '2026-08-17': '대체공휴일',
+        '2026-09-24': '추석연휴',
+        '2026-09-25': '추석',
+        '2026-09-26': '추석연휴',
+        '2026-10-03': '개천절',
+        '2026-10-05': '대체공휴일',
+        '2026-10-09': '한글날',
+        '2026-12-25': '성탄절',
+        // 2027
+        '2027-01-01': '신정',
+        '2027-02-06': '설날연휴',
+        '2027-02-07': '설날',
+        '2027-02-08': '설날연휴',
+        '2027-02-09': '대체공휴일',
+        '2027-03-01': '삼일절',
+        '2027-05-05': '어린이날',
+        '2027-05-13': '부처님오신날',
+        '2027-06-06': '현충일',
+        '2027-08-15': '광복절',
+        '2027-08-16': '대체공휴일',
+        '2027-09-14': '추석연휴',
+        '2027-09-15': '추석',
+        '2027-09-16': '추석연휴',
+        '2027-10-03': '개천절',
+        '2027-10-04': '대체공휴일',
+        '2027-10-09': '한글날',
+        '2027-10-11': '대체공휴일',
+        '2027-12-25': '성탄절',
+        '2027-12-27': '대체공휴일',
+        // 2028
+        '2028-01-01': '신정',
+        '2028-01-26': '설날연휴',
+        '2028-01-27': '설날',
+        '2028-01-28': '설날연휴',
+        '2028-03-01': '삼일절',
+        '2028-05-02': '부처님오신날',
+        '2028-05-05': '어린이날',
+        '2028-06-06': '현충일',
+        '2028-08-15': '광복절',
+        '2028-10-02': '추석연휴',
+        '2028-10-03': '추석/개천절',
+        '2028-10-04': '추석연휴',
+        '2028-10-05': '대체공휴일',
+        '2028-10-09': '한글날',
+        '2028-12-25': '성탄절'
+    };
+
+    function getKoreanHolidayName(dateStr) {
+        return KR_HOLIDAYS[dateStr] || '';
+    }
+
     function formatDate(d) {
         const year = d.getFullYear();
         const month = String(d.getMonth() + 1).padStart(2, '0');
@@ -2406,11 +2517,12 @@
         const d = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
         const dayNames = ['일', '월', '화', '수', '목', '금', '토'];
         const isToday = dStr === todayStr;
+        const holidayName = getKoreanHolidayName(dStr);
 
         const titleEl = document.getElementById('wk-day-modal-title');
         const listEl = document.getElementById('wk-day-modal-list');
         if (titleEl) {
-            titleEl.innerText = `📅 ${d.getMonth() + 1}월 ${d.getDate()}일 (${dayNames[d.getDay()]})${isToday ? ' · 오늘' : ''} 업무`;
+            titleEl.innerText = `📅 ${d.getMonth() + 1}월 ${d.getDate()}일 (${dayNames[d.getDay()]})${holidayName ? ' · ' + holidayName : ''}${isToday ? ' · 오늘' : ''} 업무`;
         }
 
         const allTasks = getAllTasks();
@@ -2615,12 +2727,17 @@
         const allTasks = getAllTasks();
         for (let i = 1; i <= lastDay; i++) {
             const dateStr = `${currentCalYear}-${String(currentCalMonth + 1).padStart(2, '0')}-${String(i).padStart(2, '0')}`;
+            const dayOfWeek = new Date(currentCalYear, currentCalMonth, i).getDay();
+            const holidayName = getKoreanHolidayName(dateStr);
+            const isWeekend = (dayOfWeek === 0 || dayOfWeek === 6);
+
             const cell = document.createElement('div');
             cell.className = 'wk-cal-cell';
+            if (isWeekend || holidayName) cell.classList.add('holiday');
             if (dateStr === todayStr) cell.classList.add('today');
             if (dateStr === selectedDateStr) cell.classList.add('selected');
             const hasTask = allTasks.some(t => dateStr >= t.startDate && dateStr <= t.endDate);
-            cell.innerHTML = `<span>${i}</span>${hasTask ? '<div class="wk-dot-indicator"></div>' : ''}`;
+            cell.innerHTML = `<span>${i}</span>${holidayName ? `<div class="wk-holiday-name">${escapeHtml(holidayName)}</div>` : ''}${hasTask ? '<div class="wk-dot-indicator"></div>' : ''}`;
             cell.onclick = () => selectDateFromWeekly(dateStr, true);
             container.appendChild(cell);
         }
@@ -2664,6 +2781,10 @@
         for (let i = 0; i < 7; i++) {
             const d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
             const dStr = formatDate(d);
+            const holidayName = getKoreanHolidayName(dStr);
+            const isWeekend = (d.getDay() === 0 || d.getDay() === 6);
+            const isHoliday = isWeekend || Boolean(holidayName);
+
             const dayBox = document.createElement('div');
             dayBox.className = 'wk-day-box';
             if (dStr === todayStr) dayBox.classList.add('today-box');
@@ -2698,7 +2819,7 @@
                 });
             }
 
-            dayBox.innerHTML = `<div class="wk-day-header" onclick="selectDateFromWeekly('${dStr}', false)">${weekDays[i]} (${d.getMonth() + 1}/${d.getDate()})</div>${tasksHtml}`;
+            dayBox.innerHTML = `<div class="wk-day-header ${isHoliday ? 'holiday' : ''}" onclick="selectDateFromWeekly('${dStr}', false)">${weekDays[i]} (${d.getMonth() + 1}/${d.getDate()})${holidayName ? ` <span style="font-size:10px; font-weight:700;">${escapeHtml(holidayName)}</span>` : ''}</div>${tasksHtml}`;
             gridContainer.appendChild(dayBox);
         }
     }
