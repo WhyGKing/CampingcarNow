@@ -143,7 +143,7 @@
             .kpi-summary-grid { grid-template-columns: 1fr; }
         }
 
-        /* 메인 탭 (시인성 강화) */
+        /* 메인 탭 */
         .main-tab-nav {
             display: flex;
             gap: 8px;
@@ -166,26 +166,17 @@
             transition: all 0.15s ease;
             white-space: nowrap;
         }
-        .main-tab-btn:hover {
-            background: #ffffff;
-            color: #0f172a;
-        }
+        .main-tab-btn:hover { background: #ffffff; color: #0f172a; }
         #tab-btn-weekly.active {
-            background: #2563eb;
-            color: #ffffff;
-            border-color: #1d4ed8;
+            background: #2563eb; color: #ffffff; border-color: #1d4ed8;
             box-shadow: 0 4px 10px rgba(37, 99, 235, 0.3);
         }
         #tab-btn-car.active {
-            background: #0284c7;
-            color: #ffffff;
-            border-color: #0369a1;
+            background: #0284c7; color: #ffffff; border-color: #0369a1;
             box-shadow: 0 4px 10px rgba(2, 132, 199, 0.3);
         }
         #tab-btn-material.active {
-            background: #16a34a;
-            color: #ffffff;
-            border-color: #15803d;
+            background: #16a34a; color: #ffffff; border-color: #15803d;
             box-shadow: 0 4px 10px rgba(22, 163, 74, 0.3);
         }
         @media (max-width: 640px) {
@@ -219,21 +210,9 @@
             cursor: pointer;
             font-weight: 700;
         }
-        .wk-cal-grid {
-            display: grid;
-            grid-template-columns: repeat(7, 1fr);
-            gap: 4px;
-        }
-        .wk-cal-day-name {
-            text-align: center;
-            font-size: 12px;
-            font-weight: 700;
-            color: #64748b;
-            padding: 4px 0;
-        }
-        .wk-cal-day-name.holiday {
-            color: #dc2626;
-        }
+        .wk-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+        .wk-cal-day-name { text-align: center; font-size: 12px; font-weight: 700; color: #64748b; padding: 4px 0; }
+        .wk-cal-day-name.holiday { color: #dc2626; }
         .wk-cal-cell {
             min-height: 44px;
             border: 1px solid #e2e8f0;
@@ -248,175 +227,86 @@
             position: relative;
         }
         .wk-cal-cell.other-month { color: #cbd5e1; background: #f8fafc; }
-        .wk-cal-cell.holiday:not(.other-month):not(.selected) {
-            color: #dc2626;
-            font-weight: 700;
-        }
+        .wk-cal-cell.holiday:not(.other-month):not(.selected) { color: #dc2626; font-weight: 700; }
         .wk-cal-cell.today { border-color: var(--primary); font-weight: 800; background: #eff6ff; }
         .wk-cal-cell.selected { background: var(--primary); color: #ffffff; font-weight: 800; }
         .wk-holiday-name {
-            font-size: 9px;
-            line-height: 1.1;
-            margin-top: 1px;
-            color: #dc2626;
-            font-weight: 700;
-            text-align: center;
-            max-width: 100%;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-            padding: 0 2px;
+            font-size: 9px; line-height: 1.1; margin-top: 1px; color: #dc2626; font-weight: 700;
+            text-align: center; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 2px;
         }
-        .wk-cal-cell.selected .wk-holiday-name {
-            color: #fee2e2;
-        }
+        .wk-cal-cell.selected .wk-holiday-name { color: #fee2e2; }
         .wk-dot-indicator { width: 6px; height: 6px; border-radius: 50%; background: #f59e0b; margin-top: 2px; }
         .wk-cal-cell.selected .wk-dot-indicator { background: #ffffff; }
 
         .wk-weekly-title {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 8px;
-            font-weight: 700;
-            font-size: 14px;
-            margin-bottom: 10px;
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+            gap: 8px; font-weight: 700; font-size: 14px; margin-bottom: 10px;
         }
         .wk-week-nav-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
         .wk-week-nav-btn {
-            padding: 5px 9px;
-            border: 1px solid var(--border-color);
-            background: #f8fafc;
-            border-radius: 5px;
-            font-size: 12px;
-            font-weight: 700;
-            cursor: pointer;
+            padding: 5px 9px; border: 1px solid var(--border-color); background: #f8fafc;
+            border-radius: 5px; font-size: 12px; font-weight: 700; cursor: pointer;
         }
         .wk-week-range-label { font-size: 12px; color: #475569; font-weight: 700; }
         .wk-filter-controls {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 8px;
-            flex-wrap: wrap;
-            margin-bottom: 10px;
+            display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;
         }
         .wk-worker-filter-bar { display: flex; gap: 5px; flex-wrap: wrap; }
         .wk-worker-filter-btn {
-            padding: 5px 10px;
-            border-radius: 999px;
-            border: 1px solid var(--border-color);
-            background: #f8fafc;
-            font-size: 12px;
-            font-weight: 700;
-            cursor: pointer;
+            padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border-color);
+            background: #f8fafc; font-size: 12px; font-weight: 700; cursor: pointer;
         }
         .wk-worker-filter-btn.active { background: var(--primary); color: #ffffff; border-color: var(--primary); }
         .wk-car-filter-wrap { display: flex; align-items: center; gap: 6px; }
         .wk-car-filter-label { font-size: 12px; font-weight: 700; color: #334155; }
         .wk-car-filter-select { padding: 5px 8px; border: 1px solid var(--border-color); border-radius: 6px; font-size: 12px; }
-        .wk-weekly-grid {
-            display: grid;
-            grid-template-columns: repeat(7, 1fr);
-            gap: 8px;
-        }
-        @media (max-width: 900px) {
-            .wk-weekly-grid { grid-template-columns: repeat(2, 1fr); }
-        }
-        @media (max-width: 560px) {
-            .wk-weekly-grid { grid-template-columns: 1fr; }
-        }
+        .wk-weekly-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+        @media (max-width: 900px) { .wk-weekly-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 560px) { .wk-weekly-grid { grid-template-columns: 1fr; } }
         .wk-day-box {
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-radius: 8px;
-            padding: 8px;
-            min-height: 110px;
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
+            background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px;
+            min-height: 110px; display: flex; flex-direction: column; gap: 6px;
         }
         .wk-day-box.today-box { background: #eff6ff; border-color: #93c5fd; }
         .wk-day-header {
-            font-size: 12px;
-            font-weight: 800;
-            color: #334155;
-            border-bottom: 1px solid #e2e8f0;
-            padding-bottom: 4px;
-            cursor: pointer;
+            font-size: 12px; font-weight: 800; color: #334155;
+            border-bottom: 1px solid #e2e8f0; padding-bottom: 4px; cursor: pointer;
         }
-        .wk-day-header.holiday {
-            color: #dc2626;
-        }
+        .wk-day-header.holiday { color: #dc2626; }
         .wk-task-item {
-            background: #ffffff;
-            border: 1px solid #cbd5e1;
-            border-left: 4px solid #f59e0b;
-            border-radius: 6px;
-            padding: 6px 7px;
-            font-size: 12px;
-            cursor: pointer;
-            display: flex;
-            flex-direction: column;
-            gap: 2px;
+            background: #ffffff; border: 1px solid #cbd5e1; border-left: 4px solid #f59e0b;
+            border-radius: 6px; padding: 6px 7px; font-size: 12px; cursor: pointer;
+            display: flex; flex-direction: column; gap: 2px;
         }
         .wk-task-item.in-progress { border-left-color: #2563eb; }
         .wk-task-item.completed { border-left-color: #16a34a; opacity: 0.85; }
-        .wk-task-item.attendance-leave {
-            border-left-color: #e11d48;
-            background: #fff1f2;
-        }
+        .wk-task-item.attendance-leave { border-left-color: #e11d48; background: #fff1f2; }
         .wk-task-name { font-weight: 700; color: #0f172a; }
         .wk-task-badge { font-size: 10px; color: #475569; font-weight: 600; }
 
         .wk-day-popup-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
         .wk-selected-task-card {
-            background: #f8fafc;
-            border: 1px solid #cbd5e1;
-            border-left: 4px solid #f59e0b;
-            border-radius: 6px;
-            padding: 10px;
-            cursor: pointer;
+            background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #f59e0b;
+            border-radius: 6px; padding: 10px; cursor: pointer;
         }
         .wk-selected-task-card.in-progress { border-left-color: #2563eb; }
         .wk-selected-task-card.completed { border-left-color: #16a34a; }
-        .wk-selected-task-card.attendance-leave {
-            border-left-color: #e11d48;
-            background: #fff1f2;
-        }
+        .wk-selected-task-card.attendance-leave { border-left-color: #e11d48; background: #fff1f2; }
         .wk-selected-task-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
         .wk-selected-task-name { font-weight: 700; font-size: 13px; }
         .wk-selected-task-meta { font-size: 11px; color: #475569; margin-top: 4px; display: flex; gap: 6px; flex-wrap: wrap; }
         .wk-open-form-btn, .wk-submit-btn {
-            width: 100%;
-            padding: 10px;
-            border: none;
-            border-radius: 6px;
-            background: var(--primary);
-            color: #ffffff;
-            font-weight: 700;
-            font-size: 14px;
-            cursor: pointer;
+            width: 100%; padding: 10px; border: none; border-radius: 6px; background: var(--primary);
+            color: #ffffff; font-weight: 700; font-size: 14px; cursor: pointer;
         }
         .wk-cancel-btn {
-            padding: 10px;
-            border: 1px solid var(--border-color);
-            border-radius: 6px;
-            background: #f1f5f9;
-            color: #334155;
-            font-weight: 700;
-            font-size: 14px;
-            cursor: pointer;
+            padding: 10px; border: 1px solid var(--border-color); border-radius: 6px;
+            background: #f1f5f9; color: #334155; font-weight: 700; font-size: 14px; cursor: pointer;
         }
         .wk-form-container { display: flex; flex-direction: column; gap: 10px; }
         .wk-form-container label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 3px; }
         .wk-form-container input, .wk-form-container select {
-            width: 100%;
-            padding: 8px 10px;
-            border: 1px solid var(--border-color);
-            border-radius: 6px;
-            font-size: 13px;
+            width: 100%; padding: 8px 10px; border: 1px solid var(--border-color); border-radius: 6px; font-size: 13px;
         }
         .wk-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
         .wk-form-row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
@@ -424,102 +314,41 @@
 
         /* 캠핑카 생산 현황판 스타일 */
         .cc-container { display: flex; flex-direction: column; gap: 12px; }
-        .cc-section {
-            background: #ffffff;
-            border-radius: 10px;
-            padding: 14px;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
-        }
+        .cc-section { background: #ffffff; border-radius: 10px; padding: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
         .cc-top-register-bar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 10px;
-            flex-wrap: wrap;
-            border-bottom: 2px solid #e2e8f0;
-            padding-bottom: 10px;
-            margin-bottom: 12px;
+            display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+            border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; margin-bottom: 12px;
         }
-        .cc-top-register-title {
-            font-size: 16px;
-            font-weight: 800;
-            color: #0f172a;
-            margin: 0;
-        }
+        .cc-top-register-title { font-size: 16px; font-weight: 800; color: #0f172a; margin: 0; }
         .cc-open-reg-btn {
-            background: #0284c7;
-            color: #ffffff;
-            border: none;
-            padding: 9px 14px;
-            border-radius: 6px;
-            font-size: 13px;
-            font-weight: 700;
-            cursor: pointer;
-            box-shadow: 0 2px 4px rgba(2, 132, 199, 0.22);
+            background: #0284c7; color: #ffffff; border: none; padding: 9px 14px; border-radius: 6px;
+            font-size: 13px; font-weight: 700; cursor: pointer; box-shadow: 0 2px 4px rgba(2, 132, 199, 0.22);
         }
         .cc-open-reg-btn:hover { background: #0369a1; }
-
         .cc-toolbar-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 8px;
-            flex-wrap: wrap;
-            margin-bottom: 8px;
+            display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px;
         }
         .cc-filter-bar { display: flex; gap: 6px; flex-wrap: wrap; }
         .cc-filter-btn {
-            padding: 6px 12px;
-            border: 1px solid var(--border-color);
-            border-radius: 999px;
-            background: #f8fafc;
-            font-size: 12px;
-            font-weight: 700;
-            cursor: pointer;
+            padding: 6px 12px; border: 1px solid var(--border-color); border-radius: 999px;
+            background: #f8fafc; font-size: 12px; font-weight: 700; cursor: pointer;
         }
         .cc-filter-btn.active { background: #1d4ed8; color: #ffffff; border-color: #1d4ed8; }
         .cc-sort-bar { display: flex; align-items: center; gap: 6px; }
         .cc-sort-label { font-size: 12px; font-weight: 700; color: #64748b; }
         .cc-sort-btn {
-            padding: 5px 10px;
-            border: 1px solid var(--border-color);
-            border-radius: 5px;
-            background: #ffffff;
-            font-size: 12px;
-            font-weight: 700;
-            cursor: pointer;
+            padding: 5px 10px; border: 1px solid var(--border-color); border-radius: 5px;
+            background: #ffffff; font-size: 12px; font-weight: 700; cursor: pointer;
         }
         .cc-drag-tip {
-            font-size: 12px;
-            color: #475569;
-            background: #f8fafc;
-            border: 1px dashed #cbd5e1;
-            border-radius: 6px;
-            padding: 6px 10px;
-            margin-bottom: 10px;
+            font-size: 12px; color: #475569; background: #f8fafc; border: 1px dashed #cbd5e1;
+            border-radius: 6px; padding: 6px 10px; margin-bottom: 10px;
         }
-        .cc-drag-handle {
-            font-size: 18px;
-            color: #64748b;
-            cursor: grab;
-            padding: 0 4px;
-            user-select: none;
-            touch-action: none;
-        }
+        .cc-drag-handle { font-size: 18px; color: #64748b; cursor: grab; padding: 0 4px; user-select: none; touch-action: none; }
         .cc-touch-drag-ghost {
-            display: none;
-            position: fixed;
-            left: 16px;
-            right: 16px;
-            background: #1e293b;
-            color: #ffffff;
-            padding: 10px 14px;
-            border-radius: 8px;
-            font-size: 13px;
-            font-weight: 700;
-            z-index: 3000;
-            pointer-events: none;
-            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+            display: none; position: fixed; left: 16px; right: 16px; background: #1e293b; color: #ffffff;
+            padding: 10px 14px; border-radius: 8px; font-size: 13px; font-weight: 700; z-index: 3000;
+            pointer-events: none; box-shadow: 0 8px 20px rgba(0,0,0,0.3);
         }
         .cc-touch-drag-sub { font-size: 11px; color: #cbd5e1; font-weight: 400; margin-top: 2px; }
         .cc-car-card.dragging-source { opacity: 0.4; }
@@ -527,525 +356,285 @@
         .cc-car-card.drop-target-below { border-bottom: 3px solid #2563eb; }
 
         .cc-form-block {
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-radius: 8px;
-            padding: 10px;
-            margin-bottom: 10px;
+            background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; margin-bottom: 10px;
         }
         .cc-block-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-weight: 800;
-            font-size: 13px;
-            color: #1e293b;
-            margin-bottom: 8px;
+            display: flex; justify-content: space-between; align-items: center;
+            font-weight: 800; font-size: 13px; color: #1e293b; margin-bottom: 8px;
         }
         .cc-form-group { margin-bottom: 8px; }
         .cc-label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 3px; }
-        .cc-input {
-            width: 100%;
-            padding: 8px 10px;
-            border: 1px solid var(--border-color);
-            border-radius: 5px;
-            font-size: 13px;
-        }
+        .cc-input { width: 100%; padding: 8px 10px; border: 1px solid var(--border-color); border-radius: 5px; font-size: 13px; }
         .cc-furniture-box { margin-bottom: 6px; }
         .cc-furniture-box label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 2px; }
         .cc-process-input-row {
-            background: #ffffff;
-            border: 1px solid #cbd5e1;
-            border-radius: 6px;
-            padding: 8px;
-            margin-bottom: 6px;
-            display: flex;
-            flex-direction: column;
-            gap: 5px;
+            background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px;
+            margin-bottom: 6px; display: flex; flex-direction: column; gap: 5px;
         }
-        .cc-process-input-row.is-excluded {
-            background: #f1f5f9;
-            border-style: dashed;
-            opacity: 0.65;
-        }
+        .cc-process-input-row.is-excluded { background: #f1f5f9; border-style: dashed; opacity: 0.65; }
         .cc-process-input-row label { font-size: 12px; color: #312e81; font-weight: bold; margin: 0; }
         .cc-exclude-check {
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            font-size: 11px !important;
-            font-weight: 700 !important;
-            color: #64748b !important;
-            cursor: pointer;
-            user-select: none;
+            display: inline-flex; align-items: center; gap: 4px; font-size: 11px !important;
+            font-weight: 700 !important; color: #64748b !important; cursor: pointer; user-select: none;
         }
         .cc-exclude-btn {
-            padding: 3px 7px;
-            font-size: 10px;
-            font-weight: 700;
-            border-radius: 4px;
-            border: 1px solid #cbd5e1;
-            background: #f8fafc;
-            color: #475569;
-            cursor: pointer;
-            margin-left: 4px;
+            padding: 3px 7px; font-size: 10px; font-weight: 700; border-radius: 4px;
+            border: 1px solid #cbd5e1; background: #f8fafc; color: #475569; cursor: pointer; margin-left: 4px;
         }
-        .cc-exclude-btn.excluded {
-            background: #e2e8f0;
-            color: #1e293b;
-            border-color: #94a3b8;
-        }
+        .cc-exclude-btn.excluded { background: #e2e8f0; color: #1e293b; border-color: #94a3b8; }
         .cc-process-inputs-grid { display: flex; gap: 5px; align-items: center; }
         .cc-process-inputs-grid input, .cc-process-inputs-grid select { padding: 6px; font-size: 12px; }
-
-        .cc-worker-chips {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 5px;
-            margin-top: 2px;
-        }
+        .cc-worker-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 2px; }
         .cc-worker-chip {
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            padding: 4px 9px;
-            border-radius: 999px;
-            border: 1px solid #cbd5e1;
-            background: #ffffff;
-            color: #334155;
-            font-size: 11px;
-            font-weight: 700;
-            cursor: pointer;
-            user-select: none;
-            transition: all 0.12s ease;
+            display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px; border-radius: 999px;
+            border: 1px solid #cbd5e1; background: #ffffff; color: #334155; font-size: 11px;
+            font-weight: 700; cursor: pointer; user-select: none; transition: all 0.12s ease;
         }
-        .cc-worker-chip:hover {
-            border-color: #4f46e5;
-            background: #eef2ff;
-        }
-        .cc-worker-chip.selected {
-            background: #4f46e5;
-            color: #ffffff;
-            border-color: #4338ca;
-        }
-        .cc-worker-chip input[type="checkbox"] {
-            display: none;
-        }
-
+        .cc-worker-chip:hover { border-color: #4f46e5; background: #eef2ff; }
+        .cc-worker-chip.selected { background: #4f46e5; color: #ffffff; border-color: #4338ca; }
+        .cc-worker-chip input[type="checkbox"] { display: none; }
         .cc-action-btn {
-            width: 100%;
-            background: #007bff;
-            color: white;
-            border: none;
-            padding: 12px;
-            border-radius: 4px;
-            cursor: pointer;
-            font-weight: bold;
-            font-size: 15px;
-            margin-top: 6px;
+            width: 100%; background: #007bff; color: white; border: none; padding: 12px;
+            border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 15px; margin-top: 6px;
         }
         .cc-action-btn:hover { background: #0056b3; }
 
         .cc-car-card {
-            background: white;
-            border: 1px solid #ddd;
-            border-radius: 8px;
-            margin-bottom: 12px;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-            overflow: hidden;
+            background: white; border: 1px solid #ddd; border-radius: 8px;
+            margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); overflow: hidden;
         }
         .cc-car-card.pending { border-left: 6px solid #f59e0b; }
         .cc-car-card.in-progress { border-left: 6px solid #2196F3; }
         .cc-car-card.completed { border-left: 6px solid #4CAF50; background-color: #fafafa; }
-
         .cc-car-header {
-            background: #e9ecef;
-            padding: 12px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 8px;
-            cursor: pointer;
-            font-weight: bold;
+            background: #e9ecef; padding: 12px; display: flex; justify-content: space-between;
+            align-items: center; gap: 8px; cursor: pointer; font-weight: bold;
         }
-        .cc-car-header-left {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            min-width: 0;
-            flex: 1;
-        }
+        .cc-car-header-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
         .cc-car-title { font-size: 15px; color: #222; }
-        .cc-car-header-right {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            flex-shrink: 0;
-            flex-wrap: wrap;
-        }
+        .cc-car-header-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; flex-wrap: wrap; }
         .cc-car-body { padding: 12px; display: none; border-top: 1px solid #ddd; font-size: 13px; color: #444; line-height: 1.6; }
         .cc-car-body.active { display: block; }
-
-        .cc-proc-wrap {
-            background: #f8fafc;
-            border: 1px solid #cbd5e1;
-            border-radius: 8px;
-            padding: 10px;
-            margin-top: 8px;
-        }
-        .cc-proc-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 8px;
-            cursor: pointer;
-            user-select: none;
-        }
-        .cc-proc-title {
-            font-weight: bold;
-            color: #007bff;
-            font-size: 13px;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
+        .cc-proc-wrap { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; margin-top: 8px; }
+        .cc-proc-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; cursor: pointer; user-select: none; }
+        .cc-proc-title { font-weight: bold; color: #007bff; font-size: 13px; display: flex; align-items: center; gap: 6px; }
         .cc-progress-badge {
-            background: #e0f2fe;
-            color: #0369a1;
-            border: 1px solid #bae6fd;
-            padding: 2px 8px;
-            border-radius: 999px;
-            font-size: 11px;
-            font-weight: bold;
-            white-space: nowrap;
+            background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; padding: 2px 8px;
+            border-radius: 999px; font-size: 11px; font-weight: bold; white-space: nowrap;
         }
         .cc-progress-badge.all-done { background: #dcfce7; color: #15803d; border-color: #bbf7d0; }
         .cc-collapsed-summary {
-            margin-top: 8px;
-            padding: 8px 10px;
-            background: #ffffff;
-            border: 1px dashed #cbd5e1;
-            border-radius: 6px;
-            font-size: 12px;
-            color: #334155;
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
+            margin-top: 8px; padding: 8px 10px; background: #ffffff; border: 1px dashed #cbd5e1;
+            border-radius: 6px; font-size: 12px; color: #334155; display: flex; flex-direction: column; gap: 4px;
         }
         .cc-bar-track { width: 100%; height: 6px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
         .cc-bar-fill { height: 100%; background: #2563eb; border-radius: 999px; transition: width 0.2s ease; }
         .cc-bar-fill.all-done { background: #16a34a; }
         .cc-proc-body { margin-top: 10px; }
-
         .cc-process-box {
-            background: #fff;
-            border: 1px solid #e2e8f0;
-            border-radius: 6px;
-            padding: 8px;
-            margin-bottom: 8px;
-            transition: background-color 0.3s ease, border-color 0.3s ease;
+            background: #fff; border: 1px solid #e2e8f0; border-radius: 6px; padding: 8px;
+            margin-bottom: 8px; transition: background-color 0.3s ease, border-color 0.3s ease;
         }
-        .cc-process-box.is-excluded {
-            background: #f1f5f9;
-            border: 1px dashed #cbd5e1;
-            opacity: 0.78;
-        }
+        .cc-process-box.is-excluded { background: #f1f5f9; border: 1px dashed #cbd5e1; opacity: 0.78; }
         .cc-process-box:last-child { margin-bottom: 0; }
         .cc-process-box.highlighted-proc {
-            background: #eff6ff;
-            border-color: #2563eb;
-            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.25);
+            background: #eff6ff; border-color: #2563eb; box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.25);
         }
         .cc-process-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-weight: bold;
-            color: #333;
-            margin-bottom: 5px;
-            font-size: 13px;
+            display: flex; justify-content: space-between; align-items: center;
+            font-weight: bold; color: #333; margin-bottom: 5px; font-size: 13px;
         }
-        .cc-process-box.is-excluded .cc-process-header {
-            margin-bottom: 0;
-        }
+        .cc-process-box.is-excluded .cc-process-header { margin-bottom: 0; }
         .cc-process-details { display: flex; flex-direction: column; gap: 5px; margin-top: 4px; }
         .cc-process-details-row { display: flex; gap: 5px; align-items: center; }
         .cc-process-details input, .cc-process-details select { padding: 4px; font-size: 11px; }
-
         .cc-status-btn { padding: 5px 8px; font-size: 11px; cursor: pointer; border-radius: 4px; border: none; font-weight: bold; }
         .btn-ready { background: #ffc107; color: black; }
         .btn-ing { background: #17a2b8; color: white; }
         .btn-done { background: #28a745; color: white; }
-
-        .badge-stage-active {
-            background-color: #1d4ed8;
-            color: white;
-            padding: 3px 9px;
-            border-radius: 4px;
-            font-size: 11px;
-            font-weight: bold;
-            white-space: nowrap;
-        }
-        .badge-stage-idle {
-            background-color: #475569;
-            color: white;
-            padding: 3px 9px;
-            border-radius: 4px;
-            font-size: 11px;
-            font-weight: bold;
-            white-space: nowrap;
-        }
-        .badge-completed {
-            background-color: #16a34a;
-            color: white;
-            padding: 3px 9px;
-            border-radius: 4px;
-            font-size: 11px;
-            font-weight: bold;
-            white-space: nowrap;
-        }
-
+        .badge-stage-active { background-color: #1d4ed8; color: white; padding: 3px 9px; border-radius: 4px; font-size: 11px; font-weight: bold; white-space: nowrap; }
+        .badge-stage-idle { background-color: #475569; color: white; padding: 3px 9px; border-radius: 4px; font-size: 11px; font-weight: bold; white-space: nowrap; }
+        .badge-completed { background-color: #16a34a; color: white; padding: 3px 9px; border-radius: 4px; font-size: 11px; font-weight: bold; white-space: nowrap; }
         .cc-photo-btn {
-            background: #6f42c1;
-            color: white;
-            border: none;
-            padding: 3px 6px;
-            font-size: 10px;
-            border-radius: 3px;
-            cursor: pointer;
-            font-weight: bold;
-            margin-left: 5px;
+            background: #6f42c1; color: white; border: none; padding: 3px 6px; font-size: 10px;
+            border-radius: 3px; cursor: pointer; font-weight: bold; margin-left: 5px;
         }
         .cc-photo-btn.has-photo { background: #20c997; }
-
         .cc-card-footer { display: flex; gap: 6px; margin-top: 10px; padding-top: 8px; border-top: 1px solid #eee; flex-wrap: wrap; }
         .cc-sub-btn { padding: 8px 10px; font-size: 12px; border-radius: 4px; border: none; cursor: pointer; font-weight: bold; flex: 1; }
         .cc-edit-btn { background: #6c757d; color: white; }
         .cc-report-btn { background: #dc3545; color: white; }
         .cc-archive-btn { background: #17a2b8; color: white; }
         .cc-delete-btn { background: #343a40; color: white; }
-
         .cc-issue-title { font-weight: bold; color: #c92a2a; font-size: 13px; margin: 12px 0 6px 0; border-top: 1px dashed #ff8787; padding-top: 8px; }
         .cc-issue-item {
-            background: #fff5f5;
-            border: 1px solid #ffa8a8;
-            padding: 8px;
-            border-radius: 4px;
-            margin-bottom: 6px;
-            font-size: 12px;
-            color: #c92a2a;
-            cursor: pointer;
+            background: #fff5f5; border: 1px solid #ffa8a8; padding: 8px; border-radius: 4px;
+            margin-bottom: 6px; font-size: 12px; color: #c92a2a; cursor: pointer;
         }
         .cc-file-tag-box { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
         .cc-file-tag {
-            background: #e9ecef;
-            border: 1px solid #ced4da;
-            border-radius: 4px;
-            padding: 4px 8px;
-            font-size: 12px;
-            display: flex;
-            align-items: center;
-            gap: 6px;
+            background: #e9ecef; border: 1px solid #ced4da; border-radius: 4px; padding: 4px 8px;
+            font-size: 12px; display: flex; align-items: center; gap: 6px;
         }
         .cc-file-tag span { max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #333; }
         .cc-file-tag button { background: #dc3545; color: white; border: none; border-radius: 3px; cursor: pointer; font-size: 10px; padding: 2px 5px; font-weight: bold; }
         .cc-download-link {
-            color: #007bff;
-            text-decoration: none;
-            font-weight: bold;
-            background: #e7f5ff;
-            padding: 4px 10px;
-            border-radius: 4px;
-            border: 1px solid #74c0fc;
-            display: inline-block;
-            margin: 2px;
-            font-size: 12px;
+            color: #007bff; text-decoration: none; font-weight: bold; background: #e7f5ff;
+            padding: 4px 10px; border-radius: 4px; border: 1px solid #74c0fc; display: inline-block; margin: 2px; font-size: 12px;
         }
 
-        /* ================= 3. 자재/소모품 관리 스타일 ================= */
-        .mat-panel {
-            background: #ffffff;
-            border-radius: 8px;
-            padding: 16px;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-        }
+        /* ================= 3. 자재/소모품 및 구매업체 관리 스타일 ================= */
+        .mat-panel { background: #ffffff; border-radius: 8px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
         .mat-header-bar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 10px;
-            flex-wrap: wrap;
-            border-bottom: 2px solid #e2e8f0;
-            padding-bottom: 10px;
-            margin-bottom: 12px;
+            display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+            border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; margin-bottom: 12px;
         }
-        .mat-header-bar h3 {
-            font-size: 16px;
-            margin: 0;
-            color: #0f172a;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
+        .mat-header-bar h3 { font-size: 16px; margin: 0; color: #0f172a; display: flex; align-items: center; gap: 8px; }
+        .mat-header-actions { display: flex; gap: 6px; flex-wrap: wrap; }
         .mat-count-pill {
-            font-size: 12px;
-            font-weight: 700;
-            background: #f1f5f9;
-            color: #334155;
-            padding: 2px 8px;
-            border-radius: 999px;
+            font-size: 12px; font-weight: 700; background: #f1f5f9; color: #334155;
+            padding: 2px 8px; border-radius: 999px;
         }
         .mat-open-modal-btn {
-            background: #16a34a;
-            color: #ffffff;
-            border: none;
-            padding: 9px 14px;
-            border-radius: 6px;
-            font-size: 13px;
-            font-weight: 700;
-            cursor: pointer;
-            box-shadow: 0 2px 4px rgba(22, 163, 74, 0.22);
+            background: #16a34a; color: #ffffff; border: none; padding: 9px 14px; border-radius: 6px;
+            font-size: 13px; font-weight: 700; cursor: pointer; box-shadow: 0 2px 4px rgba(22, 163, 74, 0.22);
         }
         .mat-open-modal-btn:hover { background: #15803d; }
+        .mat-supplier-manage-btn {
+            background: #0f766e; color: #ffffff; border: none; padding: 9px 12px; border-radius: 6px;
+            font-size: 13px; font-weight: 700; cursor: pointer;
+        }
+        .mat-supplier-manage-btn:hover { background: #115e59; }
 
         .mat-field { margin-bottom: 10px; }
-        .mat-field label {
-            display: block;
-            font-size: 12px;
-            font-weight: 700;
-            color: #334155;
-            margin-bottom: 4px;
-        }
-        .mat-field input, .mat-field select {
-            width: 100%;
-            padding: 9px 10px;
-            border: 1px solid var(--border-color);
-            border-radius: 6px;
-            font-size: 14px;
-            background: #ffffff;
+        .mat-field label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 4px; }
+        .mat-field input, .mat-field select, .mat-field textarea {
+            width: 100%; padding: 9px 10px; border: 1px solid var(--border-color);
+            border-radius: 6px; font-size: 14px; background: #ffffff; font-family: inherit;
         }
         .mat-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
         .mat-submit-btn {
-            padding: 10px;
-            border: none;
-            border-radius: 6px;
-            background: #16a34a;
-            color: #ffffff;
-            font-size: 14px;
-            font-weight: 700;
-            cursor: pointer;
+            padding: 10px; border: none; border-radius: 6px; background: #16a34a;
+            color: #ffffff; font-size: 14px; font-weight: 700; cursor: pointer;
         }
         .mat-submit-btn:hover { background: #15803d; }
 
         .mat-toolbar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 8px;
-            flex-wrap: wrap;
-            margin-bottom: 14px;
+            display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px;
+        }
+        .mat-toolbar-row {
+            display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
         }
         .mat-cat-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
         .mat-cat-btn {
-            padding: 6px 12px;
-            border: 1px solid var(--border-color);
-            background: #f8fafc;
-            color: #334155;
-            border-radius: 999px;
-            font-size: 12px;
-            font-weight: 700;
-            cursor: pointer;
+            padding: 6px 12px; border: 1px solid var(--border-color); background: #f8fafc;
+            color: #334155; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
         }
-        .mat-cat-btn.active {
-            background: #16a34a;
-            color: #ffffff;
-            border-color: #16a34a;
+        .mat-cat-btn.active { background: #16a34a; color: #ffffff; border-color: #16a34a; }
+        .mat-cat-btn.low-filter { border-color: #fca5a5; color: #b91c1c; background: #fff5f5; }
+        .mat-cat-btn.low-filter.active { background: #dc2626; color: #ffffff; border-color: #dc2626; }
+        .mat-cat-btn.fav-filter { border-color: #fcd34d; color: #92400e; background: #fffbeb; }
+        .mat-cat-btn.fav-filter.active { background: #d97706; color: #ffffff; border-color: #d97706; }
+
+        .mat-subcat-bar {
+            display: none; gap: 5px; flex-wrap: wrap; align-items: center;
+            background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 8px; padding: 7px 9px;
         }
-        .mat-cat-btn.low-filter {
-            border-color: #fca5a5;
-            color: #b91c1c;
-            background: #fff5f5;
+        .mat-subcat-bar.visible { display: flex; }
+        .mat-subcat-label { font-size: 11px; font-weight: 700; color: #64748b; margin-right: 4px; }
+        .mat-subcat-btn {
+            padding: 4px 10px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155;
+            border-radius: 999px; font-size: 11px; font-weight: 700; cursor: pointer;
         }
-        .mat-cat-btn.low-filter.active {
-            background: #dc2626;
-            color: #ffffff;
-            border-color: #dc2626;
+        .mat-subcat-btn.active { background: #0f766e; color: #ffffff; border-color: #0f766e; }
+
+        .mat-filter-controls {
+            display: flex; gap: 6px; flex-wrap: wrap; align-items: center; flex: 1;
+        }
+        .mat-filter-select {
+            padding: 7px 9px; border: 1px solid var(--border-color); border-radius: 6px;
+            font-size: 12px; font-weight: 600; background: #ffffff; color: #334155;
         }
         .mat-search-input {
-            padding: 7px 11px;
-            border: 1px solid var(--border-color);
-            border-radius: 6px;
-            font-size: 13px;
-            min-width: 200px;
-            flex: 1;
-            max-width: 300px;
+            padding: 7px 11px; border: 1px solid var(--border-color); border-radius: 6px;
+            font-size: 13px; min-width: 180px; flex: 1;
         }
 
         .mat-desktop-table-wrap { width: 100%; overflow-x: auto; }
-        .mat-table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 13px;
+        .mat-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        .mat-table th, .mat-table td { border-bottom: 1px solid #e2e8f0; padding: 9px 7px; text-align: left; vertical-align: middle; }
+        .mat-table th { background: #f8fafc; font-size: 12px; font-weight: 700; color: #475569; white-space: nowrap; }
+        .mat-group-row td {
+            background: #eef2ff; color: #1e3a8a; font-weight: 800; font-size: 12px;
+            padding: 7px 10px; border-top: 2px solid #c7d2fe; border-bottom: 1px solid #c7d2fe;
         }
-        .mat-table th, .mat-table td {
-            border-bottom: 1px solid #e2e8f0;
-            padding: 10px 8px;
-            text-align: left;
-            vertical-align: middle;
-        }
-        .mat-table th {
-            background: #f8fafc;
-            font-size: 12px;
-            font-weight: 700;
-            color: #475569;
-            white-space: nowrap;
+        .mat-mobile-group-header {
+            background: #eef2ff; color: #1e3a8a; font-weight: 800; font-size: 13px;
+            padding: 7px 11px; border-radius: 6px; border-left: 4px solid #4f46e5; margin-top: 6px;
         }
 
-        .cat-pill {
-            display: inline-block;
-            padding: 3px 8px;
-            border-radius: 999px;
-            font-size: 11px;
-            font-weight: 700;
-            white-space: nowrap;
-        }
+        .cat-pill { display: inline-block; padding: 3px 7px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
         .cat-목재 { background: #dcfce7; color: #166534; }
         .cat-가구철물 { background: #dbeafe; color: #1e40af; }
         .cat-소모품 { background: #fef3c7; color: #92400e; }
+        .subcat-pill {
+            display: inline-block; padding: 2px 6px; border-radius: 4px; font-size: 10px;
+            font-weight: 700; background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; margin-left: 3px;
+        }
+        .loc-badge {
+            display: inline-block; padding: 2px 6px; border-radius: 4px; font-size: 11px;
+            font-weight: 700; background: #f0fdfa; color: #0f766e; border: 1px solid #99f6e4;
+        }
+        .supplier-badge {
+            display: inline-flex; align-items: center; gap: 3px; padding: 3px 8px;
+            border-radius: 999px; font-size: 11px; font-weight: 700;
+            background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe;
+            cursor: pointer; white-space: nowrap;
+        }
+        .supplier-badge:hover { background: #dbeafe; }
+        .fav-btn {
+            background: none; border: none; font-size: 17px; cursor: pointer; padding: 0 2px;
+            line-height: 1; color: #cbd5e1;
+        }
+        .fav-btn.is-fav { color: #f59e0b; }
 
         .qty-badge {
-            font-weight: 800;
-            font-size: 13px;
-            padding: 3px 8px;
-            border-radius: 5px;
-            background: #f1f5f9;
-            color: #0f172a;
-            white-space: nowrap;
+            font-weight: 800; font-size: 13px; padding: 3px 8px; border-radius: 5px;
+            background: #f1f5f9; color: #0f172a; white-space: nowrap; cursor: pointer;
+            border: 1px solid transparent;
         }
-        .qty-badge.low {
-            background: #fee2e2;
-            color: #b91c1c;
-        }
+        .qty-badge:hover { border-color: #94a3b8; }
+        .qty-badge.low { background: #fee2e2; color: #b91c1c; }
         .mat-mini-btn {
-            padding: 5px 9px;
-            border-radius: 5px;
-            border: 1px solid #cbd5e1;
-            background: #ffffff;
-            font-size: 12px;
-            font-weight: 700;
-            cursor: pointer;
-            white-space: nowrap;
+            padding: 5px 8px; border-radius: 5px; border: 1px solid #cbd5e1; background: #ffffff;
+            font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
         }
         .mat-mini-btn:hover { background: #f1f5f9; }
-        .mat-mini-btn.qty-step {
-            padding: 5px 10px;
-            font-size: 13px;
-            background: #f8fafc;
+        .mat-mini-btn.qty-step { padding: 4px 8px; font-size: 12px; background: #f8fafc; }
+        .mat-mini-btn.del { color: #dc2626; border-color: #fca5a5; background: #fff5f5; }
+
+        /* 빠른 수량 조정 팝업 버튼 */
+        .qty-preset-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
+        .qty-preset-btn {
+            padding: 10px 4px; border-radius: 6px; border: 1px solid #cbd5e1; background: #f8fafc;
+            font-size: 14px; font-weight: 800; cursor: pointer;
         }
-        .mat-mini-btn.del {
-            color: #dc2626;
-            border-color: #fca5a5;
-            background: #fff5f5;
+        .qty-preset-btn.minus { color: #b91c1c; background: #fff5f5; border-color: #fca5a5; }
+        .qty-preset-btn.plus { color: #15803d; background: #f0fdf4; border-color: #86efac; }
+
+        /* 업체 카드 */
+        .supplier-card {
+            background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0f766e;
+            border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; font-size: 13px;
+        }
+        .supplier-card-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+        .supplier-card-name { font-size: 14px; font-weight: 800; color: #0f172a; }
+        .supplier-card-meta { font-size: 12px; color: #475569; margin-top: 4px; line-height: 1.5; }
+        .supplier-card-actions { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 7px; }
+        .sup-action-link {
+            display: inline-flex; align-items: center; gap: 3px; padding: 5px 9px; border-radius: 5px;
+            font-size: 11px; font-weight: 700; text-decoration: none; border: 1px solid #93c5fd;
+            background: #eff6ff; color: #1d4ed8;
         }
 
         .mat-mobile-cards { display: none; }
@@ -1054,126 +643,49 @@
             body { padding: 8px; }
             .mat-panel { padding: 12px; }
             .mat-desktop-table-wrap { display: none; }
-            .mat-mobile-cards {
-                display: flex;
-                flex-direction: column;
-                gap: 10px;
-            }
-            .mat-search-input {
-                max-width: 100%;
-                width: 100%;
-            }
+            .mat-mobile-cards { display: flex; flex-direction: column; gap: 10px; }
+            .mat-search-input { width: 100%; min-width: 100%; }
+            .mat-filter-select { flex: 1; min-width: 45%; }
             .mat-card {
-                background: #ffffff;
-                border: 1px solid #cbd5e1;
-                border-left: 5px solid #16a34a;
-                border-radius: 8px;
-                padding: 12px;
-                box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
-                display: flex;
-                flex-direction: column;
-                gap: 8px;
+                background: #ffffff; border: 1px solid #cbd5e1; border-left: 5px solid #16a34a;
+                border-radius: 8px; padding: 12px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+                display: flex; flex-direction: column; gap: 7px;
             }
-            .mat-card.is-low {
-                border-left-color: #dc2626;
-                background: #fffafa;
-            }
-            .mat-card-top {
-                display: flex;
-                justify-content: space-between;
-                align-items: flex-start;
-                gap: 8px;
-            }
-            .mat-card-title-group {
-                display: flex;
-                align-items: center;
-                gap: 6px;
-                flex-wrap: wrap;
-            }
-            .mat-card-name {
-                font-size: 16px;
-                font-weight: 800;
-                color: #0f172a;
-                word-break: keep-all;
-            }
+            .mat-card.is-low { border-left-color: #dc2626; background: #fffafa; }
+            .mat-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+            .mat-card-title-group { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+            .mat-card-name { font-size: 15px; font-weight: 800; color: #0f172a; word-break: keep-all; }
             .mat-card-spec {
-                font-size: 14px;
-                font-weight: 600;
-                color: #1e293b;
-                background: #f8fafc;
-                border: 1px solid #e2e8f0;
-                border-radius: 6px;
-                padding: 6px 10px;
+                font-size: 13px; font-weight: 600; color: #1e293b; background: #f8fafc;
+                border: 1px solid #e2e8f0; border-radius: 6px; padding: 6px 10px;
             }
-            .mat-card-note {
-                font-size: 13px;
-                color: #475569;
-                padding-left: 2px;
-            }
+            .mat-card-meta-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+            .mat-card-note { font-size: 12px; color: #475569; padding-left: 2px; }
             .mat-card-bottom {
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-                gap: 8px;
-                padding-top: 8px;
-                border-top: 1px dashed #e2e8f0;
-                flex-wrap: wrap;
+                display: flex; justify-content: space-between; align-items: center; gap: 8px;
+                padding-top: 8px; border-top: 1px dashed #e2e8f0; flex-wrap: wrap;
             }
-            .mat-card-qty-area {
-                display: flex;
-                align-items: center;
-                gap: 6px;
-            }
-            .mat-card-actions {
-                display: flex;
-                gap: 6px;
-            }
+            .mat-card-qty-area { display: flex; align-items: center; gap: 5px; }
+            .mat-card-actions { display: flex; gap: 5px; }
         }
 
         /* ================= 공통 모달 / 사진 확대 ================= */
         .app-modal {
-            display: none;
-            position: fixed;
-            top: 0; left: 0;
-            width: 100%; height: 100%;
-            background: rgba(0,0,0,0.55);
-            justify-content: center;
-            align-items: center;
-            z-index: 1000;
-            padding: 14px;
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.55); justify-content: center; align-items: center; z-index: 1000; padding: 14px;
         }
         .app-modal-box {
-            background: white;
-            padding: 18px;
-            border-radius: 10px;
-            width: 100%;
-            max-width: 480px;
-            max-height: 88vh;
-            overflow-y: auto;
-            box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+            background: white; padding: 18px; border-radius: 10px; width: 100%; max-width: 480px;
+            max-height: 88vh; overflow-y: auto; box-shadow: 0 4px 16px rgba(0,0,0,0.25);
         }
         .app-modal-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 12px;
-            border-bottom: 1px solid var(--border-color);
-            padding-bottom: 8px;
-            font-weight: 700;
-            font-size: 15px;
+            display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;
+            border-bottom: 1px solid var(--border-color); padding-bottom: 8px; font-weight: 700; font-size: 15px;
         }
         .app-close-btn { background: none; border: none; font-size: 18px; cursor: pointer; }
         .app-close-full-btn {
-            width: 100%;
-            background: #6c757d;
-            color: white;
-            border: none;
-            padding: 10px;
-            border-radius: 6px;
-            font-weight: bold;
-            font-size: 13px;
-            cursor: pointer;
-            margin-top: 12px;
+            width: 100%; background: #6c757d; color: white; border: none; padding: 10px;
+            border-radius: 6px; font-weight: bold; font-size: 13px; cursor: pointer; margin-top: 12px;
         }
 
         .wk-detail-view { font-size: 14px; display: flex; flex-direction: column; gap: 10px; }
@@ -1183,23 +695,12 @@
         .wk-worker-badges { display: flex; gap: 4px; flex-wrap: wrap; }
         .wk-worker-badge { font-size: 11px; font-weight: 600; padding: 2px 6px; border-radius: 12px; border: 1px solid rgba(0,0,0,0.1); }
         .wk-modal-actions {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-top: 16px;
-            border-top: 1px solid var(--border-color);
-            padding-top: 12px;
-            gap: 6px;
-            flex-wrap: wrap;
+            display: flex; justify-content: space-between; align-items: center; margin-top: 16px;
+            border-top: 1px solid var(--border-color); padding-top: 12px; gap: 6px; flex-wrap: wrap;
         }
         .wk-modal-actions button {
-            padding: 6px 10px;
-            font-size: 12px;
-            border-radius: 4px;
-            cursor: pointer;
-            border: 1px solid var(--border-color);
-            background: white;
-            font-weight: 600;
+            padding: 6px 10px; font-size: 12px; border-radius: 4px; cursor: pointer;
+            border: 1px solid var(--border-color); background: white; font-weight: 600;
         }
         .wk-edit-btn { color: var(--primary); border-color: #93c5fd !important; background-color: #eff6ff !important; }
         .wk-sheet-btn { color: #065f46; border-color: #6ee7b7 !important; background-color: #ecfdf5 !important; }
@@ -1212,8 +713,7 @@
 
         .zoom-overlay {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.9); display: none; justify-content: center; align-items: center;
-            z-index: 2000; padding: 10px;
+            background: rgba(0,0,0,0.9); display: none; justify-content: center; align-items: center; z-index: 2000; padding: 10px;
         }
         .zoom-img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 4px; }
         .zoom-close {
@@ -1319,7 +819,7 @@
             <div class="wk-calendar-container">
                 <div class="wk-cal-header">
                     <button type="button" onclick="wkChangeMonth(-1)">&lt;</button>
-                    <span id="wk-cal-month-title">2026년 12월</span>
+                    <span id="wk-cal-month-title">2027년 1월</span>
                     <button type="button" onclick="wkChangeMonth(1)">&gt;</button>
                 </div>
                 <div class="wk-cal-grid">
@@ -1364,7 +864,6 @@
     <section id="panel-car" class="tab-panel">
         <div class="cc-container">
             <div class="cc-section">
-                <!-- 신규 작업 지시 등록 버튼 (차량 목록 위로 이동 & 팝업 호출) -->
                 <div class="cc-top-register-bar">
                     <h3 class="cc-top-register-title">🚐 차량별 생산 현황</h3>
                     <button type="button" class="cc-open-reg-btn" onclick="openRegisterCarModal()">➕ 신규 작업 지시 등록</button>
@@ -1395,7 +894,10 @@
         <div class="mat-panel">
             <div class="mat-header-bar">
                 <h3>📋 자재/소모품 현황 <span class="mat-count-pill" id="mat-total-count">0건</span></h3>
-                <button type="button" class="mat-open-modal-btn" onclick="openMaterialModal()">➕ 자재/소모품 등록</button>
+                <div class="mat-header-actions">
+                    <button type="button" class="mat-supplier-manage-btn" onclick="openSupplierManageModal()">🏢 구매업체 관리</button>
+                    <button type="button" class="mat-open-modal-btn" onclick="openMaterialModal()">➕ 자재/소모품 등록</button>
+                </div>
             </div>
 
             <div class="mat-toolbar">
@@ -1404,19 +906,41 @@
                     <button type="button" id="mat-cat-btn-wood" class="mat-cat-btn" onclick="setMaterialCategoryFilter('목재', this)">목재</button>
                     <button type="button" id="mat-cat-btn-hardware" class="mat-cat-btn" onclick="setMaterialCategoryFilter('가구철물', this)">가구철물</button>
                     <button type="button" id="mat-cat-btn-consumable" class="mat-cat-btn" onclick="setMaterialCategoryFilter('소모품', this)">소모품</button>
+                    <button type="button" id="mat-cat-btn-fav" class="mat-cat-btn fav-filter" onclick="setMaterialCategoryFilter('fav', this)">⭐ 즐겨찾기</button>
                     <button type="button" id="mat-cat-btn-low" class="mat-cat-btn low-filter" onclick="setMaterialCategoryFilter('low', this)">⚠️ 부족자재</button>
                 </div>
-                <input type="text" id="mat-search-input" class="mat-search-input" placeholder="자재명·규격·비고 검색" oninput="renderMaterials()">
+
+                <!-- 세부 소분류 2단계 필터 -->
+                <div class="mat-subcat-bar" id="mat-subcat-filter-bar"></div>
+
+                <!-- 업체 필터 / 정렬 / 검색 -->
+                <div class="mat-toolbar-row">
+                    <div class="mat-filter-controls">
+                        <select id="mat-supplier-filter" class="mat-filter-select" onchange="renderMaterials()">
+                            <option value="all">🏢 전체 업체</option>
+                        </select>
+                        <select id="mat-sort-select" class="mat-filter-select" onchange="renderMaterials()">
+                            <option value="default">정렬: 즐겨찾기·부족순</option>
+                            <option value="name">정렬: 가나다순</option>
+                            <option value="qty">정렬: 재고 적은순</option>
+                            <option value="supplier">정렬: 업체별 묶어보기</option>
+                        </select>
+                        <input type="text" id="mat-search-input" class="mat-search-input" placeholder="자재명·소분류·규격·위치·업체·비고 검색" oninput="renderMaterials()">
+                    </div>
+                </div>
             </div>
 
             <div class="mat-desktop-table-wrap">
                 <table class="mat-table">
                     <thead>
                         <tr>
-                            <th>구분</th>
+                            <th style="width:32px; text-align:center;">⭐</th>
+                            <th>구분 / 소분류</th>
                             <th>자재명</th>
                             <th>규격</th>
-                            <th>현재수량</th>
+                            <th>위치</th>
+                            <th>현재수량 (클릭: 빠른조정)</th>
+                            <th>구매업체</th>
                             <th>비고</th>
                             <th>관리</th>
                         </tr>
@@ -1533,22 +1057,29 @@
 
 <!-- ==================== 자재/소모품 등록·수정 팝업 모달 ==================== -->
 <div class="app-modal" id="materialFormModal" onclick="preventBgClose(event)">
-    <div class="app-modal-box" style="max-width: 440px;">
+    <div class="app-modal-box" style="max-width: 460px;">
         <div class="app-modal-header" style="color:#15803d;">
             <span id="mat-form-title">➕ 자재/소모품 등록</span>
             <button type="button" class="app-close-btn" onclick="closeMaterialModal()">✕</button>
         </div>
-        <div class="mat-field">
-            <label for="mat-category">자재구분 (필수)</label>
-            <select id="mat-category">
-                <option value="목재">목재 (합판 · 원목집성목 등)</option>
-                <option value="가구철물">가구철물 (경첩 · 레일 등)</option>
-                <option value="소모품">소모품 (엣지 · 스테인 · 피스 등)</option>
-            </select>
+        <div class="mat-row-2">
+            <div class="mat-field">
+                <label for="mat-category">자재구분 (필수)</label>
+                <select id="mat-category" onchange="updateMaterialSubcatDatalist()">
+                    <option value="목재">목재 (합판 · 집성목 등)</option>
+                    <option value="가구철물">가구철물 (경첩 · 레일 등)</option>
+                    <option value="소모품">소모품 (엣지 · 페인트 · 피스 등)</option>
+                </select>
+            </div>
+            <div class="mat-field">
+                <label for="mat-subcat">소분류 (선택)</label>
+                <input type="text" id="mat-subcat" list="mat-subcat-datalist" placeholder="예: 자작합판, 경첩, 엣지">
+                <datalist id="mat-subcat-datalist"></datalist>
+            </div>
         </div>
         <div class="mat-field">
             <label for="mat-name">자재명 (필수)</label>
-            <input type="text" id="mat-name" placeholder="예: 자작나무합판, 댐퍼경첩, PVC엣지">
+            <input type="text" id="mat-name" placeholder="예: UV유광 자작합판, 댐퍼경첩, PVC엣지">
         </div>
         <div class="mat-field">
             <label for="mat-spec">규격 (필수)</label>
@@ -1560,24 +1091,135 @@
                 <input type="text" id="mat-unit" placeholder="장, 개, 롤, 통">
             </div>
             <div class="mat-field">
-                <label for="mat-qty">현재수량</label>
-                <input type="number" id="mat-qty" min="0" value="0">
+                <label for="mat-location">보관위치</label>
+                <input type="text" id="mat-location" placeholder="예: 선반 A-2, 재단실 뒤">
             </div>
         </div>
         <div class="mat-row-2">
             <div class="mat-field">
+                <label for="mat-qty">현재수량</label>
+                <input type="number" id="mat-qty" min="0" value="0">
+            </div>
+            <div class="mat-field">
                 <label for="mat-min-qty">최소기준(안전재고)</label>
                 <input type="number" id="mat-min-qty" min="0" value="0">
             </div>
-            <div class="mat-field">
-                <label for="mat-note">비고</label>
-                <input type="text" id="mat-note" placeholder="보관위치·특이사항">
-            </div>
         </div>
-        <div style="display:flex; gap:8px; margin-top:8px;">
+        <div class="mat-field">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                <label for="mat-supplier-id" style="margin:0;">구매업체 (연결)</label>
+                <button type="button" onclick="openSupplierManageModal()" style="padding:2px 8px; font-size:11px; background:#f0fdfa; color:#0f766e; border:1px solid #99f6e4; border-radius:4px; font-weight:700; cursor:pointer;">+ 업체 등록/관리</button>
+            </div>
+            <select id="mat-supplier-id">
+                <option value="">선택 안 함</option>
+            </select>
+        </div>
+        <div class="mat-field">
+            <label for="mat-note">비고</label>
+            <input type="text" id="mat-note" placeholder="발주 시 주의사항·특이사항">
+        </div>
+        <label style="display:inline-flex; align-items:center; gap:6px; font-size:13px; font-weight:700; color:#92400e; margin-bottom:10px; cursor:pointer;">
+            <input type="checkbox" id="mat-favorite"> ⭐ 즐겨찾기 (목록 상단 고정)
+        </label>
+        <div style="display:flex; gap:8px; margin-top:4px;">
             <button type="button" id="mat-submit-btn" class="mat-submit-btn" style="flex:1;" onclick="saveMaterialItem()">자재 등록</button>
             <button type="button" class="wk-cancel-btn" style="flex:1;" onclick="closeMaterialModal()">취소</button>
         </div>
+    </div>
+</div>
+
+<!-- ==================== 수량 빠른 조정 모달 ==================== -->
+<div class="app-modal" id="qtyAdjustModal" style="z-index: 1300;" onclick="preventBgClose(event)">
+    <div class="app-modal-box" style="max-width: 340px;">
+        <div class="app-modal-header" style="color:#0f172a;">
+            <span id="qty-adj-title">수량 빠른 조정</span>
+            <button type="button" class="app-close-btn" onclick="closeQtyAdjustModal()">✕</button>
+        </div>
+        <div style="text-align:center; margin-bottom:12px;">
+            <div id="qty-adj-item-name" style="font-size:15px; font-weight:800;"></div>
+            <div style="font-size:13px; color:#64748b; margin-top:4px;">현재 수량: <strong id="qty-adj-current" style="color:#0f172a; font-size:16px;">0</strong></div>
+        </div>
+        <div class="qty-preset-grid">
+            <button type="button" class="qty-preset-btn minus" onclick="applyQuickQtyDelta(-10)">-10</button>
+            <button type="button" class="qty-preset-btn minus" onclick="applyQuickQtyDelta(-5)">-5</button>
+            <button type="button" class="qty-preset-btn plus" onclick="applyQuickQtyDelta(5)">+5</button>
+            <button type="button" class="qty-preset-btn plus" onclick="applyQuickQtyDelta(10)">+10</button>
+        </div>
+        <div class="mat-field">
+            <label for="qty-adj-direct">직접 입력으로 변경</label>
+            <div style="display:flex; gap:6px;">
+                <input type="number" id="qty-adj-direct" min="0" style="flex:1;">
+                <button type="button" class="mat-submit-btn" style="padding:8px 14px;" onclick="applyDirectQtyValue()">적용</button>
+            </div>
+        </div>
+        <button type="button" class="app-close-full-btn" onclick="closeQtyAdjustModal()">닫기</button>
+    </div>
+</div>
+
+<!-- ==================== 구매업체 관리 모달 ==================== -->
+<div class="app-modal" id="supplierManageModal" style="z-index: 1250;" onclick="preventBgClose(event)">
+    <div class="app-modal-box" style="max-width: 520px;">
+        <div class="app-modal-header" style="color:#0f766e;">
+            <span>🏢 구매업체 관리</span>
+            <button type="button" class="app-close-btn" onclick="closeSupplierManageModal()">✕</button>
+        </div>
+
+        <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:12px; margin-bottom:14px;">
+            <div id="sup-form-title" style="font-size:13px; font-weight:800; color:#0f766e; margin-bottom:8px;">➕ 새 구매업체 등록</div>
+            <div class="mat-row-2">
+                <div class="mat-field">
+                    <label for="sup-name">업체명 (필수)</label>
+                    <input type="text" id="sup-name" placeholder="예: OO목재, XX철물">
+                </div>
+                <div class="mat-field">
+                    <label for="sup-category">주 취급품목</label>
+                    <select id="sup-category">
+                        <option value="목재">목재</option>
+                        <option value="가구철물">가구철물</option>
+                        <option value="소모품">소모품</option>
+                        <option value="종합">종합(기타)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="mat-row-2">
+                <div class="mat-field">
+                    <label for="sup-manager">담당자</label>
+                    <input type="text" id="sup-manager" placeholder="예: 홍길동 대리">
+                </div>
+                <div class="mat-field">
+                    <label for="sup-phone">연락처</label>
+                    <input type="tel" id="sup-phone" placeholder="예: 010-1234-5678">
+                </div>
+            </div>
+            <div class="mat-field">
+                <label for="sup-url">쇼핑몰/사이트 링크 (선택)</label>
+                <input type="url" id="sup-url" placeholder="https://...">
+            </div>
+            <div class="mat-field" style="margin-bottom:8px;">
+                <label for="sup-memo">주문 방법 / 메모</label>
+                <input type="text" id="sup-memo" placeholder="예: 카톡 발주, 오전 11시 전 주문 당일출고, 계산서 발행">
+            </div>
+            <div style="display:flex; gap:6px;">
+                <button type="button" id="sup-submit-btn" class="mat-supplier-manage-btn" style="flex:1;" onclick="saveSupplier()">업체 등록</button>
+                <button type="button" id="sup-cancel-edit-btn" class="wk-cancel-btn" style="display:none; padding:8px 14px;" onclick="resetSupplierForm()">취소</button>
+            </div>
+        </div>
+
+        <div style="font-size:12px; font-weight:700; color:#475569; margin-bottom:6px;">등록된 업체 목록 (<span id="sup-list-count">0</span>개)</div>
+        <div id="supplier-list-container" style="max-height: 260px; overflow-y: auto;"></div>
+        <button type="button" class="app-close-full-btn" onclick="closeSupplierManageModal()">닫기</button>
+    </div>
+</div>
+
+<!-- ==================== 구매업체 상세 정보 모달 (자재 목록에서 클릭 시) ==================== -->
+<div class="app-modal" id="supplierDetailModal" style="z-index: 1280;" onclick="preventBgClose(event)">
+    <div class="app-modal-box" style="max-width: 400px;">
+        <div class="app-modal-header" style="color:#1d4ed8;">
+            <span id="sup-detail-title">🏢 업체 정보</span>
+            <button type="button" class="app-close-btn" onclick="closeSupplierDetailModal()">✕</button>
+        </div>
+        <div id="sup-detail-body" class="wk-detail-view"></div>
+        <div id="sup-detail-footer" style="display:flex; gap:6px; margin-top:14px; flex-wrap:wrap;"></div>
     </div>
 </div>
 
@@ -1783,6 +1425,7 @@
     const manualTasksRef = db.ref('schedule_manual_tasks');
     const workersRef = db.ref('factory_workers');
     const materialsRef = db.ref('factory_materials');
+    const suppliersRef = db.ref('factory_suppliers');
 
     // attendance.html Firestore 연동 참조
     const firestoreDb = firebase.firestore();
@@ -1827,7 +1470,14 @@
             renderMaterials();
         });
 
-        // attendance.html 근태달력 실시간 구독
+        suppliersRef.on('value', (snap) => {
+            const data = snap.val();
+            supplierList = data && typeof data === 'object' ? Object.values(data).filter(Boolean) : [];
+            refreshSupplierDropdowns();
+            renderSupplierManageList();
+            renderMaterials();
+        });
+
         unsubscribeAttendance = attendanceDocRef.onSnapshot((snap) => {
             const data = snap.exists ? snap.data() : null;
             attendanceEmployees = (data && Array.isArray(data.employees)) ? data.employees : [];
@@ -1843,6 +1493,7 @@
         manualTasksRef.off();
         workersRef.off();
         materialsRef.off();
+        suppliersRef.off();
         if (unsubscribeAttendance) {
             unsubscribeAttendance();
             unsubscribeAttendance = null;
@@ -1900,96 +1551,34 @@
         "8. 출고"
     ];
 
-    // 대한민국 공휴일 (대체공휴일 포함, 2025~2028)
-    const KR_HOLIDAYS = {
-        // 2025
-        '2025-01-01': '신정',
-        '2025-01-27': '임시공휴일',
-        '2025-01-28': '설날연휴',
-        '2025-01-29': '설날',
-        '2025-01-30': '설날연휴',
-        '2025-03-01': '삼일절',
-        '2025-03-03': '대체공휴일',
-        '2025-05-05': '어린이날',
-        '2025-05-06': '대체공휴일',
-        '2025-06-06': '현충일',
-        '2025-08-15': '광복절',
-        '2025-10-03': '개천절',
-        '2025-10-05': '추석연휴',
-        '2025-10-06': '추석',
-        '2025-10-07': '추석연휴',
-        '2025-10-08': '대체공휴일',
-        '2025-10-09': '한글날',
-        '2025-12-25': '성탄절',
-        // 2026
-        '2026-01-01': '신정',
-        '2026-02-16': '설날연휴',
-        '2026-02-17': '설날',
-        '2026-02-18': '설날연휴',
-        '2026-03-01': '삼일절',
-        '2026-03-02': '대체공휴일',
-        '2026-05-05': '어린이날',
-        '2026-05-24': '부처님오신날',
-        '2026-05-25': '대체공휴일',
-        '2026-06-03': '지방선거',
-        '2026-06-06': '현충일',
-        '2026-08-15': '광복절',
-        '2026-08-17': '대체공휴일',
-        '2026-09-24': '추석연휴',
-        '2026-09-25': '추석',
-        '2026-09-26': '추석연휴',
-        '2026-10-03': '개천절',
-        '2026-10-05': '대체공휴일',
-        '2026-10-09': '한글날',
-        '2026-12-25': '성탄절',
-        // 2027
-        '2027-01-01': '신정',
-        '2027-02-06': '설날연휴',
-        '2027-02-07': '설날',
-        '2027-02-08': '설날연휴',
-        '2027-02-09': '대체공휴일',
-        '2027-03-01': '삼일절',
-        '2027-05-05': '어린이날',
-        '2027-05-13': '부처님오신날',
-        '2027-06-06': '현충일',
-        '2027-08-15': '광복절',
-        '2027-08-16': '대체공휴일',
-        '2027-09-14': '추석연휴',
-        '2027-09-15': '추석',
-        '2027-09-16': '추석연휴',
-        '2027-10-03': '개천절',
-        '2027-10-04': '대체공휴일',
-        '2027-10-09': '한글날',
-        '2027-10-11': '대체공휴일',
-        '2027-12-25': '성탄절',
-        '2027-12-27': '대체공휴일',
-        // 2028
-        '2028-01-01': '신정',
-        '2028-01-26': '설날연휴',
-        '2028-01-27': '설날',
-        '2028-01-28': '설날연휴',
-        '2028-03-01': '삼일절',
-        '2028-05-02': '부처님오신날',
-        '2028-05-05': '어린이날',
-        '2028-06-06': '현충일',
-        '2028-08-15': '광복절',
-        '2028-10-02': '추석연휴',
-        '2028-10-03': '추석/개천절',
-        '2028-10-04': '추석연휴',
-        '2028-10-05': '대체공휴일',
-        '2028-10-09': '한글날',
-        '2028-12-25': '성탄절'
+    const DEFAULT_SUBCATS = {
+        '목재': ['자작합판', '포플러', 'UV/HPM코팅', '원목/집성목', 'PB/MDF'],
+        '가구철물': ['경첩', '레일', '손잡이/락', '꺾쇠/브라켓', '쇼바/다리'],
+        '소모품': ['엣지', '피스/타카', '본드/실리콘', '도료/페인트', '사포/샌딩', '테이프/보양']
     };
 
-    function getKoreanHolidayName(dateStr) {
-        return KR_HOLIDAYS[dateStr] || '';
-    }
+    const KR_HOLIDAYS = {
+        '2025-01-01': '신정','2025-01-27': '임시공휴일','2025-01-28': '설날연휴','2025-01-29': '설날','2025-01-30': '설날연휴',
+        '2025-03-01': '삼일절','2025-03-03': '대체공휴일','2025-05-05': '어린이날','2025-05-06': '대체공휴일','2025-06-06': '현충일',
+        '2025-08-15': '광복절','2025-10-03': '개천절','2025-10-05': '추석연휴','2025-10-06': '추석','2025-10-07': '추석연휴',
+        '2025-10-08': '대체공휴일','2025-10-09': '한글날','2025-12-25': '성탄절',
+        '2026-01-01': '신정','2026-02-16': '설날연휴','2026-02-17': '설날','2026-02-18': '설날연휴','2026-03-01': '삼일절',
+        '2026-03-02': '대체공휴일','2026-05-05': '어린이날','2026-05-24': '부처님오신날','2026-05-25': '대체공휴일','2026-06-03': '지방선거',
+        '2026-06-06': '현충일','2026-08-15': '광복절','2026-08-17': '대체공휴일','2026-09-24': '추석연휴','2026-09-25': '추석',
+        '2026-09-26': '추석연휴','2026-10-03': '개천절','2026-10-05': '대체공휴일','2026-10-09': '한글날','2026-12-25': '성탄절',
+        '2027-01-01': '신정','2027-02-06': '설날연휴','2027-02-07': '설날','2027-02-08': '설날연휴','2027-02-09': '대체공휴일',
+        '2027-03-01': '삼일절','2027-05-05': '어린이날','2027-05-13': '부처님오신날','2027-06-06': '현충일','2027-08-15': '광복절',
+        '2027-08-16': '대체공휴일','2027-09-14': '추석연휴','2027-09-15': '추석','2027-09-16': '추석연휴','2027-10-03': '개천절',
+        '2027-10-04': '대체공휴일','2027-10-09': '한글날','2027-10-11': '대체공휴일','2027-12-25': '성탄절','2027-12-27': '대체공휴일',
+        '2028-01-01': '신정','2028-01-26': '설날연휴','2028-01-27': '설날','2028-01-28': '설날연휴','2028-03-01': '삼일절',
+        '2028-05-02': '부처님오신날','2028-05-05': '어린이날','2028-06-06': '현충일','2028-08-15': '광복절','2028-10-02': '추석연휴',
+        '2028-10-03': '추석/개천절','2028-10-04': '추석연휴','2028-10-05': '대체공휴일','2028-10-09': '한글날','2028-12-25': '성탄절'
+    };
+
+    function getKoreanHolidayName(dateStr) { return KR_HOLIDAYS[dateStr] || ''; }
 
     function formatDate(d) {
-        const year = d.getFullYear();
-        const month = String(d.getMonth() + 1).padStart(2, '0');
-        const day = String(d.getDate()).padStart(2, '0');
-        return `${year}-${month}-${day}`;
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
 
     const todayStr = formatDate(new Date());
@@ -2004,6 +1593,7 @@
     let factoryCars = [];
     let workerList = [];
     let materialList = [];
+    let supplierList = [];
 
     let selectedDateStr = todayStr;
     let currentCalYear = new Date().getFullYear();
@@ -2027,7 +1617,10 @@
     let highlightedTarget = null;
 
     let currentMatCategory = 'all';
+    let currentMatSubcat = 'all';
     let editingMaterialId = null;
+    let editingSupplierId = null;
+    let qtyAdjustTargetId = null;
 
     let touchDragState = null;
 
@@ -2095,31 +1688,23 @@
     }
 
     function focusInProgressCars() {
-        const progressBtn = document.getElementById('cc-filter-btn-progress');
-        filterCars('progress', progressBtn);
+        filterCars('progress', document.getElementById('cc-filter-btn-progress'));
         switchMainTab('car');
     }
 
     function focusLowMaterials() {
-        const lowBtn = document.getElementById('mat-cat-btn-low');
-        setMaterialCategoryFilter('low', lowBtn);
+        setMaterialCategoryFilter('low', document.getElementById('mat-cat-btn-low'));
         switchMainTab('material');
     }
 
-    function preventBgClose(e) {
-        e.stopPropagation();
-    }
+    function preventBgClose(e) { e.stopPropagation(); }
 
     async function sendArchiveToSheet(recordPayload, buttonEl) {
         const origText = buttonEl ? buttonEl.innerText : '';
-        if (buttonEl) {
-            buttonEl.disabled = true;
-            buttonEl.innerText = '⏳ 저장 중...';
-        }
+        if (buttonEl) { buttonEl.disabled = true; buttonEl.innerText = '⏳ 저장 중...'; }
         try {
             await fetch(ARCHIVE_WEBHOOK_URL, {
-                method: 'POST',
-                mode: 'no-cors',
+                method: 'POST', mode: 'no-cors',
                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                 body: JSON.stringify(recordPayload)
             });
@@ -2128,10 +1713,7 @@
             alert('구글 시트 전송 중 네트워크 오류: ' + err.message);
             return false;
         } finally {
-            if (buttonEl) {
-                buttonEl.disabled = false;
-                buttonEl.innerText = origText;
-            }
+            if (buttonEl) { buttonEl.disabled = false; buttonEl.innerText = origText; }
         }
     }
 
@@ -2143,23 +1725,15 @@
         try { renderMaterials(); } catch (e) { console.error(e); }
     }
 
-    function saveWorkerListToCloud() {
-        workersRef.set(workerList);
-    }
+    function saveWorkerListToCloud() { workersRef.set(workerList); }
 
     function openWorkerManageModal() {
         renderWorkerManageList();
         document.getElementById('workerManageModal').style.display = 'flex';
         const input = document.getElementById('newWorkerNameInput');
-        if (input) {
-            input.value = '';
-            input.focus();
-        }
+        if (input) { input.value = ''; input.focus(); }
     }
-
-    function closeWorkerManageModal() {
-        document.getElementById('workerManageModal').style.display = 'none';
-    }
+    function closeWorkerManageModal() { document.getElementById('workerManageModal').style.display = 'none'; }
 
     function addWorkerToList() {
         const input = document.getElementById('newWorkerNameInput');
@@ -2168,14 +1742,12 @@
         if (workerList.includes(name)) { alert('이미 등록된 담당자입니다.'); return; }
         workerList.push(name);
         saveWorkerListToCloud();
-        input.value = '';
-        input.focus();
+        input.value = ''; input.focus();
     }
 
     function removeWorkerFromList(index) {
         const targetName = workerList[index];
-        if (!targetName) return;
-        if (!confirm(`'${targetName}' 담당자를 목록에서 삭제하시겠습니까?`)) return;
+        if (!targetName || !confirm(`'${targetName}' 담당자를 목록에서 삭제하시겠습니까?`)) return;
         workerList.splice(index, 1);
         saveWorkerListToCloud();
     }
@@ -2276,15 +1848,11 @@
         if (statusText === '진행중') return 'in-progress';
         return 'pending';
     }
-
-    function isProcessExcluded(proc) {
-        return Boolean(proc && proc.excluded === true);
-    }
+    function isProcessExcluded(proc) { return Boolean(proc && proc.excluded === true); }
 
     function isCarCompletedAll(processes) {
         const list = Array.isArray(processes) ? processes : Object.values(processes || {});
-        let activeCount = 0;
-        let allDone = true;
+        let activeCount = 0, allDone = true;
         PROCESS_LIST.forEach((_, idx) => {
             const proc = list[idx];
             if (isProcessExcluded(proc)) return;
@@ -2296,9 +1864,7 @@
 
     function computeCarStatus(processes) {
         const list = Array.isArray(processes) ? processes : Object.values(processes || {});
-        let activeCount = 0;
-        let allDone = true;
-        let hasActivity = false;
+        let activeCount = 0, allDone = true, hasActivity = false;
         PROCESS_LIST.forEach((_, idx) => {
             const p = list[idx];
             if (isProcessExcluded(p)) return;
@@ -2350,49 +1916,35 @@
         selectEl.innerHTML = html;
     }
 
-    function selectCarFilter(carKey) {
-        selectedCarKey = carKey || 'all';
-        renderWeeklySummary();
-    }
+    function selectCarFilter(carKey) { selectedCarKey = carKey || 'all'; renderWeeklySummary(); }
 
-    // attendance.html 근태달력에서 연차·무급휴가·반차·조퇴만 추출 (연장근무 제외)
     function getAttendanceTasks() {
         const tasks = [];
         attendanceEmployees.forEach((emp) => {
             if (!emp || !emp.monthly) return;
             const empName = String(emp.name || '직원').trim();
-
             Object.keys(emp.monthly).forEach((monthKey) => {
                 const days = (emp.monthly[monthKey] && emp.monthly[monthKey].days) || {};
                 Object.keys(days).forEach((dayStr) => {
                     const val = days[dayStr];
                     let label = '';
-
-                    if (val === 'leave') {
-                        label = '연차';
-                    } else if (val === 'unpaid') {
-                        label = '무급휴가';
-                    } else if (typeof val === 'number' && val < 0) {
+                    if (val === 'leave') label = '연차';
+                    else if (val === 'unpaid') label = '무급휴가';
+                    else if (typeof val === 'number' && val < 0) {
                         if (val === -4) label = '반차(-4h)';
                         else if (val === -2) label = '조퇴(-2h)';
                         else label = `조퇴/외출(${val}h)`;
-                    } else {
-                        return; // 연장근무(val > 0) 및 기타 값 제외
-                    }
-
+                    } else return;
                     const dStr = `${monthKey}-${String(dayStr).padStart(2, '0')}`;
                     tasks.push({
                         id: `att_${emp.id || empName}_${dStr}`,
                         name: `[${empName}] ${label}`,
                         workers: [empName],
                         detail: '근태기록 자동 연동',
-                        startDate: dStr,
-                        endDate: dStr,
+                        startDate: dStr, endDate: dStr,
                         memo: 'attendance.html 근태달력 연동',
-                        status: 'attendance-leave',
-                        statusLabel: label,
-                        isCar: false,
-                        isAttendance: true
+                        status: 'attendance-leave', statusLabel: label,
+                        isCar: false, isAttendance: true
                     });
                 });
             });
@@ -2421,19 +1973,12 @@
                 carTasks.push({
                     id: `car_task_${idx}_${pIdx}`,
                     name: `[${carModel} ${carNumber}] ${shortProcName}`,
-                    workers,
-                    detail: proc.desc || procName,
-                    startDate: String(proc.date),
-                    endDate: String(proc.date),
+                    workers, detail: proc.desc || procName,
+                    startDate: String(proc.date), endDate: String(proc.date),
                     memo: `${carModel} (${carNumber}) - ${procName}`,
-                    status: mapProcessStatus(rawStatus),
-                    statusLabel: rawStatus,
-                    carKey, carModel, carNumber,
-                    carIndex: idx,
-                    processIndex: pIdx,
-                    processName: procName,
-                    carObj: car,
-                    isCar: true
+                    status: mapProcessStatus(rawStatus), statusLabel: rawStatus,
+                    carKey, carModel, carNumber, carIndex: idx, processIndex: pIdx,
+                    processName: procName, carObj: car, isCar: true
                 });
             });
 
@@ -2443,19 +1988,13 @@
                 carTasks.push({
                     id: `car_task_${idx}`,
                     name: `${carModel} (${carNumber})`,
-                    workers: ["공장팀"],
-                    detail: woodMemo || '통합 현황판 연동 차량',
+                    workers: ["공장팀"], detail: woodMemo || '통합 현황판 연동 차량',
                     startDate: String(car.createdAt || todayStr),
                     endDate: String(car.shipDate || car.createdAt || todayStr),
-                    memo: '현황판 자동 연동 항목',
-                    status,
+                    memo: '현황판 자동 연동 항목', status,
                     statusLabel: status === 'completed' ? '완료' : (status === 'in-progress' ? '진행중' : '대기중'),
-                    carKey, carModel, carNumber,
-                    carIndex: idx,
-                    processIndex: 0,
-                    processName: '전체 공정',
-                    carObj: car,
-                    isCar: true
+                    carKey, carModel, carNumber, carIndex: idx, processIndex: 0,
+                    processName: '전체 공정', carObj: car, isCar: true
                 });
             }
         });
@@ -2482,17 +2021,12 @@
         bar.innerHTML = html;
     }
 
-    function selectWorkerFilter(worker) {
-        selectedWorker = worker;
-        renderWeeklySummary();
-    }
+    function selectWorkerFilter(worker) { selectedWorker = worker; renderWeeklySummary(); }
 
     function shiftWeek(deltaWeeks) {
         const parts = selectedDateStr.split('-');
         const d = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10) + deltaWeeks * 7);
-        selectedDateStr = formatDate(d);
-        currentCalYear = d.getFullYear();
-        currentCalMonth = d.getMonth();
+        selectedDateStr = formatDate(d); currentCalYear = d.getFullYear(); currentCalMonth = d.getMonth();
         if (!editingTaskId) {
             document.getElementById('taskStartDate').value = selectedDateStr;
             document.getElementById('taskEndDate').value = selectedDateStr;
@@ -2503,8 +2037,7 @@
     function goCurrentWeek() {
         selectedDateStr = todayStr;
         const parts = todayStr.split('-');
-        currentCalYear = parseInt(parts[0], 10);
-        currentCalMonth = parseInt(parts[1], 10) - 1;
+        currentCalYear = parseInt(parts[0], 10); currentCalMonth = parseInt(parts[1], 10) - 1;
         if (!editingTaskId) {
             document.getElementById('taskStartDate').value = selectedDateStr;
             document.getElementById('taskEndDate').value = selectedDateStr;
@@ -2516,18 +2049,13 @@
         const parts = dStr.split('-');
         const d = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
         const dayNames = ['일', '월', '화', '수', '목', '금', '토'];
-        const isToday = dStr === todayStr;
         const holidayName = getKoreanHolidayName(dStr);
-
         const titleEl = document.getElementById('wk-day-modal-title');
         const listEl = document.getElementById('wk-day-modal-list');
         if (titleEl) {
-            titleEl.innerText = `📅 ${d.getMonth() + 1}월 ${d.getDate()}일 (${dayNames[d.getDay()]})${holidayName ? ' · ' + holidayName : ''}${isToday ? ' · 오늘' : ''} 업무`;
+            titleEl.innerText = `📅 ${d.getMonth() + 1}월 ${d.getDate()}일 (${dayNames[d.getDay()]})${holidayName ? ' · ' + holidayName : ''}${dStr === todayStr ? ' · 오늘' : ''} 업무`;
         }
-
-        const allTasks = getAllTasks();
-        const dayTasks = allTasks.filter(t => dStr >= t.startDate && dStr <= t.endDate);
-
+        const dayTasks = getAllTasks().filter(t => dStr >= t.startDate && dStr <= t.endDate);
         if (listEl) {
             if (dayTasks.length === 0) {
                 listEl.innerHTML = `<div style="text-align:center; color:#94a3b8; font-size:13px; padding:24px 8px; background:#f8fafc; border-radius:6px; border:1px dashed #cbd5e1;">등록된 업무가 없습니다.</div>`;
@@ -2557,18 +2085,11 @@
                 }).join('');
             }
         }
-
         document.getElementById('calendarDayModal').style.display = 'flex';
     }
 
-    function closeCalendarDayModal() {
-        document.getElementById('calendarDayModal').style.display = 'none';
-    }
-
-    function openTaskFormFromDayModal() {
-        closeCalendarDayModal();
-        openTaskFormModal();
-    }
+    function closeCalendarDayModal() { document.getElementById('calendarDayModal').style.display = 'none'; }
+    function openTaskFormFromDayModal() { closeCalendarDayModal(); openTaskFormModal(); }
 
     function openTaskFormModal() {
         if (!editingTaskId) {
@@ -2578,7 +2099,6 @@
         }
         document.getElementById('taskFormModal').style.display = 'flex';
     }
-
     function closeTaskFormModal() {
         document.getElementById('taskFormModal').style.display = 'none';
         if (editingTaskId) cancelEditMode();
@@ -2608,11 +2128,7 @@
             }
             cancelEditMode();
         } else {
-            manualTasks.push({
-                id: 'task_' + Date.now(),
-                name, workers, detail, startDate, endDate, memo,
-                status: 'pending', isCar: false
-            });
+            manualTasks.push({ id: 'task_' + Date.now(), name, workers, detail, startDate, endDate, memo, status: 'pending', isCar: false });
             document.getElementById('taskName').value = '';
             refreshTaskWorkerSelects('', '', '');
             document.getElementById('taskDetail').value = '';
@@ -2640,11 +2156,8 @@
         document.getElementById('wk-form-submit-btn').style.backgroundColor = 'var(--warning)';
         if (!document.getElementById('wkCancelEditBtn')) {
             const btn = document.createElement('button');
-            btn.id = 'wkCancelEditBtn';
-            btn.type = 'button';
-            btn.className = 'wk-cancel-btn';
-            btn.innerText = '취소';
-            btn.onclick = cancelEditMode;
+            btn.id = 'wkCancelEditBtn'; btn.type = 'button'; btn.className = 'wk-cancel-btn';
+            btn.innerText = '취소'; btn.onclick = cancelEditMode;
             document.getElementById('wk-form-actions').appendChild(btn);
         }
         openTaskFormModal();
@@ -2682,19 +2195,13 @@
         if (!task) return;
         const statusText = task.status === 'completed' ? '완료' : (task.status === 'in-progress' ? '진행 중' : '작업 전');
         const ok = await sendArchiveToSheet({
-            category: '일반업무',
-            name: task.name,
-            workers: task.workers || [],
-            detail: task.detail || '',
-            startDate: task.startDate || '',
-            endDate: task.endDate || '',
-            status: statusText,
-            memo: task.memo || ''
+            category: '일반업무', name: task.name, workers: task.workers || [],
+            detail: task.detail || '', startDate: task.startDate || '', endDate: task.endDate || '',
+            status: statusText, memo: task.memo || ''
         }, btnEl);
         if (ok) {
             manualTasks = manualTasks.filter(t => t.id !== id);
-            saveManualTasksToCloud();
-            closeTaskModal();
+            saveManualTasksToCloud(); closeTaskModal();
             alert('일반업무가 구글 스프레드시트에 저장되었습니다.');
         }
     }
@@ -2712,7 +2219,6 @@
         document.getElementById('wk-cal-month-title').innerText = `${currentCalYear}년 ${currentCalMonth + 1}월`;
         const container = document.getElementById('wk-cal-days-container');
         container.innerHTML = '';
-
         const firstDayIndex = new Date(currentCalYear, currentCalMonth, 1).getDay();
         const lastDay = new Date(currentCalYear, currentCalMonth + 1, 0).getDate();
         const prevLastDay = new Date(currentCalYear, currentCalMonth, 0).getDate();
@@ -2729,11 +2235,9 @@
             const dateStr = `${currentCalYear}-${String(currentCalMonth + 1).padStart(2, '0')}-${String(i).padStart(2, '0')}`;
             const dayOfWeek = new Date(currentCalYear, currentCalMonth, i).getDay();
             const holidayName = getKoreanHolidayName(dateStr);
-            const isWeekend = (dayOfWeek === 0 || dayOfWeek === 6);
-
             const cell = document.createElement('div');
             cell.className = 'wk-cal-cell';
-            if (isWeekend || holidayName) cell.classList.add('holiday');
+            if (dayOfWeek === 0 || dayOfWeek === 6 || holidayName) cell.classList.add('holiday');
             if (dateStr === todayStr) cell.classList.add('today');
             if (dateStr === selectedDateStr) cell.classList.add('selected');
             const hasTask = allTasks.some(t => dateStr >= t.startDate && dateStr <= t.endDate);
@@ -2762,7 +2266,6 @@
     function renderWeeklySummary() {
         const gridContainer = document.getElementById('wk-weekly-grid-container');
         gridContainer.innerHTML = '';
-
         const allTasks = getAllTasks();
         renderWorkerFilterBar(allTasks);
         renderCarFilterSelect();
@@ -2770,8 +2273,7 @@
         const parts = selectedDateStr.split('-');
         const selDate = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
         const dayOfWeek = selDate.getDay();
-        const diffToMon = selDate.getDate() - dayOfWeek + (dayOfWeek === 0 ? -6 : 1);
-        const monday = new Date(selDate.getFullYear(), selDate.getMonth(), diffToMon);
+        const monday = new Date(selDate.getFullYear(), selDate.getMonth(), selDate.getDate() - dayOfWeek + (dayOfWeek === 0 ? -6 : 1));
         const sunday = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 6);
 
         const rangeLabel = document.getElementById('wk-week-range-label');
@@ -2782,8 +2284,7 @@
             const d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
             const dStr = formatDate(d);
             const holidayName = getKoreanHolidayName(dStr);
-            const isWeekend = (d.getDay() === 0 || d.getDay() === 6);
-            const isHoliday = isWeekend || Boolean(holidayName);
+            const isHoliday = d.getDay() === 0 || d.getDay() === 6 || Boolean(holidayName);
 
             const dayBox = document.createElement('div');
             dayBox.className = 'wk-day-box';
@@ -2833,19 +2334,13 @@
             document.getElementById('taskEndDate').value = selectedDateStr;
         }
         refreshAll();
-        if (openModal) {
-            openCalendarDayModal(dStr);
-        }
+        if (openModal) openCalendarDayModal(dStr);
     }
 
     function jumpToCarProcess(carIndex, procIndex) {
-        if (!factoryCars[carIndex]) {
-            switchMainTab('car');
-            return;
-        }
-        if (factoryCars[carIndex].isArchived) {
-            currentCarFilter = 'archived';
-        } else {
+        if (!factoryCars[carIndex]) { switchMainTab('car'); return; }
+        if (factoryCars[carIndex].isArchived) currentCarFilter = 'archived';
+        else {
             const carStatus = computeCarStatus(factoryCars[carIndex].processes);
             if (currentCarFilter === 'archived' || (currentCarFilter !== 'all' && currentCarFilter !== (carStatus === 'in-progress' ? 'progress' : carStatus))) {
                 currentCarFilter = 'all';
@@ -2854,20 +2349,12 @@
         document.querySelectorAll('.cc-filter-btn').forEach(btn => {
             btn.classList.toggle('active', btn.id === `cc-filter-btn-${currentCarFilter}`);
         });
-
-        openCards.add(carIndex);
-        openProcessSections.add(carIndex);
+        openCards.add(carIndex); openProcessSections.add(carIndex);
         highlightedTarget = { carIndex, procIndex: procIndex ?? 0 };
-
-        renderCarCards();
-        switchMainTab('car');
-
+        renderCarCards(); switchMainTab('car');
         setTimeout(() => {
-            const targetEl = document.getElementById(`cc-proc-box-${carIndex}-${procIndex ?? 0}`)
-                || document.getElementById(`cc-car-card-${carIndex}`);
-            if (targetEl) {
-                targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            }
+            const targetEl = document.getElementById(`cc-proc-box-${carIndex}-${procIndex ?? 0}`) || document.getElementById(`cc-car-card-${carIndex}`);
+            if (targetEl) targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
             setTimeout(() => {
                 highlightedTarget = null;
                 document.querySelectorAll('.cc-process-box.highlighted-proc').forEach(el => el.classList.remove('highlighted-proc'));
@@ -2883,7 +2370,6 @@
         let badgesHtml = '<div class="wk-worker-badges">';
         if (task.workers) task.workers.forEach(w => { badgesHtml += `<span class="wk-worker-badge" style="${getWorkerColor(w)}">${escapeHtml(w)}</span>`; });
         badgesHtml += '</div>';
-
         document.getElementById('modalTaskBody').innerHTML = `
             <div class="wk-detail-row"><span class="wk-detail-label">구분</span><span class="wk-detail-value">일반업무</span></div>
             <div class="wk-detail-row"><span class="wk-detail-label">상태</span><span class="wk-detail-value"><strong>${statusText}</strong></span></div>
@@ -2892,13 +2378,11 @@
             ${task.memo ? `<div class="wk-detail-row"><span class="wk-detail-label">비고</span><span class="wk-detail-value">${escapeHtml(task.memo)}</span></div>` : ''}
             <div class="wk-detail-row"><span class="wk-detail-label">기간</span><span class="wk-detail-value">${task.startDate} ~ ${task.endDate}</span></div>
         `;
-
         const actionButtons = task.status === 'pending'
             ? `<button type="button" onclick="wkChangeTaskStatus('${task.id}', 1)">시작 ▶</button>`
             : (task.status === 'in-progress'
                 ? `<button type="button" onclick="wkChangeTaskStatus('${task.id}', -1)">◀ 이전</button><button type="button" onclick="wkChangeTaskStatus('${task.id}', 1)">완료 ▶</button>`
                 : `<button type="button" onclick="wkChangeTaskStatus('${task.id}', -1)">◀ 재작업</button>`);
-
         document.getElementById('modalTaskFooter').innerHTML = `
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
                 ${actionButtons}
@@ -2909,7 +2393,6 @@
         `;
         document.getElementById('taskModal').style.display = 'flex';
     }
-
     function closeTaskModal() { document.getElementById('taskModal').style.display = 'none'; }
 
     function openCarTaskModal(carTaskId) {
@@ -2919,7 +2402,6 @@
         let badgesHtml = '<div class="wk-worker-badges">';
         if (carTask.workers) carTask.workers.forEach(w => { badgesHtml += `<span class="wk-worker-badge" style="${getWorkerColor(w)}">${escapeHtml(w)}</span>`; });
         badgesHtml += '</div>';
-
         document.getElementById('modalCarTaskBody').innerHTML = `
             <div class="wk-detail-row"><span class="wk-detail-label">차량</span><span class="wk-detail-value">${escapeHtml(carTask.carModel || '')} (${escapeHtml(carTask.carNumber || '')})</span></div>
             <div class="wk-detail-row"><span class="wk-detail-label">공정</span><span class="wk-detail-value">${escapeHtml(carTask.processName || '')}</span></div>
@@ -2939,24 +2421,15 @@
         `;
         document.getElementById('carTaskModal').style.display = 'flex';
     }
-
-    function closeCarTaskModal() {
-        document.getElementById('carTaskModal').style.display = 'none';
-        window.__selectedCarArchiveTask = null;
-    }
+    function closeCarTaskModal() { document.getElementById('carTaskModal').style.display = 'none'; window.__selectedCarArchiveTask = null; }
 
     async function archiveCarTaskToSheet(btnEl) {
         const carTask = window.__selectedCarArchiveTask;
         if (!carTask) return;
         const ok = await sendArchiveToSheet({
-            category: '캠핑카공정',
-            name: carTask.name,
-            workers: carTask.workers || ['공장팀'],
-            detail: carTask.detail || '',
-            startDate: carTask.startDate || '',
-            endDate: carTask.endDate || '',
-            status: carTask.statusLabel || '',
-            memo: carTask.memo || ''
+            category: '캠핑카공정', name: carTask.name, workers: carTask.workers || ['공장팀'],
+            detail: carTask.detail || '', startDate: carTask.startDate || '', endDate: carTask.endDate || '',
+            status: carTask.statusLabel || '', memo: carTask.memo || ''
         }, btnEl);
         if (ok) { closeCarTaskModal(); alert('캠핑카 공정 일정이 구글 스프레드시트에 기록되었습니다.'); }
     }
@@ -2971,40 +2444,30 @@
             getProcessWorkersArray(p).forEach(w => allWorkers.add(w));
         });
         const ok = await sendArchiveToSheet({
-            category: '캠핑카현황',
-            name: `${car.model || ''} (${car.number || ''})`.trim(),
+            category: '캠핑카현황', name: `${car.model || ''} (${car.number || ''})`.trim(),
             workers: Array.from(allWorkers).join(', ') || '공장팀',
-            detail: buildCarStatusSummary(car),
-            startDate: car.createdAt || '',
-            endDate: car.shipDate || '',
+            detail: buildCarStatusSummary(car), startDate: car.createdAt || '', endDate: car.shipDate || '',
             status: car.isArchived ? '보관완료' : (carTask.statusLabel || '진행중'),
             memo: (car.memos && (car.memos.wood || car.memos.etc)) || ''
         }, btnEl);
         if (ok) { closeCarTaskModal(); alert('캠핑카 현황이 구글 스프레드시트에 기록되었습니다.'); }
     }
 
-    function saveOrdersToCloud() {
-        carsRef.set(factoryCars);
-    }
+    function saveOrdersToCloud() { carsRef.set(factoryCars); }
 
     function reorderCarsByVisibleTarget(fromIndex, targetIndex, placeAfter) {
         if (fromIndex === targetIndex || fromIndex < 0 || targetIndex < 0 || fromIndex >= factoryCars.length || targetIndex >= factoryCars.length) return;
-
         const movedCar = factoryCars[fromIndex];
         const prevOpenCard = openCards.has(fromIndex);
         const prevOpenProc = openProcessSections.has(fromIndex);
-
         const nextCars = [...factoryCars];
         nextCars.splice(fromIndex, 1);
-
         let insertAt = nextCars.indexOf(factoryCars[targetIndex]);
         if (insertAt === -1) insertAt = targetIndex;
         if (placeAfter) insertAt += 1;
         insertAt = Math.max(0, Math.min(nextCars.length, insertAt));
         nextCars.splice(insertAt, 0, movedCar);
-
-        const newOpenCards = new Set();
-        const newOpenProc = new Set();
+        const newOpenCards = new Set(), newOpenProc = new Set();
         nextCars.forEach((carItem, newIdx) => {
             const oldIdx = factoryCars.indexOf(carItem);
             if (oldIdx === fromIndex) {
@@ -3015,51 +2478,29 @@
                 if (openProcessSections.has(oldIdx)) newOpenProc.add(newIdx);
             }
         });
-
-        factoryCars = nextCars;
-        openCards = newOpenCards;
-        openProcessSections = newOpenProc;
-        saveOrdersToCloud();
-        renderCarCards();
+        factoryCars = nextCars; openCards = newOpenCards; openProcessSections = newOpenProc;
+        saveOrdersToCloud(); renderCarCards();
     }
 
     function sortCarsBy(field) {
         if (factoryCars.length < 2) return;
-        const active = [];
-        const archived = [];
-        factoryCars.forEach(c => {
-            if (c && c.isArchived) archived.push(c);
-            else active.push(c);
-        });
-
-        active.sort((a, b) => {
-            const valA = String(a?.[field] || '9999-12-31');
-            const valB = String(b?.[field] || '9999-12-31');
-            return valA.localeCompare(valB);
-        });
-
+        const active = [], archived = [];
+        factoryCars.forEach(c => { if (c && c.isArchived) archived.push(c); else active.push(c); });
+        active.sort((a, b) => String(a?.[field] || '9999-12-31').localeCompare(String(b?.[field] || '9999-12-31')));
         factoryCars = [...active, ...archived];
-        openCards.clear();
-        openProcessSections.clear();
-        saveOrdersToCloud();
-        renderCarCards();
+        openCards.clear(); openProcessSections.clear();
+        saveOrdersToCloud(); renderCarCards();
     }
 
     function clearTouchDropIndicators() {
-        document.querySelectorAll('.cc-car-card').forEach(el => {
-            el.classList.remove('dragging-source', 'drop-target-above', 'drop-target-below');
-        });
+        document.querySelectorAll('.cc-car-card').forEach(el => el.classList.remove('dragging-source', 'drop-target-above', 'drop-target-below'));
     }
 
     function updateTouchDropTarget(clientY) {
-        document.querySelectorAll('.cc-car-card').forEach(el => {
-            el.classList.remove('drop-target-above', 'drop-target-below');
-        });
-
+        document.querySelectorAll('.cc-car-card').forEach(el => el.classList.remove('drop-target-above', 'drop-target-below'));
         if (!touchDragState) return null;
         const cards = Array.from(document.querySelectorAll('#cc-car-card-list .cc-car-card'));
         let bestTarget = null;
-
         for (const cardEl of cards) {
             const idx = parseInt(cardEl.dataset.carIndex, 10);
             if (Number.isNaN(idx) || idx === touchDragState.fromIndex) continue;
@@ -3071,14 +2512,12 @@
                 break;
             }
         }
-
         if (!bestTarget && cards.length > 0) {
             const firstRect = cards[0].getBoundingClientRect();
             const lastCard = cards[cards.length - 1];
             const lastRect = lastCard.getBoundingClientRect();
             const firstIdx = parseInt(cards[0].dataset.carIndex, 10);
             const lastIdx = parseInt(lastCard.dataset.carIndex, 10);
-
             if (clientY < firstRect.top && firstIdx !== touchDragState.fromIndex) {
                 cards[0].classList.add('drop-target-above');
                 bestTarget = { targetIndex: firstIdx, placeAfter: false, label: cards[0].dataset.carLabel || '' };
@@ -3087,7 +2526,6 @@
                 bestTarget = { targetIndex: lastIdx, placeAfter: true, label: lastCard.dataset.carLabel || '' };
             }
         }
-
         return bestTarget;
     }
 
@@ -3095,31 +2533,16 @@
         event.stopPropagation();
         if (event.cancelable) event.preventDefault();
         const touch = event.touches && event.touches[0];
-        if (!touch) return;
-
+        if (!touch || !factoryCars[carIndex]) return;
         const car = factoryCars[carIndex];
-        if (!car) return;
-
         const sourceCardEl = document.getElementById(`cc-car-card-${carIndex}`);
         if (sourceCardEl) sourceCardEl.classList.add('dragging-source');
-
         const ghostEl = document.getElementById('cc-touch-drag-ghost');
-        const titleEl = document.getElementById('cc-touch-drag-title');
-        const subEl = document.getElementById('cc-touch-drag-sub');
         const label = `${car.model || ''} / ${car.number || ''}`;
-
-        if (titleEl) titleEl.innerText = `🚐 ${label}`;
-        if (subEl) subEl.innerText = '원하는 위치로 손가락을 끌었다가 놓으세요';
-        if (ghostEl) {
-            ghostEl.style.display = 'block';
-            ghostEl.style.top = `${Math.max(10, touch.clientY - 28)}px`;
-        }
-
-        touchDragState = {
-            fromIndex: carIndex,
-            label,
-            target: null
-        };
+        document.getElementById('cc-touch-drag-title').innerText = `🚐 ${label}`;
+        document.getElementById('cc-touch-drag-sub').innerText = '원하는 위치로 손가락을 끌었다가 놓으세요';
+        if (ghostEl) { ghostEl.style.display = 'block'; ghostEl.style.top = `${Math.max(10, touch.clientY - 28)}px`; }
+        touchDragState = { fromIndex: carIndex, label, target: null };
     }
 
     window.addEventListener('touchmove', (event) => {
@@ -3127,20 +2550,13 @@
         const touch = event.touches && event.touches[0];
         if (!touch) return;
         if (event.cancelable) event.preventDefault();
-
         const ghostEl = document.getElementById('cc-touch-drag-ghost');
-        const subEl = document.getElementById('cc-touch-drag-sub');
-        if (ghostEl) {
-            ghostEl.style.top = `${Math.max(10, Math.min(window.innerHeight - 70, touch.clientY - 28))}px`;
-        }
-
+        if (ghostEl) ghostEl.style.top = `${Math.max(10, Math.min(window.innerHeight - 70, touch.clientY - 28))}px`;
         const hit = updateTouchDropTarget(touch.clientY);
         touchDragState.target = hit;
-        if (subEl) {
-            subEl.innerText = hit
-                ? `${hit.label} ${hit.placeAfter ? '아래로 이동' : '위로 이동'}`
-                : '원하는 위치로 손가락을 끌었다가 놓으세요';
-        }
+        document.getElementById('cc-touch-drag-sub').innerText = hit
+            ? `${hit.label} ${hit.placeAfter ? '아래로 이동' : '위로 이동'}`
+            : '원하는 위치로 손가락을 끌었다가 놓으세요';
     }, { passive: false });
 
     function finishTouchCardDrag() {
@@ -3150,12 +2566,8 @@
         if (ghostEl) ghostEl.style.display = 'none';
         clearTouchDropIndicators();
         touchDragState = null;
-
-        if (target && target.targetIndex !== fromIndex) {
-            reorderCarsByVisibleTarget(fromIndex, target.targetIndex, target.placeAfter);
-        }
+        if (target && target.targetIndex !== fromIndex) reorderCarsByVisibleTarget(fromIndex, target.targetIndex, target.placeAfter);
     }
-
     window.addEventListener('touchend', finishTouchCardDrag);
     window.addEventListener('touchcancel', finishTouchCardDrag);
 
@@ -3187,18 +2599,11 @@
 
     function getProcessProgressInfo(car) {
         const list = car && Array.isArray(car.processes) ? car.processes : [];
-        let total = 0;
-        let doneCount = 0;
-        let excludedCount = 0;
+        let total = 0, doneCount = 0, excludedCount = 0, nextPendingName = '';
         const inProgressNames = [];
-        let nextPendingName = '';
-
         PROCESS_LIST.forEach((procName, idx) => {
             const proc = list[idx];
-            if (isProcessExcluded(proc)) {
-                excludedCount++;
-                return;
-            }
+            if (isProcessExcluded(proc)) { excludedCount++; return; }
             total++;
             const st = proc && proc.statusText ? proc.statusText : '대기중';
             const shortName = procName.replace(/^\d+\.\s*/, '');
@@ -3206,39 +2611,23 @@
             else if (st === '진행중') inProgressNames.push(shortName);
             else if (!nextPendingName) nextPendingName = shortName;
         });
-
         const percent = total > 0 ? Math.round((doneCount / total) * 100) : 0;
-        let stageText = '';
-        let headerBadgeText = '';
-        let headerBadgeClass = 'badge-stage-idle';
-
+        let stageText = '', headerBadgeText = '', headerBadgeClass = 'badge-stage-idle';
         if (total === 0) {
-            stageText = '진행 대상 공정 없음 (전부 제외됨)';
-            headerBadgeText = '대상 없음';
-            headerBadgeClass = 'badge-stage-idle';
+            stageText = '진행 대상 공정 없음 (전부 제외됨)'; headerBadgeText = '대상 없음';
         } else if (doneCount === total) {
             stageText = `전 공정 완료 (${doneCount}/${total}${excludedCount ? `, 제외 ${excludedCount}` : ''})`;
-            headerBadgeText = '완료 · 100%';
-            headerBadgeClass = 'badge-completed';
+            headerBadgeText = '완료 · 100%'; headerBadgeClass = 'badge-completed';
         } else if (inProgressNames.length > 0) {
-            const activeLabel = inProgressNames.length > 1
-                ? `${inProgressNames[0]} 외 ${inProgressNames.length - 1}`
-                : inProgressNames[0];
-            stageText = `진행중: ${inProgressNames.join(', ')}`;
-            headerBadgeText = `${activeLabel} · ${percent}%`;
-            headerBadgeClass = 'badge-stage-active';
+            const activeLabel = inProgressNames.length > 1 ? `${inProgressNames[0]} 외 ${inProgressNames.length - 1}` : inProgressNames[0];
+            stageText = `진행중: ${inProgressNames.join(', ')}`; headerBadgeText = `${activeLabel} · ${percent}%`; headerBadgeClass = 'badge-stage-active';
         } else if (doneCount > 0) {
             const nextLabel = nextPendingName || '다음공정';
-            stageText = `대기: ${nextLabel}`;
-            headerBadgeText = `${nextLabel} 대기 · ${percent}%`;
-            headerBadgeClass = 'badge-stage-idle';
+            stageText = `대기: ${nextLabel}`; headerBadgeText = `${nextLabel} 대기 · ${percent}%`;
         } else {
             const firstLabel = nextPendingName || PROCESS_LIST[0].replace(/^\d+\.\s*/, '');
-            stageText = `착수 전 (${firstLabel} 대기)`;
-            headerBadgeText = `${firstLabel} 대기 · 0%`;
-            headerBadgeClass = 'badge-stage-idle';
+            stageText = `착수 전 (${firstLabel} 대기)`; headerBadgeText = `${firstLabel} 대기 · 0%`;
         }
-
         return { doneCount, total, excludedCount, percent, stageText, headerBadgeText, headerBadgeClass };
     }
 
@@ -3271,8 +2660,7 @@
         PROCESS_LIST.forEach((_, idx) => {
             const box = document.getElementById(`regWorkers_${idx}`);
             if (!box) return;
-            const currentSelected = getCheckedWorkersFromContainer(`regWorkers_${idx}`);
-            box.innerHTML = buildWorkerChipsHtml(currentSelected, 'toggleChipVisual(this)');
+            box.innerHTML = buildWorkerChipsHtml(getCheckedWorkersFromContainer(`regWorkers_${idx}`), 'toggleChipVisual(this)');
         });
     }
 
@@ -3281,21 +2669,14 @@
             const input = chipLabel.querySelector('input[type="checkbox"]');
             const span = chipLabel.querySelector('span:last-child');
             if (!input || !span) return;
-            const rawName = input.value;
-            if (input.checked) {
-                chipLabel.classList.add('selected');
-                span.innerText = `✓ ${rawName}`;
-            } else {
-                chipLabel.classList.remove('selected');
-                span.innerText = rawName;
-            }
+            chipLabel.classList.toggle('selected', input.checked);
+            span.innerText = input.checked ? `✓ ${input.value}` : input.value;
         }, 0);
     }
 
     function saveAndPush(category, value) {
         if (!value) return;
-        let list = recentValues[category] || [];
-        list = list.filter(item => item !== value);
+        let list = (recentValues[category] || []).filter(item => item !== value);
         list.unshift(value);
         if (list.length > 5) list.pop();
         recentValues[category] = list;
@@ -3315,18 +2696,14 @@
         const target = type === 'reg' ? regFiles : editFiles;
         Array.from(files).forEach(file => {
             const reader = new FileReader();
-            reader.onload = (e) => {
-                target.push({ name: file.name, data: e.target.result });
-                renderFileTags(type);
-            };
+            reader.onload = (e) => { target.push({ name: file.name, data: e.target.result }); renderFileTags(type); };
             reader.readAsDataURL(file);
         });
         input.value = '';
     }
 
     function removeFileItem(type, index) {
-        const target = type === 'reg' ? regFiles : editFiles;
-        target.splice(index, 1);
+        (type === 'reg' ? regFiles : editFiles).splice(index, 1);
         renderFileTags(type);
     }
 
@@ -3337,10 +2714,7 @@
         if (countEl) countEl.innerText = `${target.length}개 선택됨`;
         if (tagBox) {
             tagBox.innerHTML = target.map((f, idx) => `
-                <div class="cc-file-tag">
-                    <span>📁 ${escapeHtml(f.name)}</span>
-                    <button type="button" onclick="removeFileItem('${type}', ${idx})">✕</button>
-                </div>
+                <div class="cc-file-tag"><span>📁 ${escapeHtml(f.name)}</span><button type="button" onclick="removeFileItem('${type}', ${idx})">✕</button></div>
             `).join('');
         }
     }
@@ -3349,18 +2723,15 @@
         const container = document.getElementById('cc-car-card-list');
         if (!container) return;
         container.innerHTML = '';
-
         if (factoryCars.length === 0) {
             container.innerHTML = `<div style="text-align:center; color:#777; padding:20px; font-size:13px;">등록된 차량 작업 지시가 없습니다.</div>`;
             return;
         }
-
         let visibleCount = 0;
         factoryCars.forEach((car, carIndex) => {
             const carStatus = computeCarStatus(car.processes);
             const allDone = carStatus === 'completed';
             const isArchived = car.isArchived === true;
-
             if (currentCarFilter === 'archived' && !isArchived) return;
             if (currentCarFilter !== 'archived' && isArchived) return;
             if (currentCarFilter === 'pending' && carStatus !== 'pending') return;
@@ -3370,7 +2741,6 @@
             visibleCount++;
             const isOpen = openCards.has(carIndex);
             const isProcOpen = openProcessSections.has(carIndex);
-
             let memosHtml = '';
             if (car.memos) {
                 if (car.memos.wood) memosHtml += `<div>• <b>목재종류:</b> <span style="color:#2b8a3e; font-weight:bold;">${escapeHtml(car.memos.wood)}</span></div>`;
@@ -3389,15 +2759,11 @@
             let processHtml = '';
             if (!Array.isArray(car.processes)) car.processes = [];
             PROCESS_LIST.forEach((procName, pIndex) => {
-                if (!car.processes[pIndex]) {
-                    car.processes[pIndex] = { worker: '', workers: [], date: '', desc: '', photos: [], statusText: '대기중', statusClass: 'btn-ready', excluded: false };
-                }
+                if (!car.processes[pIndex]) car.processes[pIndex] = { worker: '', workers: [], date: '', desc: '', photos: [], statusText: '대기중', statusClass: 'btn-ready', excluded: false };
                 const pData = car.processes[pIndex];
                 if (!pData.photos) pData.photos = [];
                 const isExcluded = isProcessExcluded(pData);
                 const photoCount = pData.photos.length;
-                const photoBtnClass = photoCount > 0 ? 'cc-photo-btn has-photo' : 'cc-photo-btn';
-                const photoBtnText = photoCount > 0 ? `📷 사진(${photoCount})` : '📷 사진추가';
                 const selectedProcWorkers = getProcessWorkersArray(pData);
                 const isHighlighted = highlightedTarget && highlightedTarget.carIndex === carIndex && highlightedTarget.procIndex === pIndex;
 
@@ -3406,7 +2772,7 @@
                         <div class="cc-process-header">
                             <div>
                                 <span style="${isExcluded ? 'text-decoration:line-through; color:#64748b;' : ''}">${procName}</span>
-                                ${!isExcluded ? `<button type="button" class="${photoBtnClass}" onclick="handleProcessPhoto(${carIndex}, ${pIndex})">${photoBtnText}</button>` : ''}
+                                ${!isExcluded ? `<button type="button" class="cc-photo-btn ${photoCount > 0 ? 'has-photo' : ''}" onclick="handleProcessPhoto(${carIndex}, ${pIndex})">${photoCount > 0 ? `📷 사진(${photoCount})` : '📷 사진추가'}</button>` : ''}
                                 <button type="button" class="cc-exclude-btn ${isExcluded ? 'excluded' : ''}" onclick="toggleProcessExcluded(${carIndex}, ${pIndex})">${isExcluded ? '복원' : '제외'}</button>
                             </div>
                             ${!isExcluded
@@ -3447,9 +2813,7 @@
                                 <span style="font-size:11px; color:#475569; font-weight:600;">${escapeHtml(progInfo.stageText)}</span>
                                 <span style="font-size:11px; color:#2563eb; font-weight:bold;">클릭해 공정 보기</span>
                             </div>
-                            <div class="cc-bar-track">
-                                <div class="cc-bar-fill ${doneClass}" style="width:${progInfo.percent}%;"></div>
-                            </div>
+                            <div class="cc-bar-track"><div class="cc-bar-fill ${doneClass}" style="width:${progInfo.percent}%;"></div></div>
                         </div>
                     ` : `<div class="cc-proc-body">${processHtml}</div>`}
                 </div>
@@ -3465,13 +2829,10 @@
                     `).join('');
             }
 
-            const statusBadge = `<span class="${progInfo.headerBadgeClass}">${escapeHtml(progInfo.headerBadgeText)}</span>`;
-            const carLabelAttr = escapeHtml(`${car.model || ''} / ${car.number || ''}`);
-
             const card = document.createElement('div');
             card.id = `cc-car-card-${carIndex}`;
             card.dataset.carIndex = String(carIndex);
-            card.dataset.carLabel = carLabelAttr;
+            card.dataset.carLabel = escapeHtml(`${car.model || ''} / ${car.number || ''}`);
             card.className = `cc-car-card ${carStatus}`;
             card.innerHTML = `
                 <div class="cc-car-header" onclick="toggleCarCard(${carIndex})">
@@ -3480,7 +2841,7 @@
                         <span class="cc-car-title">🚐 ${escapeHtml(car.model)} / ${escapeHtml(car.number)} <small style="color:#666; font-weight:normal;">(등록: ${car.createdAt || '-'} / 출고: ${car.shipDate || '미정'})</small></span>
                     </div>
                     <div class="cc-car-header-right">
-                        ${statusBadge}
+                        <span class="${progInfo.headerBadgeClass}">${escapeHtml(progInfo.headerBadgeText)}</span>
                         <span>${isOpen ? '▲' : '▼'}</span>
                     </div>
                 </div>
@@ -3505,7 +2866,6 @@
             `;
             container.appendChild(card);
         });
-
         if (visibleCount === 0) {
             container.innerHTML = `<div style="text-align:center; color:#777; padding:20px; font-size:13px;">해당 조건에 일치하는 차량이 없습니다.</div>`;
         }
@@ -3516,16 +2876,14 @@
             const pData = factoryCars[carIndex]?.processes?.[procIndex];
             if (!pData) return;
             const selected = getCheckedWorkersFromContainer(`inlineProcWorkers_${carIndex}_${procIndex}`);
-            pData.workers = selected;
-            pData.worker = selected.join(', ');
+            pData.workers = selected; pData.worker = selected.join(', ');
             saveOrdersToCloud();
         }, 0);
     }
 
     function toggleCarCard(carIndex) {
         if (touchDragState) return;
-        if (openCards.has(carIndex)) openCards.delete(carIndex);
-        else openCards.add(carIndex);
+        if (openCards.has(carIndex)) openCards.delete(carIndex); else openCards.add(carIndex);
         renderCarCards();
     }
 
@@ -3533,43 +2891,27 @@
         document.getElementById('cc-created-at').value = todayStr;
         initRegisterProcessInputs();
         document.getElementById('registerCarModal').style.display = 'flex';
-        setTimeout(() => {
-            const modelInput = document.getElementById('cc-car-model');
-            if (modelInput) modelInput.focus();
-        }, 50);
+        setTimeout(() => { const el = document.getElementById('cc-car-model'); if (el) el.focus(); }, 50);
     }
-
-    function closeRegisterCarModal() {
-        document.getElementById('registerCarModal').style.display = 'none';
-    }
+    function closeRegisterCarModal() { document.getElementById('registerCarModal').style.display = 'none'; }
 
     function addWorkOrder() {
         const model = document.getElementById('cc-car-model').value.trim();
         const number = document.getElementById('cc-car-number').value.trim();
         if (!model || !number) { alert('차종과 차량번호는 필수 입력 항목입니다!'); return; }
-
-        saveAndPush('carModel', model);
-        saveAndPush('carNumber', number);
-        updateDatalists();
-
+        saveAndPush('carModel', model); saveAndPush('carNumber', number); updateDatalists();
         const processesData = PROCESS_LIST.map((_, idx) => {
             const selectedWorkers = getCheckedWorkersFromContainer(`regWorkers_${idx}`);
             return {
-                worker: selectedWorkers.join(', '),
-                workers: selectedWorkers,
+                worker: selectedWorkers.join(', '), workers: selectedWorkers,
                 date: document.getElementById(`regDate_${idx}`)?.value || '',
                 desc: (document.getElementById(`regDesc_${idx}`)?.value || '').trim(),
-                photos: [],
-                statusText: '대기중',
-                statusClass: 'btn-ready',
+                photos: [], statusText: '대기중', statusClass: 'btn-ready',
                 excluded: document.getElementById(`regExclude_${idx}`)?.checked || false
             };
         });
-
         factoryCars.push({
-            model,
-            number,
-            createdAt: document.getElementById('cc-created-at').value || '',
+            model, number, createdAt: document.getElementById('cc-created-at').value || '',
             memos: {
                 wood: document.getElementById('cc-memo-wood').value.trim(),
                 bed: document.getElementById('cc-memo-bed').value.trim(),
@@ -3578,50 +2920,35 @@
                 etc: document.getElementById('cc-memo-etc').value.trim()
             },
             shipDate: document.getElementById('cc-ship-due-date').value || '',
-            files: regFiles,
-            processes: processesData,
-            issues: [],
-            isArchived: false
+            files: regFiles, processes: processesData, issues: [], isArchived: false
         });
         saveOrdersToCloud();
-
-        ['cc-car-model', 'cc-car-number', 'cc-memo-wood', 'cc-memo-bed', 'cc-memo-side', 'cc-memo-sink', 'cc-memo-etc', 'cc-ship-due-date'].forEach(id => {
-            const el = document.getElementById(id);
-            if (el) el.value = '';
+        ['cc-car-model','cc-car-number','cc-memo-wood','cc-memo-bed','cc-memo-side','cc-memo-sink','cc-memo-etc','cc-ship-due-date'].forEach(id => {
+            const el = document.getElementById(id); if (el) el.value = '';
         });
         document.getElementById('cc-created-at').value = todayStr;
-        initRegisterProcessInputs();
-        closeRegisterCarModal();
+        initRegisterProcessInputs(); closeRegisterCarModal();
         alert(`[${model} / ${number}] 차량 작업 지시가 등록되었습니다.`);
     }
 
     function deleteWorkOrder(carIndex) {
         if (!confirm('이 작업 지시 내역을 삭제하시겠습니까?')) return;
-        factoryCars.splice(carIndex, 1);
-        openCards.clear();
-        openProcessSections.clear();
-        saveOrdersToCloud();
+        factoryCars.splice(carIndex, 1); openCards.clear(); openProcessSections.clear(); saveOrdersToCloud();
     }
-
     function archiveCar(carIndex) {
         if (!confirm('이 완료된 차량을 아카이브 처리하시겠습니까?')) return;
-        factoryCars[carIndex].isArchived = true;
-        saveOrdersToCloud();
+        factoryCars[carIndex].isArchived = true; saveOrdersToCloud();
     }
-
     function unarchiveCar(carIndex) {
         if (!confirm('이 차량을 메인 현황판으로 복원하시겠습니까?')) return;
-        factoryCars[carIndex].isArchived = false;
-        saveOrdersToCloud();
+        factoryCars[carIndex].isArchived = false; saveOrdersToCloud();
     }
-
     function updateProcessField(carIndex, procIndex, field, value) {
         if (factoryCars[carIndex]?.processes?.[procIndex]) {
             factoryCars[carIndex].processes[procIndex][field] = String(value).trim();
             saveOrdersToCloud();
         }
     }
-
     function ccChangeProcessStatus(carIndex, procIndex) {
         const pData = factoryCars[carIndex]?.processes?.[procIndex];
         if (!pData || isProcessExcluded(pData)) return;
@@ -3643,14 +2970,11 @@
         document.getElementById('editMemoSide').value = car.memos?.side || '';
         document.getElementById('editMemoSink').value = car.memos?.sink || '';
         document.getElementById('editMemoEtc').value = car.memos?.etc || '';
-        editFiles = car.files ? [...car.files] : [];
-        renderFileTags('edit');
+        editFiles = car.files ? [...car.files] : []; renderFileTags('edit');
 
-        const editContainer = document.getElementById('editProcessContainer');
-        editContainer.innerHTML = PROCESS_LIST.map((procName, pIndex) => {
+        document.getElementById('editProcessContainer').innerHTML = PROCESS_LIST.map((procName, pIndex) => {
             const pData = car.processes?.[pIndex] || { worker: '', workers: [], date: '', desc: '', excluded: false };
             const isExcluded = isProcessExcluded(pData);
-            const selectedProcWorkers = getProcessWorkersArray(pData);
             return `
                 <div id="editRow_${pIndex}" class="cc-process-input-row ${isExcluded ? 'is-excluded' : ''}">
                     <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -3664,7 +2988,7 @@
                         <input type="date" id="editDate_${pIndex}" value="${pData.date || ''}" style="flex:1;">
                     </div>
                     <div id="editWorkers_${pIndex}" class="cc-worker-chips">
-                        ${buildWorkerChipsHtml(selectedProcWorkers, 'toggleChipVisual(this)')}
+                        ${buildWorkerChipsHtml(getProcessWorkersArray(pData), 'toggleChipVisual(this)')}
                     </div>
                     <input type="text" id="editDesc_${pIndex}" value="${escapeHtml(pData.desc || '')}" placeholder="공정 세부사항" style="width:100%; padding:6px; font-size:12px; margin-top:2px;">
                 </div>
@@ -3672,20 +2996,14 @@
         }).join('');
         document.getElementById('editCarModal').style.display = 'flex';
     }
-
-    function closeEditCarModal() {
-        document.getElementById('editCarModal').style.display = 'none';
-        activeEditCarIndex = null;
-    }
+    function closeEditCarModal() { document.getElementById('editCarModal').style.display = 'none'; activeEditCarIndex = null; }
 
     function saveEditedCarInfo() {
         const newModel = document.getElementById('editCarModelInput').value.trim();
         const newNumber = document.getElementById('editCarNumberInput').value.trim();
         if (!newModel || !newNumber) { alert('차종과 차량번호는 필수 입력 항목입니다!'); return; }
-
         const car = factoryCars[activeEditCarIndex];
-        car.model = newModel;
-        car.number = newNumber;
+        car.model = newModel; car.number = newNumber;
         car.createdAt = document.getElementById('editCreatedAtInput').value;
         car.shipDate = document.getElementById('editCarShipDateInput').value;
         car.files = editFiles;
@@ -3700,14 +3018,12 @@
         PROCESS_LIST.forEach((_, pIndex) => {
             if (!car.processes[pIndex]) car.processes[pIndex] = { photos: [], statusText: '대기중', statusClass: 'btn-ready', excluded: false };
             const selectedWorkers = getCheckedWorkersFromContainer(`editWorkers_${pIndex}`);
-            car.processes[pIndex].workers = selectedWorkers;
-            car.processes[pIndex].worker = selectedWorkers.join(', ');
+            car.processes[pIndex].workers = selectedWorkers; car.processes[pIndex].worker = selectedWorkers.join(', ');
             car.processes[pIndex].date = document.getElementById(`editDate_${pIndex}`).value;
             car.processes[pIndex].desc = document.getElementById(`editDesc_${pIndex}`).value.trim();
             car.processes[pIndex].excluded = document.getElementById(`editExclude_${pIndex}`)?.checked || false;
         });
-        saveOrdersToCloud();
-        closeEditCarModal();
+        saveOrdersToCloud(); closeEditCarModal();
     }
 
     function compressImage(file, callback) {
@@ -3718,8 +3034,7 @@
                 const canvas = document.createElement('canvas');
                 const MAX = 800;
                 let w = img.width, h = img.height;
-                if (w > h) { if (w > MAX) { h *= MAX / w; w = MAX; } }
-                else { if (h > MAX) { w *= MAX / h; h = MAX; } }
+                if (w > h) { if (w > MAX) { h *= MAX / w; w = MAX; } } else { if (h > MAX) { w *= MAX / h; h = MAX; } }
                 canvas.width = w; canvas.height = h;
                 canvas.getContext('2d').drawImage(img, 0, 0, w, h);
                 callback(canvas.toDataURL('image/jpeg', 0.7));
@@ -3738,9 +3053,7 @@
 
     function triggerProcessPhotoUpload(carIndex, pIndex) {
         const input = document.createElement('input');
-        input.type = 'file';
-        input.accept = 'image/*';
-        input.multiple = true;
+        input.type = 'file'; input.accept = 'image/*'; input.multiple = true;
         input.onchange = (e) => {
             const files = e.target.files;
             if (!files || files.length === 0) return;
@@ -3775,87 +3088,53 @@
         `;
         document.getElementById('processPhotoModal').style.display = 'flex';
     }
-
     function closeProcessPhotoModal() { document.getElementById('processPhotoModal').style.display = 'none'; }
 
     function deleteProcessPhoto(carIndex, pIndex, photoIdx) {
         if (!confirm('이 사진을 삭제하시겠습니까?')) return;
         factoryCars[carIndex].processes[pIndex].photos.splice(photoIdx, 1);
-        saveOrdersToCloud();
-        closeProcessPhotoModal();
+        saveOrdersToCloud(); closeProcessPhotoModal();
     }
 
     function openReportInputModal(carIndex) {
-        activeReportCarIndex = carIndex;
-        tempReportPhotos = [];
+        activeReportCarIndex = carIndex; tempReportPhotos = [];
         document.getElementById('reportTextContent').value = '';
         updateReportPhotoPreview();
         document.getElementById('reportInputModal').style.display = 'flex';
     }
-
-    function closeReportInputModal() {
-        document.getElementById('reportInputModal').style.display = 'none';
-        activeReportCarIndex = null;
-        tempReportPhotos = [];
-    }
-
+    function closeReportInputModal() { document.getElementById('reportInputModal').style.display = 'none'; activeReportCarIndex = null; tempReportPhotos = []; }
     function triggerReportPhotoSelect() { document.getElementById('reportPhotoHiddenInput').click(); }
-
     function handleReportPhotoSelect(input) {
         const files = input.files;
         if (!files || files.length === 0) return;
-        Array.from(files).forEach(file => {
-            compressImage(file, (compressed) => {
-                tempReportPhotos.push(compressed);
-                updateReportPhotoPreview();
-            });
-        });
+        Array.from(files).forEach(file => compressImage(file, (compressed) => { tempReportPhotos.push(compressed); updateReportPhotoPreview(); }));
         input.value = '';
     }
-
     function updateReportPhotoPreview() {
         document.getElementById('reportPhotoCount').innerText = `${tempReportPhotos.length}장 선택됨`;
         document.getElementById('reportPhotoPreviewGrid').innerHTML = tempReportPhotos.map((src, idx) => `
-            <div class="cc-photo-card">
-                <img src="${src}" class="cc-photo-thumb" onclick="zoomImage('${src}')">
-                <button type="button" class="cc-photo-del" onclick="removeTempReportPhoto(${idx})">🗑️ 취소</button>
-            </div>
+            <div class="cc-photo-card"><img src="${src}" class="cc-photo-thumb" onclick="zoomImage('${src}')"><button type="button" class="cc-photo-del" onclick="removeTempReportPhoto(${idx})">🗑️ 취소</button></div>
         `).join('');
     }
-
-    function removeTempReportPhoto(idx) {
-        tempReportPhotos.splice(idx, 1);
-        updateReportPhotoPreview();
-    }
-
+    function removeTempReportPhoto(idx) { tempReportPhotos.splice(idx, 1); updateReportPhotoPreview(); }
     function submitReportIssue() {
         const text = document.getElementById('reportTextContent').value.trim();
         if (!text) { alert('문제 내용을 입력해주세요!'); return; }
         const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
         if (!factoryCars[activeReportCarIndex].issues) factoryCars[activeReportCarIndex].issues = [];
         factoryCars[activeReportCarIndex].issues.push({ text, photos: tempReportPhotos, time: now });
-        saveOrdersToCloud();
-        closeReportInputModal();
+        saveOrdersToCloud(); closeReportInputModal();
     }
-
     function openIssueModal(carIndex, issueIdx) {
-        const car = factoryCars[carIndex];
-        const iss = car.issues[issueIdx];
-        const photos = iss.photos || [];
+        const car = factoryCars[carIndex], iss = car.issues[issueIdx], photos = iss.photos || [];
         document.getElementById('modalBodyText').innerHTML = `<b>[대상 차량]</b> ${escapeHtml(car.model)} / ${escapeHtml(car.number)}<br><b>[보고 시각]</b> ${iss.time}<br><br><b>[내용]</b><br>${escapeHtml(iss.text)}`;
         document.getElementById('modalBodyPhotoContainer').innerHTML = photos.length > 0
             ? `<div class="cc-photo-grid">${photos.map(src => `<div class="cc-photo-card"><img src="${src}" class="cc-photo-thumb" onclick="zoomImage('${src}')"></div>`).join('')}</div>`
             : '';
         document.getElementById('issueModal').style.display = 'flex';
     }
-
     function closeIssueModal() { document.getElementById('issueModal').style.display = 'none'; }
-
-    function zoomImage(src) {
-        document.getElementById('zoomImg').src = src;
-        document.getElementById('zoomOverlay').style.display = 'flex';
-    }
-
+    function zoomImage(src) { document.getElementById('zoomImg').src = src; document.getElementById('zoomOverlay').style.display = 'flex'; }
     function closeZoom() { document.getElementById('zoomOverlay').style.display = 'none'; }
 
     function openCarArchiveModal() {
@@ -3867,9 +3146,8 @@
                 <button type="button" onclick="clearAllCarArchives()" style="flex:1; background:#ef4444; color:white; border:none; padding:8px 10px; border-radius:4px; font-weight:600; font-size:12px; cursor:pointer;">🗑️ 전체 삭제</button>
             </div>
         `;
-        if (archived.length === 0) {
-            html += `<div style="text-align:center; color:#6b7280; padding:20px;">아카이브된 차량이 없습니다.</div>`;
-        } else {
+        if (archived.length === 0) html += `<div style="text-align:center; color:#6b7280; padding:20px;">아카이브된 차량이 없습니다.</div>`;
+        else {
             factoryCars.forEach((car, index) => {
                 if (!car.isArchived) return;
                 html += `
@@ -3883,73 +3161,230 @@
         container.innerHTML = html;
         document.getElementById('carArchiveModal').style.display = 'flex';
     }
-
     function closeCarArchiveModal() { document.getElementById('carArchiveModal').style.display = 'none'; }
-
     function deleteSingleCarArchive(index) {
         if (!confirm('이 아카이브 항목을 완전히 삭제하시겠습니까?')) return;
-        factoryCars.splice(index, 1);
-        saveOrdersToCloud();
-        openCarArchiveModal();
+        factoryCars.splice(index, 1); saveOrdersToCloud(); openCarArchiveModal();
     }
-
     function clearAllCarArchives() {
         if (!confirm('모든 아카이브 차량 데이터를 삭제하시겠습니까?')) return;
-        factoryCars = factoryCars.filter(c => !c.isArchived);
-        saveOrdersToCloud();
-        openCarArchiveModal();
+        factoryCars = factoryCars.filter(c => !c.isArchived); saveOrdersToCloud(); openCarArchiveModal();
     }
-
     function downloadCarArchiveCSV() {
         const archived = factoryCars.filter(c => c.isArchived === true);
         if (archived.length === 0) { alert('다운로드할 아카이브 데이터가 없습니다.'); return; }
         let csv = "\uFEFF차량모델,차량번호,등록일,출고일,목재종류,침상,사이드수납장,싱크장,기타,상태\n";
         archived.forEach(car => {
-            const cols = [
-                car.model || '', car.number || '', car.createdAt || '', car.shipDate || '',
-                car.memos?.wood || '', car.memos?.bed || '', car.memos?.side || '',
-                car.memos?.sink || '', car.memos?.etc || '', '아카이브완료'
-            ].map(v => `"${String(v).replace(/"/g, '""')}"`);
-            csv += cols.join(',') + '\n';
+            csv += [car.model||'',car.number||'',car.createdAt||'',car.shipDate||'',car.memos?.wood||'',car.memos?.bed||'',car.memos?.side||'',car.memos?.sink||'',car.memos?.etc||'','아카이브완료']
+                .map(v => `"${String(v).replace(/"/g, '""')}"`).join(',') + '\n';
         });
-        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-        const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
-        a.href = url;
+        a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
         a.download = `캠핑카_아카이브_${todayStr}.csv`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
+        document.body.appendChild(a); a.click(); a.remove();
     }
 
+    /* ================= 구매업체 관리 로직 ================= */
+    function saveSuppliersToCloud() {
+        const obj = {};
+        supplierList.forEach(s => { if (s && s.id) obj[s.id] = s; });
+        suppliersRef.set(obj);
+    }
+
+    function getSupplierById(id) {
+        if (!id) return null;
+        return supplierList.find(s => s && s.id === id) || null;
+    }
+
+    function refreshSupplierDropdowns() {
+        const filterSel = document.getElementById('mat-supplier-filter');
+        if (filterSel) {
+            const prev = filterSel.value || 'all';
+            let html = `<option value="all">🏢 전체 업체</option><option value="none">미지정 업체</option>`;
+            supplierList.forEach(s => {
+                html += `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)}</option>`;
+            });
+            filterSel.innerHTML = html;
+            if (Array.from(filterSel.options).some(o => o.value === prev)) filterSel.value = prev;
+        }
+        const formSel = document.getElementById('mat-supplier-id');
+        if (formSel) {
+            const prev = formSel.value || '';
+            let html = `<option value="">선택 안 함</option>`;
+            supplierList.forEach(s => {
+                html += `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)}${s.category ? ` (${escapeHtml(s.category)})` : ''}</option>`;
+            });
+            formSel.innerHTML = html;
+            if (Array.from(formSel.options).some(o => o.value === prev)) formSel.value = prev;
+        }
+    }
+
+    function openSupplierManageModal() {
+        resetSupplierForm();
+        renderSupplierManageList();
+        document.getElementById('supplierManageModal').style.display = 'flex';
+    }
+    function closeSupplierManageModal() {
+        document.getElementById('supplierManageModal').style.display = 'none';
+        resetSupplierForm();
+    }
+
+    function resetSupplierForm() {
+        editingSupplierId = null;
+        document.getElementById('sup-form-title').innerText = '➕ 새 구매업체 등록';
+        document.getElementById('sup-submit-btn').innerText = '업체 등록';
+        document.getElementById('sup-cancel-edit-btn').style.display = 'none';
+        ['sup-name', 'sup-manager', 'sup-phone', 'sup-url', 'sup-memo'].forEach(id => {
+            document.getElementById(id).value = '';
+        });
+        document.getElementById('sup-category').value = '목재';
+    }
+
+    function editSupplier(id) {
+        const s = getSupplierById(id);
+        if (!s) return;
+        editingSupplierId = id;
+        document.getElementById('sup-form-title').innerText = '✏️ 구매업체 정보 수정';
+        document.getElementById('sup-submit-btn').innerText = '수정 저장';
+        document.getElementById('sup-cancel-edit-btn').style.display = 'inline-block';
+        document.getElementById('sup-name').value = s.name || '';
+        document.getElementById('sup-category').value = s.category || '종합';
+        document.getElementById('sup-manager').value = s.manager || '';
+        document.getElementById('sup-phone').value = s.phone || '';
+        document.getElementById('sup-url').value = s.url || '';
+        document.getElementById('sup-memo').value = s.memo || '';
+    }
+
+    function saveSupplier() {
+        const name = document.getElementById('sup-name').value.trim();
+        if (!name) { alert('업체명을 입력해 주세요.'); return; }
+        const data = {
+            name,
+            category: document.getElementById('sup-category').value,
+            manager: document.getElementById('sup-manager').value.trim(),
+            phone: document.getElementById('sup-phone').value.trim(),
+            url: document.getElementById('sup-url').value.trim(),
+            memo: document.getElementById('sup-memo').value.trim()
+        };
+        if (editingSupplierId) {
+            const target = getSupplierById(editingSupplierId);
+            if (target) Object.assign(target, data);
+        } else {
+            supplierList.push({ id: 'sup_' + Date.now(), ...data });
+        }
+        saveSuppliersToCloud();
+        resetSupplierForm();
+    }
+
+    function deleteSupplier(id) {
+        const s = getSupplierById(id);
+        if (!s) return;
+        const linkedCount = materialList.filter(m => m && m.supplierId === id).length;
+        const msg = linkedCount > 0
+            ? `'${s.name}' 업체와 연결된 자재가 ${linkedCount}건 있습니다.\n삭제하면 연결이 해제됩니다. 계속하시겠습니까?`
+            : `'${s.name}' 업체를 삭제하시겠습니까?`;
+        if (!confirm(msg)) return;
+        supplierList = supplierList.filter(item => item.id !== id);
+        if (linkedCount > 0) {
+            materialList.forEach(m => { if (m && m.supplierId === id) m.supplierId = ''; });
+            saveMaterialsToCloud();
+        }
+        saveSuppliersToCloud();
+    }
+
+    function renderSupplierManageList() {
+        const container = document.getElementById('supplier-list-container');
+        const countEl = document.getElementById('sup-list-count');
+        if (countEl) countEl.innerText = String(supplierList.length);
+        if (!container) return;
+        if (supplierList.length === 0) {
+            container.innerHTML = `<div style="text-align:center; color:#6b7280; padding:20px; font-size:13px;">등록된 구매업체가 없습니다.</div>`;
+            return;
+        }
+        container.innerHTML = supplierList.map(s => {
+            const linkedCount = materialList.filter(m => m && m.supplierId === s.id).length;
+            return `
+                <div class="supplier-card">
+                    <div class="supplier-card-top">
+                        <span class="supplier-card-name">🏢 ${escapeHtml(s.name)} <small style="color:#0f766e; font-weight:700;">[${escapeHtml(s.category || '종합')}]</small></span>
+                        <span style="font-size:11px; color:#64748b; font-weight:700;">연결 자재 ${linkedCount}건</span>
+                    </div>
+                    <div class="supplier-card-meta">
+                        ${s.manager || s.phone ? `<div>담당: ${escapeHtml(s.manager || '-')} ${s.phone ? `· ${escapeHtml(s.phone)}` : ''}</div>` : ''}
+                        ${s.memo ? `<div>메모: ${escapeHtml(s.memo)}</div>` : ''}
+                    </div>
+                    <div class="supplier-card-actions">
+                        ${s.phone ? `<a class="sup-action-link" href="tel:${escapeHtml(s.phone)}">📞 전화걸기</a>` : ''}
+                        ${s.url ? `<a class="sup-action-link" href="${escapeHtml(s.url)}" target="_blank" rel="noopener">🔗 사이트 열기</a>` : ''}
+                        <button type="button" class="mat-mini-btn" onclick="editSupplier('${s.id}')">수정</button>
+                        <button type="button" class="mat-mini-btn del" onclick="deleteSupplier('${s.id}')">삭제</button>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function openSupplierDetailModal(supplierId) {
+        const s = getSupplierById(supplierId);
+        if (!s) return;
+        document.getElementById('sup-detail-title').innerText = `🏢 ${s.name}`;
+        document.getElementById('sup-detail-body').innerHTML = `
+            <div class="wk-detail-row"><span class="wk-detail-label">주 취급품목</span><span class="wk-detail-value">${escapeHtml(s.category || '종합')}</span></div>
+            <div class="wk-detail-row"><span class="wk-detail-label">담당자</span><span class="wk-detail-value">${escapeHtml(s.manager || '-')}</span></div>
+            <div class="wk-detail-row"><span class="wk-detail-label">연락처</span><span class="wk-detail-value">${escapeHtml(s.phone || '-')}</span></div>
+            ${s.memo ? `<div class="wk-detail-row"><span class="wk-detail-label">주문 방법 / 메모</span><span class="wk-detail-value">${escapeHtml(s.memo)}</span></div>` : ''}
+        `;
+        document.getElementById('sup-detail-footer').innerHTML = `
+            ${s.phone ? `<a class="sup-action-link" style="flex:1; justify-content:center; padding:8px;" href="tel:${escapeHtml(s.phone)}">📞 전화걸기</a>` : ''}
+            ${s.url ? `<a class="sup-action-link" style="flex:1; justify-content:center; padding:8px;" href="${escapeHtml(s.url)}" target="_blank" rel="noopener">🔗 사이트 열기</a>` : ''}
+            <button type="button" class="mat-mini-btn" style="padding:8px 12px;" onclick="closeSupplierDetailModal(); openSupplierManageModal(); editSupplier('${s.id}');">수정</button>
+            <button type="button" class="mat-mini-btn" style="padding:8px 12px;" onclick="closeSupplierDetailModal()">닫기</button>
+        `;
+        document.getElementById('supplierDetailModal').style.display = 'flex';
+    }
+    function closeSupplierDetailModal() { document.getElementById('supplierDetailModal').style.display = 'none'; }
+
+    /* ================= 자재/소모품 관리 로직 ================= */
     function saveMaterialsToCloud() {
         const obj = {};
         materialList.forEach(item => { obj[item.id] = item; });
         materialsRef.set(obj);
     }
 
+    function updateMaterialSubcatDatalist() {
+        const cat = document.getElementById('mat-category').value;
+        const dl = document.getElementById('mat-subcat-datalist');
+        if (!dl) return;
+        const existing = materialList.filter(m => m && m.category === cat && m.subcat).map(m => m.subcat.trim());
+        const merged = Array.from(new Set([...(DEFAULT_SUBCATS[cat] || []), ...existing]));
+        dl.innerHTML = merged.map(v => `<option value="${escapeHtml(v)}"></option>`).join('');
+    }
+
     function openMaterialModal(editId) {
+        refreshSupplierDropdowns();
         if (editId) {
             const item = materialList.find(m => m.id === editId);
             if (!item) return;
             editingMaterialId = editId;
             document.getElementById('mat-category').value = item.category || '목재';
+            updateMaterialSubcatDatalist();
+            document.getElementById('mat-subcat').value = item.subcat || '';
             document.getElementById('mat-name').value = item.name || '';
             document.getElementById('mat-spec').value = item.spec || '';
             document.getElementById('mat-unit').value = item.unit || '개';
+            document.getElementById('mat-location').value = item.location || '';
             document.getElementById('mat-qty').value = item.qty ?? 0;
             document.getElementById('mat-min-qty').value = item.minQty ?? 0;
+            document.getElementById('mat-supplier-id').value = item.supplierId || '';
             document.getElementById('mat-note').value = item.note || '';
+            document.getElementById('mat-favorite').checked = Boolean(item.favorite);
             document.getElementById('mat-form-title').innerText = '✏️ 자재/소모품 수정';
             document.getElementById('mat-submit-btn').innerText = '수정 저장';
         } else {
             resetMaterialFormFields();
         }
         document.getElementById('materialFormModal').style.display = 'flex';
-        setTimeout(() => {
-            const nameInput = document.getElementById('mat-name');
-            if (nameInput) nameInput.focus();
-        }, 50);
+        setTimeout(() => { const el = document.getElementById('mat-name'); if (el) el.focus(); }, 50);
     }
 
     function closeMaterialModal() {
@@ -3961,47 +3396,52 @@
         editingMaterialId = null;
         document.getElementById('mat-form-title').innerText = '➕ 자재/소모품 등록';
         document.getElementById('mat-submit-btn').innerText = '자재 등록';
-        document.getElementById('mat-category').value = (currentMatCategory !== 'all' && currentMatCategory !== 'low') ? currentMatCategory : '목재';
-        ['mat-name', 'mat-spec', 'mat-unit', 'mat-note'].forEach(id => {
+        document.getElementById('mat-category').value = ['목재','가구철물','소모품'].includes(currentMatCategory) ? currentMatCategory : '목재';
+        updateMaterialSubcatDatalist();
+        ['mat-subcat', 'mat-name', 'mat-spec', 'mat-unit', 'mat-location', 'mat-note'].forEach(id => {
             document.getElementById(id).value = '';
         });
         document.getElementById('mat-qty').value = '0';
         document.getElementById('mat-min-qty').value = '0';
+        document.getElementById('mat-supplier-id').value = '';
+        document.getElementById('mat-favorite').checked = false;
     }
 
     function saveMaterialItem() {
         const category = document.getElementById('mat-category').value.trim();
+        const subcat = document.getElementById('mat-subcat').value.trim();
         const name = document.getElementById('mat-name').value.trim();
         const spec = document.getElementById('mat-spec').value.trim();
         const unit = document.getElementById('mat-unit').value.trim() || '개';
+        const location = document.getElementById('mat-location').value.trim();
         const qty = Math.max(0, parseInt(document.getElementById('mat-qty').value, 10) || 0);
         const minQty = Math.max(0, parseInt(document.getElementById('mat-min-qty').value, 10) || 0);
+        const supplierId = document.getElementById('mat-supplier-id').value;
         const note = document.getElementById('mat-note').value.trim();
+        const favorite = document.getElementById('mat-favorite').checked;
 
-        if (!name || !spec) {
-            alert('자재명과 규격을 입력해 주세요.');
-            return;
-        }
+        if (!name || !spec) { alert('자재명과 규격을 입력해 주세요.'); return; }
 
         if (editingMaterialId) {
             const target = materialList.find(m => m.id === editingMaterialId);
             if (target) {
-                target.category = category;
-                target.name = name;
-                target.spec = spec;
-                target.unit = unit;
-                target.qty = qty;
-                target.minQty = minQty;
-                target.note = note;
+                Object.assign(target, { category, subcat, name, spec, unit, location, qty, minQty, supplierId, note, favorite });
             }
         } else {
             materialList.push({
                 id: 'mat_' + Date.now(),
-                category, name, spec, unit, qty, minQty, note
+                category, subcat, name, spec, unit, location, qty, minQty, supplierId, note, favorite
             });
         }
         saveMaterialsToCloud();
         closeMaterialModal();
+    }
+
+    function toggleMaterialFavorite(id) {
+        const item = materialList.find(m => m.id === id);
+        if (!item) return;
+        item.favorite = !item.favorite;
+        saveMaterialsToCloud();
     }
 
     function adjustMaterialQty(id, delta) {
@@ -4009,6 +3449,35 @@
         if (!item) return;
         item.qty = Math.max(0, (parseInt(item.qty, 10) || 0) + delta);
         saveMaterialsToCloud();
+    }
+
+    function openQtyAdjustModal(id) {
+        const item = materialList.find(m => m.id === id);
+        if (!item) return;
+        qtyAdjustTargetId = id;
+        document.getElementById('qty-adj-item-name').innerText = `${item.name} (${item.spec})`;
+        document.getElementById('qty-adj-current').innerText = `${item.qty} ${item.unit || '개'}`;
+        document.getElementById('qty-adj-direct').value = item.qty ?? 0;
+        document.getElementById('qtyAdjustModal').style.display = 'flex';
+    }
+    function closeQtyAdjustModal() { document.getElementById('qtyAdjustModal').style.display = 'none'; qtyAdjustTargetId = null; }
+    function applyQuickQtyDelta(delta) {
+        if (!qtyAdjustTargetId) return;
+        const item = materialList.find(m => m.id === qtyAdjustTargetId);
+        if (!item) return;
+        item.qty = Math.max(0, (parseInt(item.qty, 10) || 0) + delta);
+        document.getElementById('qty-adj-current').innerText = `${item.qty} ${item.unit || '개'}`;
+        document.getElementById('qty-adj-direct').value = item.qty;
+        saveMaterialsToCloud();
+    }
+    function applyDirectQtyValue() {
+        if (!qtyAdjustTargetId) return;
+        const item = materialList.find(m => m.id === qtyAdjustTargetId);
+        if (!item) return;
+        const val = Math.max(0, parseInt(document.getElementById('qty-adj-direct').value, 10) || 0);
+        item.qty = val;
+        saveMaterialsToCloud();
+        closeQtyAdjustModal();
     }
 
     function deleteMaterialItem(id) {
@@ -4019,9 +3488,43 @@
 
     function setMaterialCategoryFilter(cat, btnEl) {
         currentMatCategory = cat;
+        currentMatSubcat = 'all';
         document.querySelectorAll('.mat-cat-btn').forEach(b => b.classList.remove('active'));
         if (btnEl) btnEl.classList.add('active');
+        renderMaterialSubcatBar();
         renderMaterials();
+    }
+
+    function setMaterialSubcatFilter(subcat) {
+        currentMatSubcat = subcat;
+        renderMaterialSubcatBar();
+        renderMaterials();
+    }
+
+    function renderMaterialSubcatBar() {
+        const bar = document.getElementById('mat-subcat-filter-bar');
+        if (!bar) return;
+        if (!['목재', '가구철물', '소모품'].includes(currentMatCategory)) {
+            bar.classList.remove('visible');
+            bar.innerHTML = '';
+            return;
+        }
+        const registeredSubs = materialList
+            .filter(m => m && m.category === currentMatCategory && m.subcat)
+            .map(m => m.subcat.trim());
+        const subList = Array.from(new Set(registeredSubs)).sort((a, b) => a.localeCompare(b, 'ko'));
+        if (subList.length === 0) {
+            bar.classList.remove('visible');
+            bar.innerHTML = '';
+            return;
+        }
+        bar.classList.add('visible');
+        let html = `<span class="mat-subcat-label">소분류:</span>`;
+        html += `<button type="button" class="mat-subcat-btn ${currentMatSubcat === 'all' ? 'active' : ''}" onclick="setMaterialSubcatFilter('all')">전체</button>`;
+        subList.forEach(sc => {
+            html += `<button type="button" class="mat-subcat-btn ${currentMatSubcat === sc ? 'active' : ''}" onclick="setMaterialSubcatFilter('${escapeHtml(sc)}')">${escapeHtml(sc)}</button>`;
+        });
+        bar.innerHTML = html;
     }
 
     function renderMaterials() {
@@ -4030,79 +3533,131 @@
         const totalBadge = document.getElementById('mat-total-count');
         if (!tbody || !mobileList) return;
 
+        renderMaterialSubcatBar();
+
         const q = (document.getElementById('mat-search-input')?.value || '').trim().toLowerCase();
-        const filtered = materialList.filter(m => {
+        const supFilter = document.getElementById('mat-supplier-filter')?.value || 'all';
+        const sortMode = document.getElementById('mat-sort-select')?.value || 'default';
+
+        let filtered = materialList.filter(m => {
             if (!m) return false;
             const qty = parseInt(m.qty, 10) || 0;
             const minQty = parseInt(m.minQty, 10) || 0;
             const isLow = minQty > 0 && qty <= minQty;
 
             if (currentMatCategory === 'low' && !isLow) return false;
-            if (currentMatCategory !== 'all' && currentMatCategory !== 'low' && m.category !== currentMatCategory) return false;
+            if (currentMatCategory === 'fav' && !m.favorite) return false;
+            if (['목재', '가구철물', '소모품'].includes(currentMatCategory) && m.category !== currentMatCategory) return false;
+            if (currentMatSubcat !== 'all' && (m.subcat || '') !== currentMatSubcat) return false;
+            if (supFilter === 'none' && m.supplierId) return false;
+            if (supFilter !== 'all' && supFilter !== 'none' && m.supplierId !== supFilter) return false;
+
             if (!q) return true;
-            return `${m.category || ''} ${m.name || ''} ${m.spec || ''} ${m.note || ''}`.toLowerCase().includes(q);
+            const sup = getSupplierById(m.supplierId);
+            const hay = `${m.category||''} ${m.subcat||''} ${m.name||''} ${m.spec||''} ${m.location||''} ${m.note||''} ${sup ? sup.name : ''}`.toLowerCase();
+            return hay.includes(q);
+        });
+
+        filtered.sort((a, b) => {
+            if (sortMode === 'name') return (a.name || '').localeCompare(b.name || '', 'ko');
+            if (sortMode === 'qty') return (parseInt(a.qty, 10) || 0) - (parseInt(b.qty, 10) || 0);
+            if (sortMode === 'supplier') {
+                const sa = getSupplierById(a.supplierId)?.name || '힣_미지정';
+                const sb = getSupplierById(b.supplierId)?.name || '힣_미지정';
+                if (sa !== sb) return sa.localeCompare(sb, 'ko');
+                return (a.name || '').localeCompare(b.name || '', 'ko');
+            }
+            // default: 즐겨찾기 -> 부족자재 -> 가나다순
+            if (Boolean(a.favorite) !== Boolean(b.favorite)) return a.favorite ? -1 : 1;
+            const aLow = (parseInt(a.minQty, 10) || 0) > 0 && (parseInt(a.qty, 10) || 0) <= (parseInt(a.minQty, 10) || 0);
+            const bLow = (parseInt(b.minQty, 10) || 0) > 0 && (parseInt(b.qty, 10) || 0) <= (parseInt(b.minQty, 10) || 0);
+            if (aLow !== bLow) return aLow ? -1 : 1;
+            return (a.name || '').localeCompare(b.name || '', 'ko');
         });
 
         if (totalBadge) totalBadge.innerText = `${filtered.length}건`;
 
         if (filtered.length === 0) {
-            const emptyMsg = currentMatCategory === 'low'
-                ? '부족한 자재가 없습니다.'
-                : '등록된 자재/소모품이 없습니다.';
-            tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#6b7280; padding:24px;">${emptyMsg}</td></tr>`;
+            const emptyMsg = currentMatCategory === 'low' ? '부족한 자재가 없습니다.'
+                : (currentMatCategory === 'fav' ? '즐겨찾기한 자재가 없습니다.' : '조건에 맞는 자재/소모품이 없습니다.');
+            tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:#6b7280; padding:24px;">${emptyMsg}</td></tr>`;
             mobileList.innerHTML = `<div style="text-align:center; color:#6b7280; padding:28px 12px; font-size:14px; background:#f8fafc; border-radius:8px;">${emptyMsg}</div>`;
             return;
         }
 
-        tbody.innerHTML = filtered.map(m => {
+        let desktopHtml = '';
+        let mobileHtml = '';
+        let lastSupplierGroup = null;
+
+        filtered.forEach(m => {
             const qty = parseInt(m.qty, 10) || 0;
             const minQty = parseInt(m.minQty, 10) || 0;
             const isLow = minQty > 0 && qty <= minQty;
             const catClass = `cat-${m.category || '소모품'}`;
             const unitText = escapeHtml(m.unit || '개');
+            const sup = getSupplierById(m.supplierId);
+            const supLabel = sup ? sup.name : '업체 미지정';
 
-            return `
+            if (sortMode === 'supplier' && supLabel !== lastSupplierGroup) {
+                lastSupplierGroup = supLabel;
+                desktopHtml += `<tr class="mat-group-row"><td colspan="9">🏢 ${escapeHtml(supLabel)}</td></tr>`;
+                mobileHtml += `<div class="mat-mobile-group-header">🏢 ${escapeHtml(supLabel)}</div>`;
+            }
+
+            const supHtml = sup
+                ? `<button type="button" class="supplier-badge" onclick="openSupplierDetailModal('${sup.id}')">🏢 ${escapeHtml(sup.name)}</button>`
+                : `<span style="color:#94a3b8; font-size:11px;">-</span>`;
+
+            desktopHtml += `
                 <tr>
-                    <td><span class="cat-pill ${escapeHtml(catClass)}">${escapeHtml(m.category || '기타')}</span></td>
+                    <td style="text-align:center;">
+                        <button type="button" class="fav-btn ${m.favorite ? 'is-fav' : ''}" onclick="toggleMaterialFavorite('${m.id}')" title="즐겨찾기">${m.favorite ? '★' : '☆'}</button>
+                    </td>
+                    <td>
+                        <span class="cat-pill ${escapeHtml(catClass)}">${escapeHtml(m.category || '기타')}</span>
+                        ${m.subcat ? `<span class="subcat-pill">${escapeHtml(m.subcat)}</span>` : ''}
+                    </td>
                     <td><strong>${escapeHtml(m.name || '')}</strong></td>
                     <td>${escapeHtml(m.spec || '')}</td>
+                    <td>${m.location ? `<span class="loc-badge">📍 ${escapeHtml(m.location)}</span>` : ''}</td>
                     <td style="white-space:nowrap;">
-                        <span class="qty-badge ${isLow ? 'low' : ''}">${qty} ${unitText}${isLow ? ' · 부족' : ''}</span>
-                        <span style="display:inline-flex; gap:4px; margin-left:6px;">
+                        <span class="qty-badge ${isLow ? 'low' : ''}" onclick="openQtyAdjustModal('${m.id}')" title="클릭하여 수량 빠른 조정">${qty} ${unitText}${isLow ? ' · 부족' : ''}</span>
+                        <span style="display:inline-flex; gap:3px; margin-left:4px;">
                             <button type="button" class="mat-mini-btn qty-step" onclick="adjustMaterialQty('${m.id}', -1)">-1</button>
                             <button type="button" class="mat-mini-btn qty-step" onclick="adjustMaterialQty('${m.id}', 1)">+1</button>
                         </span>
                     </td>
-                    <td>${escapeHtml(m.note || '')}</td>
+                    <td>${supHtml}</td>
+                    <td style="font-size:12px; color:#475569;">${escapeHtml(m.note || '')}</td>
                     <td style="white-space:nowrap;">
                         <button type="button" class="mat-mini-btn" onclick="openMaterialModal('${m.id}')">수정</button>
                         <button type="button" class="mat-mini-btn del" onclick="deleteMaterialItem('${m.id}')">삭제</button>
                     </td>
                 </tr>
             `;
-        }).join('');
 
-        mobileList.innerHTML = filtered.map(m => {
-            const qty = parseInt(m.qty, 10) || 0;
-            const minQty = parseInt(m.minQty, 10) || 0;
-            const isLow = minQty > 0 && qty <= minQty;
-            const catClass = `cat-${m.category || '소모품'}`;
-            const unitText = escapeHtml(m.unit || '개');
-
-            return `
+            mobileHtml += `
                 <div class="mat-card ${isLow ? 'is-low' : ''}">
                     <div class="mat-card-top">
                         <div class="mat-card-title-group">
+                            <button type="button" class="fav-btn ${m.favorite ? 'is-fav' : ''}" onclick="toggleMaterialFavorite('${m.id}')">${m.favorite ? '★' : '☆'}</button>
                             <span class="cat-pill ${escapeHtml(catClass)}">${escapeHtml(m.category || '기타')}</span>
+                            ${m.subcat ? `<span class="subcat-pill">${escapeHtml(m.subcat)}</span>` : ''}
                             <span class="mat-card-name">${escapeHtml(m.name || '')}</span>
                         </div>
-                        ${isLow ? '<span style="font-size:11px; font-weight:800; color:#dc2626; white-space:nowrap;">⚠️ 재고부족</span>' : ''}
+                        ${isLow ? '<span style="font-size:11px; font-weight:800; color:#dc2626; white-space:nowrap;">⚠️ 부족</span>' : ''}
                     </div>
                     <div class="mat-card-spec">규격: ${escapeHtml(m.spec || '')}</div>
+                    ${(m.location || sup) ? `
+                        <div class="mat-card-meta-row">
+                            ${m.location ? `<span class="loc-badge">📍 ${escapeHtml(m.location)}</span>` : ''}
+                            ${sup ? `<button type="button" class="supplier-badge" onclick="openSupplierDetailModal('${sup.id}')">🏢 ${escapeHtml(sup.name)}</button>` : ''}
+                        </div>
+                    ` : ''}
                     ${m.note ? `<div class="mat-card-note">비고: ${escapeHtml(m.note)}</div>` : ''}
                     <div class="mat-card-bottom">
                         <div class="mat-card-qty-area">
-                            <span class="qty-badge ${isLow ? 'low' : ''}">${qty} ${unitText}</span>
+                            <span class="qty-badge ${isLow ? 'low' : ''}" onclick="openQtyAdjustModal('${m.id}')">${qty} ${unitText}</span>
                             <button type="button" class="mat-mini-btn qty-step" onclick="adjustMaterialQty('${m.id}', -1)">-1</button>
                             <button type="button" class="mat-mini-btn qty-step" onclick="adjustMaterialQty('${m.id}', 1)">+1</button>
                         </div>
@@ -4113,7 +3668,10 @@
                     </div>
                 </div>
             `;
-        }).join('');
+        });
+
+        tbody.innerHTML = desktopHtml;
+        mobileList.innerHTML = mobileHtml;
     }
 
     function escapeHtml(str) {
@@ -4125,6 +3683,7 @@
     updateDatalists();
     initRegisterProcessInputs();
     refreshTaskWorkerSelects('', '', '');
+    updateMaterialSubcatDatalist();
     switchMainTab(localStorage.getItem('active_main_tab') || 'weekly');
     refreshAll();
 </script>
