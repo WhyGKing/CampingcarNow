@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>외주 · 협력 · 경쟁업체 관리</title>
+    <title>외주 · 협력/경쟁업체 관리</title>
     <style>
         :root {
             --primary: #0f766e;
@@ -112,7 +112,6 @@
         .filter-btn.active { background: #0f172a; color: #fff; border-color: #0f172a; }
         .filter-btn.type-partner.active { background: #1d4ed8; border-color: #1d4ed8; }
         .filter-btn.type-outsource.active { background: #0f766e; border-color: #0f766e; }
-        .filter-btn.type-competitor.active { background: #dc2626; border-color: #dc2626; }
         .search-input {
             flex: 1; min-width: 180px; padding: 7px 10px;
             border: 1px solid var(--border-color); border-radius: 6px; font-size: 13px;
@@ -121,9 +120,9 @@
         /* 다중 체크 태그 UI */
         .type-check-group { display: flex; gap: 8px; flex-wrap: wrap; }
         .type-check-label {
-            display: inline-flex; align-items: center; gap: 5px; padding: 7px 11px;
+            display: inline-flex; align-items: center; gap: 5px; padding: 7px 12px;
             border: 1px solid var(--border-color); border-radius: 6px; background: #f8fafc;
-            font-size: 12px; font-weight: 700; cursor: pointer; user-select: none;
+            font-size: 13px; font-weight: 700; cursor: pointer; user-select: none;
         }
         .type-check-label input { width: auto; margin: 0; }
 
@@ -132,11 +131,9 @@
         .partner-card {
             background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px;
             padding: 12px; display: flex; flex-direction: column; gap: 6px;
-            border-left: 5px solid #64748b;
+            border-left: 5px solid #2563eb;
         }
-        .partner-card.t-partner { border-left-color: #2563eb; }
         .partner-card.t-outsource { border-left-color: #0f766e; }
-        .partner-card.t-competitor { border-left-color: #dc2626; background: #fffafa; }
         .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; flex-wrap: wrap; }
         .card-name { font-size: 15px; font-weight: 800; color: #0f172a; }
         .badge-wrap { display: flex; gap: 4px; flex-wrap: wrap; }
@@ -145,7 +142,6 @@
         }
         .badge-partner { background: #dbeafe; color: #1d4ed8; }
         .badge-outsource { background: #ccfbf1; color: #0f766e; }
-        .badge-competitor { background: #fee2e2; color: #dc2626; }
         .card-meta { font-size: 12px; color: #475569; line-height: 1.55; }
         .card-actions { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 4px; padding-top: 6px; border-top: 1px dashed #cbd5e1; }
         .mini-btn {
@@ -242,7 +238,7 @@
 
 <div class="app-shell">
     <div class="top-bar">
-        <h1 class="brand-title">🤝 외주 · 협력 · 경쟁업체 관리</h1>
+        <h1 class="brand-title">🤝 외주 · 협력/경쟁업체 관리</h1>
         <div class="top-actions">
             <a href="./index.html" class="top-btn home">← 통합관리페이지</a>
             <button type="button" class="top-btn logout" onclick="handleLogout()">로그아웃</button>
@@ -251,7 +247,7 @@
 
     <!-- 메인 탭 -->
     <div class="tab-nav">
-        <button type="button" id="tab-btn-companies" class="tab-btn active" onclick="switchTab('companies')">🏢 업체 목록 (협력 · 외주 · 경쟁)</button>
+        <button type="button" id="tab-btn-companies" class="tab-btn active" onclick="switchTab('companies')">🏢 업체 목록 (협력/경쟁 · 외주)</button>
         <button type="button" id="tab-btn-jobs" class="tab-btn" onclick="switchTab('jobs')">📋 외주 작업 관리</button>
     </div>
 
@@ -264,9 +260,8 @@
             </div>
             <div class="filter-bar">
                 <button type="button" class="filter-btn active" onclick="setCompanyFilter('all', this)">전체</button>
-                <button type="button" class="filter-btn type-partner" onclick="setCompanyFilter('협력', this)">🤝 협력업체</button>
+                <button type="button" class="filter-btn type-partner" onclick="setCompanyFilter('협력/경쟁', this)">🤝 협력/경쟁업체</button>
                 <button type="button" class="filter-btn type-outsource" onclick="setCompanyFilter('외주', this)">📦 외주업체</button>
-                <button type="button" class="filter-btn type-competitor" onclick="setCompanyFilter('경쟁', this)">⚔️ 경쟁업체</button>
                 <input type="text" id="company-search" class="search-input" placeholder="업체명·담당자·사업자번호·품목·메모 검색" oninput="renderCompanies()">
             </div>
             <div id="company-list" class="card-grid"></div>
@@ -321,22 +316,22 @@
         <div class="field">
             <label>업체 구분 (복수 선택 가능)</label>
             <div class="type-check-group">
-                <label class="type-check-label"><input type="checkbox" id="c-type-partner" value="협력"> 🤝 협력업체</label>
-                <label class="type-check-label"><input type="checkbox" id="c-type-outsource" value="외주"> 📦 외주업체</label>
-                <label class="type-check-label"><input type="checkbox" id="c-type-competitor" value="경쟁"> ⚔️ 경쟁업체</label>
+                <label class="type-check-label"><input type="checkbox" id="c-type-partner" value="협력/경쟁"> 🤝 협력/경쟁업체</label>
+                <label class="type-check-label"><input type="checkbox" id="c-type-outsource" value="외주" onchange="toggleOutsourceFields()"> 📦 외주업체</label>
             </div>
         </div>
         <div class="field">
             <label for="c-name">업체명 (필수)</label>
             <input type="text" id="c-name" placeholder="예: OO도장, XX캠핑카">
         </div>
-        <div class="row-2">
-            <div class="field">
-                <label for="c-bizno">사업자등록번호</label>
+        <!-- 외주업체 체크 시에만 노출 -->
+        <div id="outsource-only-fields" class="row-2" style="display:none; background:#f0fdfa; border:1px solid #99f6e4; border-radius:6px; padding:8px; margin-bottom:9px;">
+            <div class="field" style="margin-bottom:0;">
+                <label for="c-bizno" style="color:#0f766e;">사업자등록번호 (외주 전용)</label>
                 <input type="text" id="c-bizno" placeholder="000-00-00000">
             </div>
-            <div class="field">
-                <label for="c-payment">결제 조건</label>
+            <div class="field" style="margin-bottom:0;">
+                <label for="c-payment" style="color:#0f766e;">결제 조건 (외주 전용)</label>
                 <input type="text" id="c-payment" placeholder="예: 월말결산, 선금50%">
             </div>
         </div>
@@ -364,7 +359,7 @@
         </div>
         <div class="field">
             <label for="c-memo">메모 / 평가 / 주의사항</label>
-            <textarea id="c-memo" rows="2" placeholder="단가 조건, 품질 평가, 경쟁사 강점 등"></textarea>
+            <textarea id="c-memo" rows="2" placeholder="단가 조건, 품질 평가, 특이사항 등"></textarea>
         </div>
         <div class="modal-footer">
             <button type="button" class="btn-save" onclick="saveCompany()">저장</button>
@@ -562,10 +557,21 @@
         el.value = formatted;
     }
 
+    /* 기존 저장된 '협력', '경쟁'도 모두 '협력/경쟁'으로 정규화 */
     function getCompanyTypes(c) {
-        if (Array.isArray(c.types) && c.types.length > 0) return c.types;
-        if (c.type) return [c.type];
-        return ['협력'];
+        const raw = (Array.isArray(c.types) && c.types.length > 0) ? c.types : (c.type ? [c.type] : ['협력/경쟁']);
+        const set = new Set();
+        raw.forEach(t => {
+            if (t === '외주') set.add('외주');
+            else if (t === '협력' || t === '경쟁' || t === '협력/경쟁') set.add('협력/경쟁');
+        });
+        if (set.size === 0) set.add('협력/경쟁');
+        return Array.from(set);
+    }
+
+    function toggleOutsourceFields() {
+        const isOutsource = document.getElementById('c-type-outsource').checked;
+        document.getElementById('outsource-only-fields').style.display = isOutsource ? 'grid' : 'none';
     }
 
     /* ================= 업체 관리 ================= */
@@ -589,9 +595,8 @@
             if (!c) return;
             const types = getCompanyTypes(c);
             document.getElementById('company-modal-title').innerText = '✏️ 업체 정보 수정';
-            document.getElementById('c-type-partner').checked = types.includes('협력');
+            document.getElementById('c-type-partner').checked = types.includes('협력/경쟁');
             document.getElementById('c-type-outsource').checked = types.includes('외주');
-            document.getElementById('c-type-competitor').checked = types.includes('경쟁');
             document.getElementById('c-name').value = c.name || '';
             document.getElementById('c-bizno').value = c.bizno || '';
             document.getElementById('c-payment').value = c.payment || '';
@@ -603,11 +608,11 @@
             document.getElementById('c-memo').value = c.memo || '';
         } else {
             document.getElementById('company-modal-title').innerText = '➕ 업체 등록';
-            document.getElementById('c-type-partner').checked = companyFilter === 'all' || companyFilter === '협력';
+            document.getElementById('c-type-partner').checked = companyFilter === 'all' || companyFilter === '협력/경쟁';
             document.getElementById('c-type-outsource').checked = companyFilter === '외주';
-            document.getElementById('c-type-competitor').checked = companyFilter === '경쟁';
             ['c-name','c-bizno','c-payment','c-manager','c-phone','c-email','c-specialty','c-address','c-memo'].forEach(fid => document.getElementById(fid).value = '');
         }
+        toggleOutsourceFields();
         document.getElementById('companyModal').style.display = 'flex';
     }
     function closeCompanyModal() { document.getElementById('companyModal').style.display = 'none'; }
@@ -616,17 +621,17 @@
         const name = document.getElementById('c-name').value.trim();
         if (!name) { alert('업체명을 입력하세요.'); return; }
         const types = [];
-        if (document.getElementById('c-type-partner').checked) types.push('협력');
+        if (document.getElementById('c-type-partner').checked) types.push('협력/경쟁');
         if (document.getElementById('c-type-outsource').checked) types.push('외주');
-        if (document.getElementById('c-type-competitor').checked) types.push('경쟁');
         if (types.length === 0) { alert('업체 구분을 최소 1개 이상 선택하세요.'); return; }
 
+        const isOutsource = types.includes('외주');
         const data = {
             types,
             type: types[0],
             name,
-            bizno: document.getElementById('c-bizno').value.trim(),
-            payment: document.getElementById('c-payment').value.trim(),
+            bizno: isOutsource ? document.getElementById('c-bizno').value.trim() : '',
+            payment: isOutsource ? document.getElementById('c-payment').value.trim() : '',
             manager: document.getElementById('c-manager').value.trim(),
             phone: document.getElementById('c-phone').value.trim(),
             email: document.getElementById('c-email').value.trim(),
@@ -667,22 +672,22 @@
         }
         box.innerHTML = filtered.map(c => {
             const types = getCompanyTypes(c);
-            const primaryCls = types.includes('외주') ? 't-outsource' : (types.includes('협력') ? 't-partner' : 't-competitor');
+            const isOutsource = types.includes('외주');
             const badgesHtml = types.map(t => {
-                const cls = t === '경쟁' ? 'badge-competitor' : (t === '외주' ? 'badge-outsource' : 'badge-partner');
-                const icon = t === '경쟁' ? '⚔️ 경쟁' : (t === '외주' ? '📦 외주' : '🤝 협력');
+                const cls = t === '외주' ? 'badge-outsource' : 'badge-partner';
+                const icon = t === '외주' ? '📦 외주' : '🤝 협력/경쟁';
                 return `<span class="type-badge ${cls}">${icon}</span>`;
             }).join('');
             const mapUrl = c.address ? `https://map.naver.com/p/search/${encodeURIComponent(c.address)}` : '';
             return `
-                <div class="partner-card ${primaryCls}">
+                <div class="partner-card ${isOutsource ? 't-outsource' : ''}">
                     <div class="card-top">
                         <span class="card-name">${escapeHtml(c.name)}</span>
                         <div class="badge-wrap">${badgesHtml}</div>
                     </div>
                     <div class="card-meta">
                         ${c.specialty ? `<div><strong>품목/특징:</strong> ${escapeHtml(c.specialty)}</div>` : ''}
-                        ${c.bizno || c.payment ? `<div>${c.bizno ? `<strong>사업자:</strong> ${escapeHtml(c.bizno)}` : ''}${c.bizno && c.payment ? ' · ' : ''}${c.payment ? `<strong>결제:</strong> ${escapeHtml(c.payment)}` : ''}</div>` : ''}
+                        ${isOutsource && (c.bizno || c.payment) ? `<div>${c.bizno ? `<strong>사업자:</strong> ${escapeHtml(c.bizno)}` : ''}${c.bizno && c.payment ? ' · ' : ''}${c.payment ? `<strong>결제:</strong> ${escapeHtml(c.payment)}` : ''}</div>` : ''}
                         ${c.manager || c.phone ? `<div><strong>담당/연락처:</strong> ${escapeHtml(c.manager || '-')} ${c.phone ? `· ${escapeHtml(c.phone)}` : ''}</div>` : ''}
                         ${c.email ? `<div><strong>이메일:</strong> ${escapeHtml(c.email)}</div>` : ''}
                         ${c.address ? `<div><strong>주소:</strong> ${escapeHtml(c.address)}</div>` : ''}
