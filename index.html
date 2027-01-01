@@ -1164,49 +1164,58 @@
             <button type="button" class="app-close-btn" onclick="closeSupplierManageModal()">✕</button>
         </div>
 
-        <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:12px; margin-bottom:14px;">
-            <div id="sup-form-title" style="font-size:13px; font-weight:800; color:#0f766e; margin-bottom:8px;">➕ 새 구매업체 등록</div>
-            <div class="mat-row-2">
-                <div class="mat-field">
-                    <label for="sup-name">업체명 (필수)</label>
-                    <input type="text" id="sup-name" placeholder="예: OO목재, XX철물">
+        <!-- 접기/펼치기 등록 폼 -->
+        <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; margin-bottom:14px; overflow:hidden;">
+            <button type="button" onclick="toggleSupplierForm()" style="width:100%; display:flex; justify-content:space-between; align-items:center; padding:10px 12px; background:#f0fdfa; border:none; cursor:pointer; font-size:13px; font-weight:800; color:#0f766e;">
+                <span id="sup-form-title">➕ 새 구매업체 등록</span>
+                <span id="sup-form-arrow">▼ 펼치기</span>
+            </button>
+            <div id="sup-form-body" style="display:none; padding:12px; border-top:1px solid #cbd5e1;">
+                <div class="mat-row-2">
+                    <div class="mat-field">
+                        <label for="sup-name">업체명 (필수)</label>
+                        <input type="text" id="sup-name" placeholder="예: OO목재, XX철물">
+                    </div>
+                    <div class="mat-field">
+                        <label for="sup-category">주 취급품목</label>
+                        <select id="sup-category">
+                            <option value="목재">목재</option>
+                            <option value="가구철물">가구철물</option>
+                            <option value="소모품">소모품</option>
+                            <option value="종합">종합(기타)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="mat-row-2">
+                    <div class="mat-field">
+                        <label for="sup-manager">담당자</label>
+                        <input type="text" id="sup-manager" placeholder="예: 홍길동 대리">
+                    </div>
+                    <div class="mat-field">
+                        <label for="sup-phone">연락처</label>
+                        <input type="tel" id="sup-phone" placeholder="예: 010-1234-5678">
+                    </div>
                 </div>
                 <div class="mat-field">
-                    <label for="sup-category">주 취급품목</label>
-                    <select id="sup-category">
-                        <option value="목재">목재</option>
-                        <option value="가구철물">가구철물</option>
-                        <option value="소모품">소모품</option>
-                        <option value="종합">종합(기타)</option>
-                    </select>
+                    <label for="sup-url">쇼핑몰/사이트 링크 (선택)</label>
+                    <input type="url" id="sup-url" placeholder="https://...">
                 </div>
-            </div>
-            <div class="mat-row-2">
-                <div class="mat-field">
-                    <label for="sup-manager">담당자</label>
-                    <input type="text" id="sup-manager" placeholder="예: 홍길동 대리">
+                <div class="mat-field" style="margin-bottom:8px;">
+                    <label for="sup-address">주소 (네이버지도 연결)</label>
+                    <div style="display:flex; gap:6px;">
+                        <input type="text" id="sup-address" placeholder="도로명 또는 지번 주소 입력" style="flex:1;">
+                        <button type="button" onclick="openNaverMap(document.getElementById('sup-address').value)" style="padding:0 12px; background:#03c75a; color:#fff; border:none; border-radius:6px; font-weight:700; font-size:12px; cursor:pointer; white-space:nowrap;">🗺️ 지도</button>
+                    </div>
                 </div>
-                <div class="mat-field">
-                    <label for="sup-phone">연락처</label>
-                    <input type="tel" id="sup-phone" placeholder="예: 010-1234-5678">
+                <div style="display:flex; gap:6px;">
+                    <button type="button" id="sup-submit-btn" class="mat-supplier-manage-btn" style="flex:1;" onclick="saveSupplier()">업체 등록</button>
+                    <button type="button" id="sup-cancel-edit-btn" class="wk-cancel-btn" style="display:none; padding:8px 14px;" onclick="resetSupplierForm()">취소</button>
                 </div>
-            </div>
-            <div class="mat-field">
-                <label for="sup-url">쇼핑몰/사이트 링크 (선택)</label>
-                <input type="url" id="sup-url" placeholder="https://...">
-            </div>
-            <div class="mat-field" style="margin-bottom:8px;">
-                <label for="sup-memo">주문 방법 / 메모</label>
-                <input type="text" id="sup-memo" placeholder="예: 카톡 발주, 오전 11시 전 주문 당일출고, 계산서 발행">
-            </div>
-            <div style="display:flex; gap:6px;">
-                <button type="button" id="sup-submit-btn" class="mat-supplier-manage-btn" style="flex:1;" onclick="saveSupplier()">업체 등록</button>
-                <button type="button" id="sup-cancel-edit-btn" class="wk-cancel-btn" style="display:none; padding:8px 14px;" onclick="resetSupplierForm()">취소</button>
             </div>
         </div>
 
         <div style="font-size:12px; font-weight:700; color:#475569; margin-bottom:6px;">등록된 업체 목록 (<span id="sup-list-count">0</span>개)</div>
-        <div id="supplier-list-container" style="max-height: 260px; overflow-y: auto;"></div>
+        <div id="supplier-list-container" style="max-height: 420px; overflow-y: auto;"></div>
         <button type="button" class="app-close-full-btn" onclick="closeSupplierManageModal()">닫기</button>
     </div>
 </div>
@@ -3219,8 +3228,24 @@
         }
     }
 
+    function toggleSupplierForm(forceOpen) {
+        const body = document.getElementById('sup-form-body');
+        const arrow = document.getElementById('sup-form-arrow');
+        if (!body || !arrow) return;
+        const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : (body.style.display === 'none' || body.style.display === '');
+        body.style.display = shouldOpen ? 'block' : 'none';
+        arrow.innerText = shouldOpen ? '▲ 접기' : '▼ 펼치기';
+    }
+
+    function openNaverMap(address) {
+        const addr = String(address || '').trim();
+        if (!addr) { alert('주소가 입력되지 않았습니다.'); return; }
+        window.open(`https://map.naver.com/p/search/${encodeURIComponent(addr)}`, '_blank', 'noopener,noreferrer');
+    }
+
     function openSupplierManageModal() {
         resetSupplierForm();
+        toggleSupplierForm(false);
         renderSupplierManageList();
         document.getElementById('supplierManageModal').style.display = 'flex';
     }
@@ -3234,8 +3259,9 @@
         document.getElementById('sup-form-title').innerText = '➕ 새 구매업체 등록';
         document.getElementById('sup-submit-btn').innerText = '업체 등록';
         document.getElementById('sup-cancel-edit-btn').style.display = 'none';
-        ['sup-name', 'sup-manager', 'sup-phone', 'sup-url', 'sup-memo'].forEach(id => {
-            document.getElementById(id).value = '';
+        ['sup-name', 'sup-manager', 'sup-phone', 'sup-url', 'sup-address'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.value = '';
         });
         document.getElementById('sup-category').value = '목재';
     }
@@ -3244,6 +3270,7 @@
         const s = getSupplierById(id);
         if (!s) return;
         editingSupplierId = id;
+        toggleSupplierForm(true);
         document.getElementById('sup-form-title').innerText = '✏️ 구매업체 정보 수정';
         document.getElementById('sup-submit-btn').innerText = '수정 저장';
         document.getElementById('sup-cancel-edit-btn').style.display = 'inline-block';
@@ -3252,7 +3279,7 @@
         document.getElementById('sup-manager').value = s.manager || '';
         document.getElementById('sup-phone').value = s.phone || '';
         document.getElementById('sup-url').value = s.url || '';
-        document.getElementById('sup-memo').value = s.memo || '';
+        document.getElementById('sup-address').value = s.address || s.memo || '';
     }
 
     function saveSupplier() {
@@ -3264,7 +3291,7 @@
             manager: document.getElementById('sup-manager').value.trim(),
             phone: document.getElementById('sup-phone').value.trim(),
             url: document.getElementById('sup-url').value.trim(),
-            memo: document.getElementById('sup-memo').value.trim()
+            address: document.getElementById('sup-address').value.trim()
         };
         if (editingSupplierId) {
             const target = getSupplierById(editingSupplierId);
@@ -3274,6 +3301,7 @@
         }
         saveSuppliersToCloud();
         resetSupplierForm();
+        toggleSupplierForm(false);
     }
 
     function deleteSupplier(id) {
@@ -3303,6 +3331,8 @@
         }
         container.innerHTML = supplierList.map(s => {
             const linkedCount = materialList.filter(m => m && m.supplierId === s.id).length;
+            const addr = String(s.address || s.memo || '').trim();
+            const mapUrl = addr ? `https://map.naver.com/p/search/${encodeURIComponent(addr)}` : '';
             return `
                 <div class="supplier-card">
                     <div class="supplier-card-top">
@@ -3311,10 +3341,11 @@
                     </div>
                     <div class="supplier-card-meta">
                         ${s.manager || s.phone ? `<div>담당: ${escapeHtml(s.manager || '-')} ${s.phone ? `· ${escapeHtml(s.phone)}` : ''}</div>` : ''}
-                        ${s.memo ? `<div>메모: ${escapeHtml(s.memo)}</div>` : ''}
+                        ${addr ? `<div>주소: ${escapeHtml(addr)}</div>` : ''}
                     </div>
                     <div class="supplier-card-actions">
                         ${s.phone ? `<a class="sup-action-link" href="tel:${escapeHtml(s.phone)}">📞 전화걸기</a>` : ''}
+                        ${addr ? `<a class="sup-action-link" style="background:#f0fdf4; border-color:#86efac; color:#15803d;" href="${mapUrl}" target="_blank" rel="noopener">🗺️ 네이버지도</a>` : ''}
                         ${s.url ? `<a class="sup-action-link" href="${escapeHtml(s.url)}" target="_blank" rel="noopener">🔗 사이트 열기</a>` : ''}
                         <button type="button" class="mat-mini-btn" onclick="editSupplier('${s.id}')">수정</button>
                         <button type="button" class="mat-mini-btn del" onclick="deleteSupplier('${s.id}')">삭제</button>
@@ -3327,15 +3358,18 @@
     function openSupplierDetailModal(supplierId) {
         const s = getSupplierById(supplierId);
         if (!s) return;
+        const addr = String(s.address || s.memo || '').trim();
+        const mapUrl = addr ? `https://map.naver.com/p/search/${encodeURIComponent(addr)}` : '';
         document.getElementById('sup-detail-title').innerText = `🏢 ${s.name}`;
         document.getElementById('sup-detail-body').innerHTML = `
             <div class="wk-detail-row"><span class="wk-detail-label">주 취급품목</span><span class="wk-detail-value">${escapeHtml(s.category || '종합')}</span></div>
             <div class="wk-detail-row"><span class="wk-detail-label">담당자</span><span class="wk-detail-value">${escapeHtml(s.manager || '-')}</span></div>
             <div class="wk-detail-row"><span class="wk-detail-label">연락처</span><span class="wk-detail-value">${escapeHtml(s.phone || '-')}</span></div>
-            ${s.memo ? `<div class="wk-detail-row"><span class="wk-detail-label">주문 방법 / 메모</span><span class="wk-detail-value">${escapeHtml(s.memo)}</span></div>` : ''}
+            ${addr ? `<div class="wk-detail-row"><span class="wk-detail-label">주소</span><span class="wk-detail-value">${escapeHtml(addr)}</span></div>` : ''}
         `;
         document.getElementById('sup-detail-footer').innerHTML = `
             ${s.phone ? `<a class="sup-action-link" style="flex:1; justify-content:center; padding:8px;" href="tel:${escapeHtml(s.phone)}">📞 전화걸기</a>` : ''}
+            ${addr ? `<a class="sup-action-link" style="flex:1; justify-content:center; padding:8px; background:#f0fdf4; border-color:#86efac; color:#15803d;" href="${mapUrl}" target="_blank" rel="noopener">🗺️ 네이버지도</a>` : ''}
             ${s.url ? `<a class="sup-action-link" style="flex:1; justify-content:center; padding:8px;" href="${escapeHtml(s.url)}" target="_blank" rel="noopener">🔗 사이트 열기</a>` : ''}
             <button type="button" class="mat-mini-btn" style="padding:8px 12px;" onclick="closeSupplierDetailModal(); openSupplierManageModal(); editSupplier('${s.id}');">수정</button>
             <button type="button" class="mat-mini-btn" style="padding:8px 12px;" onclick="closeSupplierDetailModal()">닫기</button>
