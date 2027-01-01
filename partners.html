@@ -119,12 +119,15 @@
 
         /* 다중 체크 태그 UI */
         .type-check-group { display: flex; gap: 8px; flex-wrap: wrap; }
-        .type-check-label {
-            display: inline-flex; align-items: center; gap: 5px; padding: 7px 12px;
+        .field label.type-check-label {
+            display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px;
             border: 1px solid var(--border-color); border-radius: 6px; background: #f8fafc;
             font-size: 13px; font-weight: 700; cursor: pointer; user-select: none;
+            margin-bottom: 0; white-space: nowrap;
         }
-        .type-check-label input { width: auto; height: auto; margin: 0; }
+        .field label.type-check-label input[type="checkbox"] {
+            width: 16px; height: 16px; min-width: 16px; padding: 0; margin: 0; flex-shrink: 0;
+        }
 
         /* 업체 카드 */
         .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 10px; }
@@ -210,13 +213,13 @@
             display: block; font-size: 12px; font-weight: 700; color: #334155;
             margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
         }
-        .field input, .field select, .field textarea {
+        .field input:not([type="checkbox"]), .field select, .field textarea {
             width: 100%; min-width: 0; padding: 8px 8px;
             border: 1px solid var(--border-color); border-radius: 6px;
             font-size: 13px; font-family: inherit; background: #fff; color: var(--text-main);
             margin: 0;
         }
-        .field input, .field select {
+        .field input:not([type="checkbox"]), .field select {
             height: 38px;
             line-height: normal;
         }
@@ -235,7 +238,7 @@
         @media (max-width: 520px) {
             .row-3 { gap: 5px; }
             .row-3 .field label { font-size: 11px; }
-            .row-3 .field input, .row-3 .field select {
+            .row-3 .field input:not([type="checkbox"]), .row-3 .field select {
                 font-size: 12px;
                 padding: 6px 5px;
                 height: 36px;
