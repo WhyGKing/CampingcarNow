@@ -22,7 +22,7 @@
             background: var(--bg-main);
             color: var(--text-main);
         }
-        .app-shell { max-width: 1080px; margin: 0 auto; }
+        .app-shell { max-width: 1120px; margin: 0 auto; }
 
         /* 로그인 오버레이 */
         .auth-overlay {
@@ -73,6 +73,20 @@
         .tab-panel { display: none; }
         .tab-panel.active { display: block; }
 
+        /* 요약 KPI 바 */
+        .summary-grid {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px;
+        }
+        .summary-card {
+            background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px;
+            padding: 10px 12px; display: flex; justify-content: space-between; align-items: center;
+        }
+        .summary-card.alert { background: #fff5f5; border-color: #fca5a5; }
+        .summary-label { font-size: 12px; font-weight: 700; color: #475569; }
+        .summary-val { font-size: 16px; font-weight: 800; color: #0f172a; }
+        .summary-card.alert .summary-val { color: #dc2626; }
+        @media (max-width: 640px) { .summary-grid { grid-template-columns: 1fr; } }
+
         /* 패널 공통 */
         .panel {
             background: #fff; border-radius: 10px; padding: 14px;
@@ -92,7 +106,7 @@
         /* 필터 바 */
         .filter-bar { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
         .filter-btn {
-            padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border-color);
+            padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border-color);
             background: #f8fafc; color: #334155; font-size: 12px; font-weight: 700; cursor: pointer;
         }
         .filter-btn.active { background: #0f172a; color: #fff; border-color: #0f172a; }
@@ -105,7 +119,7 @@
         }
 
         /* 업체 카드 */
-        .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
+        .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 10px; }
         .partner-card {
             background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px;
             padding: 12px; display: flex; flex-direction: column; gap: 6px;
@@ -121,7 +135,7 @@
         .badge-partner { background: #dbeafe; color: #1d4ed8; }
         .badge-outsource { background: #ccfbf1; color: #0f766e; }
         .badge-competitor { background: #fee2e2; color: #dc2626; }
-        .card-meta { font-size: 12px; color: #475569; line-height: 1.5; }
+        .card-meta { font-size: 12px; color: #475569; line-height: 1.55; }
         .card-actions { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 4px; padding-top: 6px; border-top: 1px dashed #cbd5e1; }
         .mini-btn {
             padding: 5px 9px; border-radius: 5px; border: 1px solid #cbd5e1; background: #fff;
@@ -131,24 +145,39 @@
         .mini-btn.call { color: #1d4ed8; border-color: #93c5fd; background: #eff6ff; }
         .mini-btn.map { color: #15803d; border-color: #86efac; background: #f0fdf4; }
 
-        /* 외주 작업 리스트 */
+        /* 외주 작업 카드 */
         .job-card {
             background: #fff; border: 1px solid #cbd5e1; border-left: 5px solid #f59e0b;
             border-radius: 8px; padding: 12px; margin-bottom: 8px;
-            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+            display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px;
         }
+        .job-card.s-order { border-left-color: #7c3aed; }
         .job-card.s-ing { border-left-color: #2563eb; }
-        .job-card.s-done { border-left-color: #16a34a; background: #f8fafc; opacity: 0.9; }
-        .job-info { flex: 1; min-width: 220px; }
-        .job-title { font-size: 14px; font-weight: 800; color: #0f172a; margin-bottom: 4px; }
-        .job-meta { font-size: 12px; color: #475569; line-height: 1.5; }
+        .job-card.s-inspect { border-left-color: #ea580c; }
+        .job-card.s-done { border-left-color: #16a34a; background: #f8fafc; opacity: 0.92; }
+        .job-card.s-hold { border-left-color: #64748b; background: #f1f5f9; }
+        .job-info { flex: 1; min-width: 240px; }
+        .job-title { font-size: 14px; font-weight: 800; color: #0f172a; margin-bottom: 4px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+        .job-meta { font-size: 12px; color: #475569; line-height: 1.6; }
+        .pill {
+            display: inline-block; padding: 2px 7px; border-radius: 4px; font-size: 10px; font-weight: 800;
+        }
+        .pill-late { background: #fee2e2; color: #dc2626; }
+        .pill-paid { background: #dcfce7; color: #15803d; }
+        .pill-unpaid { background: #fef3c7; color: #92400e; }
+        .pill-qc-ok { background: #dcfce7; color: #15803d; }
+        .pill-qc-fail { background: #fee2e2; color: #dc2626; }
+        .pill-qc-wait { background: #e2e8f0; color: #475569; }
         .job-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
         .status-btn {
             padding: 6px 10px; border-radius: 5px; border: none; font-size: 12px; font-weight: 800; cursor: pointer;
         }
-        .st-wait { background: #fef3c7; color: #92400e; }
-        .st-ing { background: #dbeafe; color: #1d4ed8; }
-        .st-done { background: #dcfce7; color: #15803d; }
+        .st-대기 { background: #fef3c7; color: #92400e; }
+        .st-발주 { background: #ede9fe; color: #6d28d9; }
+        .st-진행중 { background: #dbeafe; color: #1d4ed8; }
+        .st-검수중 { background: #ffedd5; color: #c2410c; }
+        .st-완료 { background: #dcfce7; color: #15803d; }
+        .st-보류 { background: #e2e8f0; color: #334155; }
 
         /* 모달 */
         .app-modal {
@@ -156,21 +185,22 @@
             justify-content: center; align-items: center; z-index: 1000; padding: 14px;
         }
         .modal-box {
-            background: #fff; border-radius: 10px; padding: 18px; width: 100%; max-width: 460px;
-            max-height: 88vh; overflow-y: auto; box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+            background: #fff; border-radius: 10px; padding: 18px; width: 100%; max-width: 500px;
+            max-height: 90vh; overflow-y: auto; box-shadow: 0 4px 16px rgba(0,0,0,0.25);
         }
         .modal-header {
             display: flex; justify-content: space-between; align-items: center;
             border-bottom: 1px solid var(--border-color); padding-bottom: 8px; margin-bottom: 12px;
             font-weight: 800; font-size: 15px;
         }
-        .field { margin-bottom: 10px; }
+        .field { margin-bottom: 9px; }
         .field label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 3px; }
         .field input, .field select, .field textarea {
             width: 100%; padding: 8px 10px; border: 1px solid var(--border-color);
             border-radius: 6px; font-size: 13px; font-family: inherit;
         }
         .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
         .modal-footer { display: flex; gap: 8px; margin-top: 12px; }
         .btn-save { flex: 1; padding: 10px; background: var(--primary); color: #fff; border: none; border-radius: 6px; font-weight: 700; cursor: pointer; }
         .btn-cancel { flex: 1; padding: 10px; background: #e2e8f0; color: #334155; border: none; border-radius: 6px; font-weight: 700; cursor: pointer; }
@@ -203,7 +233,6 @@
     <div class="top-bar">
         <h1 class="brand-title">🤝 외주 · 협력 · 경쟁업체 관리</h1>
         <div class="top-actions">
-            <!-- 같은 폴더의 index.html로 정확히 연결 -->
             <a href="./index.html" class="top-btn home">← 통합관리페이지</a>
             <button type="button" class="top-btn logout" onclick="handleLogout()">로그아웃</button>
         </div>
@@ -227,7 +256,7 @@
                 <button type="button" class="filter-btn type-partner" onclick="setCompanyFilter('협력', this)">🤝 협력업체</button>
                 <button type="button" class="filter-btn type-outsource" onclick="setCompanyFilter('외주', this)">📦 외주업체</button>
                 <button type="button" class="filter-btn type-competitor" onclick="setCompanyFilter('경쟁', this)">⚔️ 경쟁업체</button>
-                <input type="text" id="company-search" class="search-input" placeholder="업체명·담당자·품목·메모 검색" oninput="renderCompanies()">
+                <input type="text" id="company-search" class="search-input" placeholder="업체명·담당자·사업자번호·품목·메모 검색" oninput="renderCompanies()">
             </div>
             <div id="company-list" class="card-grid"></div>
         </div>
@@ -240,11 +269,30 @@
                 <h3>📋 외주 작업 내역 (<span id="job-count">0</span>건)</h3>
                 <button type="button" class="add-btn" onclick="openJobModal()">➕ 외주 작업 등록</button>
             </div>
+
+            <div class="summary-grid">
+                <div class="summary-card">
+                    <span class="summary-label">표시 합계 금액</span>
+                    <span class="summary-val" id="sum-total">0원</span>
+                </div>
+                <div class="summary-card">
+                    <span class="summary-label">미정산 금액</span>
+                    <span class="summary-val" id="sum-unpaid" style="color:#b45309;">0원</span>
+                </div>
+                <div class="summary-card" id="sum-late-card">
+                    <span class="summary-label">납기 지연</span>
+                    <span class="summary-val" id="sum-late">0건</span>
+                </div>
+            </div>
+
             <div class="filter-bar">
                 <button type="button" class="filter-btn active" onclick="setJobFilter('all', this)">전체</button>
-                <button type="button" class="filter-btn" onclick="setJobFilter('대기', this)">⏳ 대기</button>
-                <button type="button" class="filter-btn" onclick="setJobFilter('진행중', this)">🔄 진행중</button>
-                <button type="button" class="filter-btn" onclick="setJobFilter('완료', this)">✅ 완료</button>
+                <button type="button" class="filter-btn" onclick="setJobFilter('대기', this)">대기</button>
+                <button type="button" class="filter-btn" onclick="setJobFilter('발주', this)">발주</button>
+                <button type="button" class="filter-btn" onclick="setJobFilter('진행중', this)">진행중</button>
+                <button type="button" class="filter-btn" onclick="setJobFilter('검수중', this)">검수중</button>
+                <button type="button" class="filter-btn" onclick="setJobFilter('완료', this)">완료</button>
+                <button type="button" class="filter-btn" onclick="setJobFilter('unpaid', this)">💰 미정산</button>
                 <input type="text" id="job-search" class="search-input" placeholder="외주업체·작업내용·차량 검색" oninput="renderJobs()">
             </div>
             <div id="job-list"></div>
@@ -270,7 +318,17 @@
             </div>
             <div class="field">
                 <label for="c-name">업체명 (필수)</label>
-                <input type="text" id="c-name" placeholder="예: OO목공, XX캠핑카">
+                <input type="text" id="c-name" placeholder="예: OO도장, XX캠핑카">
+            </div>
+        </div>
+        <div class="row-2">
+            <div class="field">
+                <label for="c-bizno">사업자등록번호</label>
+                <input type="text" id="c-bizno" placeholder="000-00-00000">
+            </div>
+            <div class="field">
+                <label for="c-payment">결제 조건</label>
+                <input type="text" id="c-payment" placeholder="예: 월말결산, 선금50%">
             </div>
         </div>
         <div class="row-2">
@@ -284,16 +342,20 @@
             </div>
         </div>
         <div class="field">
+            <label for="c-email">이메일 (세금계산서/발주서용)</label>
+            <input type="email" id="c-email" placeholder="example@company.com">
+        </div>
+        <div class="field">
             <label for="c-specialty">주 품목 / 특징</label>
-            <input type="text" id="c-specialty" placeholder="예: 도색, CNC가공, 시트개조, 스타리아 주력 등">
+            <input type="text" id="c-specialty" placeholder="예: 엣지도색, CNC가공, 시트개조 등">
         </div>
         <div class="field">
             <label for="c-address">주소</label>
             <input type="text" id="c-address" placeholder="도로명/지번 주소">
         </div>
         <div class="field">
-            <label for="c-memo">메모 / 참고사항</label>
-            <textarea id="c-memo" rows="2" placeholder="단가 조건, 경쟁사 강점, 주의사항 등"></textarea>
+            <label for="c-memo">메모 / 평가 / 주의사항</label>
+            <textarea id="c-memo" rows="2" placeholder="단가 조건, 품질 평가, 경쟁사 강점 등"></textarea>
         </div>
         <div class="modal-footer">
             <button type="button" class="btn-save" onclick="saveCompany()">저장</button>
@@ -309,41 +371,79 @@
             <span id="job-modal-title">➕ 외주 작업 등록</span>
             <button type="button" style="border:none;background:none;font-size:18px;cursor:pointer;" onclick="closeJobModal()">✕</button>
         </div>
-        <div class="field">
-            <label for="j-company-id">외주업체 선택 (필수)</label>
-            <select id="j-company-id"></select>
-        </div>
         <div class="row-2">
+            <div class="field">
+                <label for="j-company-id">외주업체 선택 (필수)</label>
+                <select id="j-company-id"></select>
+            </div>
             <div class="field">
                 <label for="j-car">차량 / 프로젝트명</label>
                 <input type="text" id="j-car" placeholder="예: 스타리아 1234호">
+            </div>
+        </div>
+        <div class="field">
+            <label for="j-title">작업 내용 / 품목 (필수)</label>
+            <input type="text" id="j-title" placeholder="예: 상부장 엣지 도색, 시트 개조 등">
+        </div>
+        <div class="row-3">
+            <div class="field">
+                <label for="j-order-date">발주일</label>
+                <input type="date" id="j-order-date">
             </div>
             <div class="field">
                 <label for="j-due">납기 예정일</label>
                 <input type="date" id="j-due">
             </div>
-        </div>
-        <div class="field">
-            <label for="j-title">작업 내용 (필수)</label>
-            <input type="text" id="j-title" placeholder="예: 상부장 엣지 도색, 시트 개조 등">
-        </div>
-        <div class="row-2">
             <div class="field">
-                <label for="j-cost">금액 (원)</label>
-                <input type="number" id="j-cost" min="0" placeholder="예: 350000">
+                <label for="j-receive-date">실제 입고일</label>
+                <input type="date" id="j-receive-date">
             </div>
+        </div>
+        <div class="row-3">
+            <div class="field">
+                <label for="j-qty">수량</label>
+                <input type="number" id="j-qty" min="1" value="1" oninput="calcJobTotal()">
+            </div>
+            <div class="field">
+                <label for="j-unit-price">단가 (원)</label>
+                <input type="number" id="j-unit-price" min="0" value="0" oninput="calcJobTotal()">
+            </div>
+            <div class="field">
+                <label for="j-cost">총액 (원)</label>
+                <input type="number" id="j-cost" min="0" value="0">
+            </div>
+        </div>
+        <div class="row-3">
             <div class="field">
                 <label for="j-status">진행 상태</label>
                 <select id="j-status">
-                    <option value="대기">⏳ 대기</option>
-                    <option value="진행중">🔄 진행중</option>
-                    <option value="완료">✅ 완료</option>
+                    <option value="대기">대기</option>
+                    <option value="발주">발주</option>
+                    <option value="진행중">진행중</option>
+                    <option value="검수중">검수중</option>
+                    <option value="완료">완료</option>
+                    <option value="보류">보류</option>
+                </select>
+            </div>
+            <div class="field">
+                <label for="j-qc">품질 검수</label>
+                <select id="j-qc">
+                    <option value="미검수">미검수</option>
+                    <option value="합격">합격</option>
+                    <option value="불량(재작업)">불량(재작업)</option>
+                </select>
+            </div>
+            <div class="field">
+                <label for="j-pay-status">정산/계산서</label>
+                <select id="j-pay-status">
+                    <option value="미정산">미정산</option>
+                    <option value="정산완료">정산완료</option>
                 </select>
             </div>
         </div>
         <div class="field">
-            <label for="j-memo">비고</label>
-            <textarea id="j-memo" rows="2" placeholder="특이사항, 정산 여부 등"></textarea>
+            <label for="j-memo">비고 (검수/클레임/이슈 사항)</label>
+            <textarea id="j-memo" rows="2" placeholder="특이사항, 수정 요청, 세금계산서 발행일 등"></textarea>
         </div>
         <div class="modal-footer">
             <button type="button" class="btn-save" onclick="saveJob()">저장</button>
@@ -369,6 +469,9 @@
     const db = firebase.database();
     const companiesRef = db.ref('factory_partners_v2');
     const jobsRef = db.ref('factory_outsource_jobs');
+
+    const JOB_STATES = ['대기', '발주', '진행중', '검수중', '완료', '보류'];
+    const todayStr = new Date().toISOString().slice(0, 10);
 
     let companies = [];
     let jobs = [];
@@ -458,15 +561,18 @@
             document.getElementById('company-modal-title').innerText = '✏️ 업체 정보 수정';
             document.getElementById('c-type').value = c.type || '협력';
             document.getElementById('c-name').value = c.name || '';
+            document.getElementById('c-bizno').value = c.bizno || '';
+            document.getElementById('c-payment').value = c.payment || '';
             document.getElementById('c-manager').value = c.manager || '';
             document.getElementById('c-phone').value = c.phone || '';
+            document.getElementById('c-email').value = c.email || '';
             document.getElementById('c-specialty').value = c.specialty || '';
             document.getElementById('c-address').value = c.address || '';
             document.getElementById('c-memo').value = c.memo || '';
         } else {
             document.getElementById('company-modal-title').innerText = '➕ 업체 등록';
             document.getElementById('c-type').value = ['협력','외주','경쟁'].includes(companyFilter) ? companyFilter : '협력';
-            ['c-name','c-manager','c-phone','c-specialty','c-address','c-memo'].forEach(fid => document.getElementById(fid).value = '');
+            ['c-name','c-bizno','c-payment','c-manager','c-phone','c-email','c-specialty','c-address','c-memo'].forEach(fid => document.getElementById(fid).value = '');
         }
         document.getElementById('companyModal').style.display = 'flex';
     }
@@ -478,8 +584,11 @@
         const data = {
             type: document.getElementById('c-type').value,
             name,
+            bizno: document.getElementById('c-bizno').value.trim(),
+            payment: document.getElementById('c-payment').value.trim(),
             manager: document.getElementById('c-manager').value.trim(),
             phone: document.getElementById('c-phone').value.trim(),
+            email: document.getElementById('c-email').value.trim(),
             specialty: document.getElementById('c-specialty').value.trim(),
             address: document.getElementById('c-address').value.trim(),
             memo: document.getElementById('c-memo').value.trim()
@@ -506,7 +615,7 @@
         const filtered = companies.filter(c => {
             if (companyFilter !== 'all' && c.type !== companyFilter) return false;
             if (!q) return true;
-            return `${c.type} ${c.name} ${c.manager} ${c.specialty} ${c.address} ${c.memo}`.toLowerCase().includes(q);
+            return `${c.type} ${c.name} ${c.bizno} ${c.payment} ${c.manager} ${c.email} ${c.specialty} ${c.address} ${c.memo}`.toLowerCase().includes(q);
         });
         document.getElementById('company-count').innerText = filtered.length;
 
@@ -527,12 +636,15 @@
                     </div>
                     <div class="card-meta">
                         ${c.specialty ? `<div><strong>품목/특징:</strong> ${escapeHtml(c.specialty)}</div>` : ''}
+                        ${c.bizno || c.payment ? `<div>${c.bizno ? `<strong>사업자:</strong> ${escapeHtml(c.bizno)}` : ''}${c.bizno && c.payment ? ' · ' : ''}${c.payment ? `<strong>결제:</strong> ${escapeHtml(c.payment)}` : ''}</div>` : ''}
                         ${c.manager || c.phone ? `<div><strong>담당/연락처:</strong> ${escapeHtml(c.manager || '-')} ${c.phone ? `· ${escapeHtml(c.phone)}` : ''}</div>` : ''}
+                        ${c.email ? `<div><strong>이메일:</strong> ${escapeHtml(c.email)}</div>` : ''}
                         ${c.address ? `<div><strong>주소:</strong> ${escapeHtml(c.address)}</div>` : ''}
                         ${c.memo ? `<div><strong>메모:</strong> ${escapeHtml(c.memo)}</div>` : ''}
                     </div>
                     <div class="card-actions">
                         ${c.phone ? `<a class="mini-btn call" href="tel:${escapeHtml(c.phone)}">📞 전화</a>` : ''}
+                        ${c.email ? `<a class="mini-btn" href="mailto:${escapeHtml(c.email)}">✉️ 메일</a>` : ''}
                         ${c.address ? `<a class="mini-btn map" href="${mapUrl}" target="_blank" rel="noopener">🗺️ 지도</a>` : ''}
                         <button type="button" class="mini-btn" onclick="openCompanyModal('${c.id}')">수정</button>
                         <button type="button" class="mini-btn del" onclick="deleteCompany('${c.id}')">삭제</button>
@@ -560,6 +672,14 @@
         sel.innerHTML = html;
     }
 
+    function calcJobTotal() {
+        const qty = parseInt(document.getElementById('j-qty').value, 10) || 0;
+        const unit = parseInt(document.getElementById('j-unit-price').value, 10) || 0;
+        if (qty > 0 && unit > 0) {
+            document.getElementById('j-cost').value = qty * unit;
+        }
+    }
+
     function setJobFilter(status, btn) {
         jobFilter = status;
         btn.parentElement.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
@@ -576,15 +696,27 @@
             document.getElementById('job-modal-title').innerText = '✏️ 외주 작업 수정';
             document.getElementById('j-company-id').value = j.companyId || '';
             document.getElementById('j-car').value = j.car || '';
-            document.getElementById('j-due').value = j.due || '';
             document.getElementById('j-title').value = j.title || '';
-            document.getElementById('j-cost').value = j.cost || '';
+            document.getElementById('j-order-date').value = j.orderDate || '';
+            document.getElementById('j-due').value = j.due || '';
+            document.getElementById('j-receive-date').value = j.receiveDate || '';
+            document.getElementById('j-qty').value = j.qty || 1;
+            document.getElementById('j-unit-price').value = j.unitPrice || 0;
+            document.getElementById('j-cost').value = j.cost || 0;
             document.getElementById('j-status').value = j.status || '대기';
+            document.getElementById('j-qc').value = j.qc || '미검수';
+            document.getElementById('j-pay-status').value = j.payStatus || '미정산';
             document.getElementById('j-memo').value = j.memo || '';
         } else {
             document.getElementById('job-modal-title').innerText = '➕ 외주 작업 등록';
-            ['j-company-id','j-car','j-due','j-title','j-cost','j-memo'].forEach(fid => document.getElementById(fid).value = '');
+            ['j-company-id','j-car','j-title','j-due','j-receive-date','j-memo'].forEach(fid => document.getElementById(fid).value = '');
+            document.getElementById('j-order-date').value = todayStr;
+            document.getElementById('j-qty').value = 1;
+            document.getElementById('j-unit-price').value = 0;
+            document.getElementById('j-cost').value = 0;
             document.getElementById('j-status').value = '대기';
+            document.getElementById('j-qc').value = '미검수';
+            document.getElementById('j-pay-status').value = '미정산';
         }
         document.getElementById('jobModal').style.display = 'flex';
     }
@@ -597,10 +729,16 @@
         const data = {
             companyId,
             car: document.getElementById('j-car').value.trim(),
-            due: document.getElementById('j-due').value,
             title,
+            orderDate: document.getElementById('j-order-date').value,
+            due: document.getElementById('j-due').value,
+            receiveDate: document.getElementById('j-receive-date').value,
+            qty: parseInt(document.getElementById('j-qty').value, 10) || 1,
+            unitPrice: parseInt(document.getElementById('j-unit-price').value, 10) || 0,
             cost: parseInt(document.getElementById('j-cost').value, 10) || 0,
             status: document.getElementById('j-status').value,
+            qc: document.getElementById('j-qc').value,
+            payStatus: document.getElementById('j-pay-status').value,
             memo: document.getElementById('j-memo').value.trim()
         };
         if (editingJobId) {
@@ -616,7 +754,8 @@
     function cycleJobStatus(id) {
         const j = jobs.find(x => x.id === id);
         if (!j) return;
-        j.status = j.status === '대기' ? '진행중' : (j.status === '진행중' ? '완료' : '대기');
+        const nextIdx = (JOB_STATES.indexOf(j.status) + 1) % JOB_STATES.length;
+        j.status = JOB_STATES[nextIdx];
         saveJobsToDb();
     }
 
@@ -630,34 +769,62 @@
         const box = document.getElementById('job-list');
         const q = (document.getElementById('job-search').value || '').trim().toLowerCase();
         const filtered = jobs.filter(j => {
-            if (jobFilter !== 'all' && j.status !== jobFilter) return false;
+            if (jobFilter === 'unpaid' && (j.payStatus || '미정산') === '정산완료') return false;
+            if (jobFilter !== 'all' && jobFilter !== 'unpaid' && j.status !== jobFilter) return false;
             if (!q) return true;
             const c = companies.find(x => x.id === j.companyId);
-            return `${c ? c.name : ''} ${j.car} ${j.title} ${j.memo}`.toLowerCase().includes(q);
+            return `${c ? c.name : ''} ${j.car} ${j.title} ${j.memo} ${j.qc} ${j.payStatus}`.toLowerCase().includes(q);
         });
         document.getElementById('job-count').innerText = filtered.length;
 
+        let totalCost = 0;
+        let unpaidCost = 0;
+        let lateCount = 0;
+        filtered.forEach(j => {
+            const cost = Number(j.cost) || 0;
+            totalCost += cost;
+            if ((j.payStatus || '미정산') !== '정산완료') unpaidCost += cost;
+            if (j.due && j.status !== '완료' && j.due < todayStr) lateCount++;
+        });
+        document.getElementById('sum-total').innerText = `${totalCost.toLocaleString()}원`;
+        document.getElementById('sum-unpaid').innerText = `${unpaidCost.toLocaleString()}원`;
+        document.getElementById('sum-late').innerText = `${lateCount}건`;
+        document.getElementById('sum-late-card').classList.toggle('alert', lateCount > 0);
+
         if (filtered.length === 0) {
-            box.innerHTML = `<div style="text-align:center; color:#64748b; padding:24px;">등록된 외주 작업이 없습니다.</div>`;
+            box.innerHTML = `<div style="text-align:center; color:#64748b; padding:24px;">조건에 맞는 외주 작업이 없습니다.</div>`;
             return;
         }
         box.innerHTML = filtered.map(j => {
             const c = companies.find(x => x.id === j.companyId);
-            const cardCls = j.status === '완료' ? 's-done' : (j.status === '진행중' ? 's-ing' : '');
-            const stCls = j.status === '완료' ? 'st-done' : (j.status === '진행중' ? 'st-ing' : 'st-wait');
+            const cardCls = j.status === '완료' ? 's-done'
+                : (j.status === '진행중' ? 's-ing'
+                : (j.status === '발주' ? 's-order'
+                : (j.status === '검수중' ? 's-inspect'
+                : (j.status === '보류' ? 's-hold' : ''))));
+            const isLate = j.due && j.status !== '완료' && j.due < todayStr;
+            const qcCls = j.qc === '합격' ? 'pill-qc-ok' : (j.qc === '불량(재작업)' ? 'pill-qc-fail' : 'pill-qc-wait');
+            const payStatus = j.payStatus || '미정산';
+            const payCls = payStatus === '정산완료' ? 'pill-paid' : 'pill-unpaid';
             const costText = j.cost ? `${Number(j.cost).toLocaleString()}원` : '-';
             return `
                 <div class="job-card ${cardCls}">
                     <div class="job-info">
-                        <div class="job-title">[${escapeHtml(c ? c.name : '미지정')}] ${escapeHtml(j.title)}</div>
+                        <div class="job-title">
+                            <span>[${escapeHtml(c ? c.name : '미지정')}] ${escapeHtml(j.title)}</span>
+                            ${isLate ? '<span class="pill pill-late">납기지연</span>' : ''}
+                            <span class="pill ${qcCls}">${escapeHtml(j.qc || '미검수')}</span>
+                            <span class="pill ${payCls}">${escapeHtml(payStatus)}</span>
+                        </div>
                         <div class="job-meta">
                             ${j.car ? `차량: <strong>${escapeHtml(j.car)}</strong> · ` : ''}
-                            납기: <strong>${j.due || '미정'}</strong> · 금액: <strong>${costText}</strong>
+                            수량: <strong>${j.qty || 1}</strong> · 금액: <strong>${costText}</strong><br>
+                            발주: ${j.orderDate || '-'} · 납기: <strong>${j.due || '미정'}</strong> · 입고: ${j.receiveDate || '-'}
                             ${j.memo ? `<br>비고: ${escapeHtml(j.memo)}` : ''}
                         </div>
                     </div>
                     <div class="job-controls">
-                        <button type="button" class="status-btn ${stCls}" onclick="cycleJobStatus('${j.id}')">${j.status}</button>
+                        <button type="button" class="status-btn st-${escapeHtml(j.status || '대기')}" onclick="cycleJobStatus('${j.id}')" title="클릭하여 상태 변경">${escapeHtml(j.status || '대기')}</button>
                         <button type="button" class="mini-btn" onclick="openJobModal('${j.id}')">수정</button>
                         <button type="button" class="mini-btn del" onclick="deleteJob('${j.id}')">삭제</button>
                     </div>
