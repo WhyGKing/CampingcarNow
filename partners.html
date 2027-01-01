@@ -118,17 +118,28 @@
             border: 1px solid var(--border-color); border-radius: 6px; font-size: 13px;
         }
 
+        /* 다중 체크 태그 UI */
+        .type-check-group { display: flex; gap: 8px; flex-wrap: wrap; }
+        .type-check-label {
+            display: inline-flex; align-items: center; gap: 5px; padding: 7px 11px;
+            border: 1px solid var(--border-color); border-radius: 6px; background: #f8fafc;
+            font-size: 12px; font-weight: 700; cursor: pointer; user-select: none;
+        }
+        .type-check-label input { width: auto; margin: 0; }
+
         /* 업체 카드 */
         .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 10px; }
         .partner-card {
             background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px;
             padding: 12px; display: flex; flex-direction: column; gap: 6px;
+            border-left: 5px solid #64748b;
         }
-        .partner-card.t-partner { border-left: 5px solid #2563eb; }
-        .partner-card.t-outsource { border-left: 5px solid #0f766e; }
-        .partner-card.t-competitor { border-left: 5px solid #dc2626; background: #fffafa; }
-        .card-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+        .partner-card.t-partner { border-left-color: #2563eb; }
+        .partner-card.t-outsource { border-left-color: #0f766e; }
+        .partner-card.t-competitor { border-left-color: #dc2626; background: #fffafa; }
+        .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; flex-wrap: wrap; }
         .card-name { font-size: 15px; font-weight: 800; color: #0f172a; }
+        .badge-wrap { display: flex; gap: 4px; flex-wrap: wrap; }
         .type-badge {
             padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; white-space: nowrap;
         }
@@ -163,8 +174,8 @@
             display: inline-block; padding: 2px 7px; border-radius: 4px; font-size: 10px; font-weight: 800;
         }
         .pill-late { background: #fee2e2; color: #dc2626; }
-        .pill-paid { background: #dcfce7; color: #15803d; }
-        .pill-unpaid { background: #fef3c7; color: #92400e; }
+        .pill-paid { background: #dcfce7; color: #15803d; cursor: pointer; border: 1px solid #86efac; }
+        .pill-unpaid { background: #fef3c7; color: #92400e; cursor: pointer; border: 1px solid #fcd34d; }
         .pill-qc-ok { background: #dcfce7; color: #15803d; }
         .pill-qc-fail { background: #fee2e2; color: #dc2626; }
         .pill-qc-wait { background: #e2e8f0; color: #475569; }
@@ -307,19 +318,17 @@
             <span id="company-modal-title">➕ 업체 등록</span>
             <button type="button" style="border:none;background:none;font-size:18px;cursor:pointer;" onclick="closeCompanyModal()">✕</button>
         </div>
-        <div class="row-2">
-            <div class="field">
-                <label for="c-type">업체 구분 (필수)</label>
-                <select id="c-type">
-                    <option value="협력">🤝 협력업체</option>
-                    <option value="외주">📦 외주업체</option>
-                    <option value="경쟁">⚔️ 경쟁업체</option>
-                </select>
+        <div class="field">
+            <label>업체 구분 (복수 선택 가능)</label>
+            <div class="type-check-group">
+                <label class="type-check-label"><input type="checkbox" id="c-type-partner" value="협력"> 🤝 협력업체</label>
+                <label class="type-check-label"><input type="checkbox" id="c-type-outsource" value="외주"> 📦 외주업체</label>
+                <label class="type-check-label"><input type="checkbox" id="c-type-competitor" value="경쟁"> ⚔️ 경쟁업체</label>
             </div>
-            <div class="field">
-                <label for="c-name">업체명 (필수)</label>
-                <input type="text" id="c-name" placeholder="예: OO도장, XX캠핑카">
-            </div>
+        </div>
+        <div class="field">
+            <label for="c-name">업체명 (필수)</label>
+            <input type="text" id="c-name" placeholder="예: OO도장, XX캠핑카">
         </div>
         <div class="row-2">
             <div class="field">
@@ -337,8 +346,8 @@
                 <input type="text" id="c-manager" placeholder="홍길동 대표">
             </div>
             <div class="field">
-                <label for="c-phone">연락처</label>
-                <input type="tel" id="c-phone" placeholder="010-1234-5678">
+                <label for="c-phone">연락처 (자동 하이픈)</label>
+                <input type="tel" id="c-phone" placeholder="01012345678" maxlength="13" oninput="autoFormatPhone(this)">
             </div>
         </div>
         <div class="field">
@@ -539,6 +548,26 @@
         }[t] || t));
     }
 
+    /* 연락처 자동 하이픈 */
+    function autoFormatPhone(el) {
+        const num = el.value.replace(/[^0-9]/g, '').slice(0, 11);
+        let formatted = num;
+        if (num.startsWith('02')) {
+            if (num.length > 5) formatted = `${num.slice(0,2)}-${num.slice(2, num.length - 4)}-${num.slice(-4)}`;
+            else if (num.length > 2) formatted = `${num.slice(0,2)}-${num.slice(2)}`;
+        } else {
+            if (num.length > 7) formatted = `${num.slice(0,3)}-${num.slice(3, num.length - 4)}-${num.slice(-4)}`;
+            else if (num.length > 3) formatted = `${num.slice(0,3)}-${num.slice(3)}`;
+        }
+        el.value = formatted;
+    }
+
+    function getCompanyTypes(c) {
+        if (Array.isArray(c.types) && c.types.length > 0) return c.types;
+        if (c.type) return [c.type];
+        return ['협력'];
+    }
+
     /* ================= 업체 관리 ================= */
     function saveCompaniesToDb() {
         const obj = {};
@@ -558,8 +587,11 @@
         if (id) {
             const c = companies.find(x => x.id === id);
             if (!c) return;
+            const types = getCompanyTypes(c);
             document.getElementById('company-modal-title').innerText = '✏️ 업체 정보 수정';
-            document.getElementById('c-type').value = c.type || '협력';
+            document.getElementById('c-type-partner').checked = types.includes('협력');
+            document.getElementById('c-type-outsource').checked = types.includes('외주');
+            document.getElementById('c-type-competitor').checked = types.includes('경쟁');
             document.getElementById('c-name').value = c.name || '';
             document.getElementById('c-bizno').value = c.bizno || '';
             document.getElementById('c-payment').value = c.payment || '';
@@ -571,7 +603,9 @@
             document.getElementById('c-memo').value = c.memo || '';
         } else {
             document.getElementById('company-modal-title').innerText = '➕ 업체 등록';
-            document.getElementById('c-type').value = ['협력','외주','경쟁'].includes(companyFilter) ? companyFilter : '협력';
+            document.getElementById('c-type-partner').checked = companyFilter === 'all' || companyFilter === '협력';
+            document.getElementById('c-type-outsource').checked = companyFilter === '외주';
+            document.getElementById('c-type-competitor').checked = companyFilter === '경쟁';
             ['c-name','c-bizno','c-payment','c-manager','c-phone','c-email','c-specialty','c-address','c-memo'].forEach(fid => document.getElementById(fid).value = '');
         }
         document.getElementById('companyModal').style.display = 'flex';
@@ -581,8 +615,15 @@
     function saveCompany() {
         const name = document.getElementById('c-name').value.trim();
         if (!name) { alert('업체명을 입력하세요.'); return; }
+        const types = [];
+        if (document.getElementById('c-type-partner').checked) types.push('협력');
+        if (document.getElementById('c-type-outsource').checked) types.push('외주');
+        if (document.getElementById('c-type-competitor').checked) types.push('경쟁');
+        if (types.length === 0) { alert('업체 구분을 최소 1개 이상 선택하세요.'); return; }
+
         const data = {
-            type: document.getElementById('c-type').value,
+            types,
+            type: types[0],
             name,
             bizno: document.getElementById('c-bizno').value.trim(),
             payment: document.getElementById('c-payment').value.trim(),
@@ -613,9 +654,10 @@
         const box = document.getElementById('company-list');
         const q = (document.getElementById('company-search').value || '').trim().toLowerCase();
         const filtered = companies.filter(c => {
-            if (companyFilter !== 'all' && c.type !== companyFilter) return false;
+            const types = getCompanyTypes(c);
+            if (companyFilter !== 'all' && !types.includes(companyFilter)) return false;
             if (!q) return true;
-            return `${c.type} ${c.name} ${c.bizno} ${c.payment} ${c.manager} ${c.email} ${c.specialty} ${c.address} ${c.memo}`.toLowerCase().includes(q);
+            return `${types.join(' ')} ${c.name} ${c.bizno} ${c.payment} ${c.manager} ${c.email} ${c.specialty} ${c.address} ${c.memo}`.toLowerCase().includes(q);
         });
         document.getElementById('company-count').innerText = filtered.length;
 
@@ -624,15 +666,19 @@
             return;
         }
         box.innerHTML = filtered.map(c => {
-            const typeClass = c.type === '경쟁' ? 't-competitor' : (c.type === '외주' ? 't-outsource' : 't-partner');
-            const badgeClass = c.type === '경쟁' ? 'badge-competitor' : (c.type === '외주' ? 'badge-outsource' : 'badge-partner');
-            const badgeIcon = c.type === '경쟁' ? '⚔️ 경쟁' : (c.type === '외주' ? '📦 외주' : '🤝 협력');
+            const types = getCompanyTypes(c);
+            const primaryCls = types.includes('외주') ? 't-outsource' : (types.includes('협력') ? 't-partner' : 't-competitor');
+            const badgesHtml = types.map(t => {
+                const cls = t === '경쟁' ? 'badge-competitor' : (t === '외주' ? 'badge-outsource' : 'badge-partner');
+                const icon = t === '경쟁' ? '⚔️ 경쟁' : (t === '외주' ? '📦 외주' : '🤝 협력');
+                return `<span class="type-badge ${cls}">${icon}</span>`;
+            }).join('');
             const mapUrl = c.address ? `https://map.naver.com/p/search/${encodeURIComponent(c.address)}` : '';
             return `
-                <div class="partner-card ${typeClass}">
+                <div class="partner-card ${primaryCls}">
                     <div class="card-top">
                         <span class="card-name">${escapeHtml(c.name)}</span>
-                        <span class="type-badge ${badgeClass}">${badgeIcon}</span>
+                        <div class="badge-wrap">${badgesHtml}</div>
                     </div>
                     <div class="card-meta">
                         ${c.specialty ? `<div><strong>품목/특징:</strong> ${escapeHtml(c.specialty)}</div>` : ''}
@@ -664,20 +710,18 @@
     function refreshOutsourceSelect() {
         const sel = document.getElementById('j-company-id');
         if (!sel) return;
-        const outsourceList = companies.filter(c => c.type === '외주');
-        const allOther = companies.filter(c => c.type !== '외주');
+        const outsourceList = companies.filter(c => getCompanyTypes(c).includes('외주'));
+        const allOther = companies.filter(c => !getCompanyTypes(c).includes('외주'));
         let html = `<option value="">-- 외주업체 선택 --</option>`;
         outsourceList.forEach(c => { html += `<option value="${c.id}">[외주] ${escapeHtml(c.name)}</option>`; });
-        allOther.forEach(c => { html += `<option value="${c.id}">[${c.type}] ${escapeHtml(c.name)}</option>`; });
+        allOther.forEach(c => { html += `<option value="${c.id}">[${getCompanyTypes(c).join('/')}] ${escapeHtml(c.name)}</option>`; });
         sel.innerHTML = html;
     }
 
     function calcJobTotal() {
         const qty = parseInt(document.getElementById('j-qty').value, 10) || 0;
         const unit = parseInt(document.getElementById('j-unit-price').value, 10) || 0;
-        if (qty > 0 && unit > 0) {
-            document.getElementById('j-cost').value = qty * unit;
-        }
+        if (qty > 0 && unit > 0) document.getElementById('j-cost').value = qty * unit;
     }
 
     function setJobFilter(status, btn) {
@@ -759,6 +803,13 @@
         saveJobsToDb();
     }
 
+    function togglePayStatus(id) {
+        const j = jobs.find(x => x.id === id);
+        if (!j) return;
+        j.payStatus = (j.payStatus || '미정산') === '정산완료' ? '미정산' : '정산완료';
+        saveJobsToDb();
+    }
+
     function deleteJob(id) {
         if (!confirm('이 외주 작업 내역을 삭제하시겠습니까?')) return;
         jobs = jobs.filter(x => x.id !== id);
@@ -814,7 +865,7 @@
                             <span>[${escapeHtml(c ? c.name : '미지정')}] ${escapeHtml(j.title)}</span>
                             ${isLate ? '<span class="pill pill-late">납기지연</span>' : ''}
                             <span class="pill ${qcCls}">${escapeHtml(j.qc || '미검수')}</span>
-                            <span class="pill ${payCls}">${escapeHtml(payStatus)}</span>
+                            <button type="button" class="pill ${payCls}" onclick="togglePayStatus('${j.id}')" title="클릭하여 정산 상태 전환">${escapeHtml(payStatus)}</button>
                         </div>
                         <div class="job-meta">
                             ${j.car ? `차량: <strong>${escapeHtml(j.car)}</strong> · ` : ''}
