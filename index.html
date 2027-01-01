@@ -421,16 +421,17 @@
         #cc-touch-drag-title { font-size: 13px; font-weight: 800; }
         #cc-touch-drag-sub { font-size: 11px; color: #cbd5e1; margin-top: 2px; }
 
-        @media (max-width: 768px) {
-    /* 상단 요약 카드 감싸는 부모 컨테이너 */
-    .summary-grid, .dashboard-cards, .top-summary {
+       @media (max-width: 768px) {
+    .kpi-strip {
         display: grid !important;
-        grid-template-columns: 1fr !important; /* 스마트폰에서 세로 1열로 깔끔하게 배치 */
+        grid-template-columns: 1fr !important;
         gap: 8px !important;
     }
-    /* 만약 2열 + 마지막 카드 가로 꽉 채우기로 원하시면 위 대신 아래 사용
-    grid-template-columns: 1fr 1fr !important;
-    */
+    .kpi-card {
+        width: 100% !important;
+        min-width: 0 !important;
+        box-sizing: border-box !important;
+    }
 }
     </style>
 </head>
