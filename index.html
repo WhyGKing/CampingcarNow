@@ -638,8 +638,10 @@
             <div class="cc-furniture-box"><label>🏷️ 기타 가구:</label><input type="text" id="cc-memo-etc" class="cc-input"></div>
         </div>
         <div class="cc-form-block">
-            <div class="cc-block-header">📋 공정 단계 일정 (8단계 · 선택)</div>
-            <div id="cc-register-process-container"></div>
+            <div style="display:none;">
+                <div class="cc-block-header">📋 공정 단계 일정 (8단계 · 선택)</div>
+                <div id="cc-register-process-container"></div>
+            </div>
             <div class="cc-form-group" style="margin-top:8px;">
                 <label class="cc-label">📁 CNC 가공 파일 첨부:</label>
                 <button type="button" onclick="document.getElementById('cc-reg-file-input').click()" style="width:100%; background:#17a2b8; color:#fff; border:none; padding:10px; border-radius:4px; font-weight:700; font-size:13px; cursor:pointer;">
@@ -649,7 +651,7 @@
                 <div id="cc-reg-file-tag-box" class="cc-file-tag-box"></div>
             </div>
         </div>
-        <div style="display:none; gap:6px;">
+        <div style="display:flex; gap:6px;">
             <button type="button" class="mat-submit-btn" style="flex:1;" onclick="addWorkOrder()">작업 지시 등록</button>
             <button type="button" class="wk-cancel-btn" style="flex:1;" onclick="closeRegisterCarModal()">취소</button>
         </div>
@@ -915,8 +917,10 @@
                 <div class="cc-furniture-box"><label>🏷️ 기타 가구:</label><input type="text" id="editMemoEtc" class="cc-input"></div>
             </div>
             <div class="cc-form-block cc-block-process" style="margin-bottom:0;">
-                <div class="cc-block-header"><span>📋 공정 단계 일정 (8단계 · 차량별 제외 가능)</span></div>
-                <div id="editProcessContainer" style="margin-bottom:10px;"></div>
+                <div style="display:none;">
+                    <div class="cc-block-header"><span>📋 공정 단계 일정 (8단계 · 차량별 제외 가능)</span></div>
+                    <div id="editProcessContainer" style="margin-bottom:10px;"></div>
+                </div>
                 <div class="cc-form-group">
                     <label class="cc-label">📁 CNC 가공 파일 수정/추가:</label>
                     <button type="button" onclick="document.getElementById('editFileHiddenInput').click()" style="width:100%; background:#17a2b8; color:white; border:none; padding:10px; border-radius:4px; font-weight:bold; font-size:13px; cursor:pointer;">
@@ -927,7 +931,7 @@
                 </div>
             </div>
         </div>
-        <div style="display:none; gap:6px; margin-top:12px;">
+        <div style="display:flex; gap:6px; margin-top:12px;">
             <button type="button" onclick="saveEditedCarInfo()" style="flex:1; background:#28a745; color:white; border:none; padding:10px; border-radius:4px; font-weight:bold; font-size:14px; cursor:pointer;">저장하기</button>
             <button type="button" onclick="closeEditCarModal()" style="flex:1; background:#6c757d; color:white; border:none; padding:10px; border-radius:4px; font-weight:bold; font-size:14px; cursor:pointer;">취소</button>
         </div>
