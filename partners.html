@@ -124,7 +124,7 @@
             border: 1px solid var(--border-color); border-radius: 6px; background: #f8fafc;
             font-size: 13px; font-weight: 700; cursor: pointer; user-select: none;
         }
-        .type-check-label input { width: auto; margin: 0; }
+        .type-check-label input { width: auto; height: auto; margin: 0; }
 
         /* 업체 카드 */
         .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 10px; }
@@ -189,10 +189,10 @@
         /* 모달 */
         .app-modal {
             display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55);
-            justify-content: center; align-items: center; z-index: 1000; padding: 14px;
+            justify-content: center; align-items: center; z-index: 1000; padding: 12px;
         }
         .modal-box {
-            background: #fff; border-radius: 10px; padding: 18px; width: 100%; max-width: 500px;
+            background: #fff; border-radius: 10px; padding: 16px; width: 100%; max-width: 500px;
             max-height: 90vh; overflow-y: auto; box-shadow: 0 4px 16px rgba(0,0,0,0.25);
         }
         .modal-header {
@@ -200,14 +200,47 @@
             border-bottom: 1px solid var(--border-color); padding-bottom: 8px; margin-bottom: 12px;
             font-weight: 800; font-size: 15px;
         }
-        .field { margin-bottom: 9px; }
-        .field label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 3px; }
-        .field input, .field select, .field textarea {
-            width: 100%; padding: 8px 10px; border: 1px solid var(--border-color);
-            border-radius: 6px; font-size: 13px; font-family: inherit;
+        .field {
+            margin-bottom: 9px;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
         }
-        .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-        .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+        .field label {
+            display: block; font-size: 12px; font-weight: 700; color: #334155;
+            margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .field input, .field select, .field textarea {
+            width: 100%; min-width: 0; padding: 8px 8px;
+            border: 1px solid var(--border-color); border-radius: 6px;
+            font-size: 13px; font-family: inherit; background: #fff; color: var(--text-main);
+            margin: 0;
+        }
+        .field input, .field select {
+            height: 38px;
+            line-height: normal;
+        }
+        .row-2 {
+            display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px; align-items: end;
+        }
+        .row-3 {
+            display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 6px; align-items: end;
+        }
+        .outsource-box {
+            display: none; background: #f0fdfa; border: 1px solid #99f6e4;
+            border-radius: 6px; padding: 9px 9px 0 9px; margin-bottom: 9px;
+        }
+        @media (max-width: 520px) {
+            .row-3 { gap: 5px; }
+            .row-3 .field label { font-size: 11px; }
+            .row-3 .field input, .row-3 .field select {
+                font-size: 12px;
+                padding: 6px 5px;
+                height: 36px;
+            }
+        }
         .modal-footer { display: flex; gap: 8px; margin-top: 12px; }
         .btn-save { flex: 1; padding: 10px; background: var(--primary); color: #fff; border: none; border-radius: 6px; font-weight: 700; cursor: pointer; }
         .btn-cancel { flex: 1; padding: 10px; background: #e2e8f0; color: #334155; border: none; border-radius: 6px; font-weight: 700; cursor: pointer; }
@@ -325,14 +358,20 @@
             <input type="text" id="c-name" placeholder="예: OO도장, XX캠핑카">
         </div>
         <!-- 외주업체 체크 시에만 노출 -->
-        <div id="outsource-only-fields" class="row-2" style="display:none; background:#f0fdfa; border:1px solid #99f6e4; border-radius:6px; padding:8px; margin-bottom:9px;">
-            <div class="field" style="margin-bottom:0;">
-                <label for="c-bizno" style="color:#0f766e;">사업자등록번호 (외주 전용)</label>
-                <input type="text" id="c-bizno" placeholder="000-00-00000">
+        <div id="outsource-only-fields" class="outsource-box">
+            <div class="row-2">
+                <div class="field">
+                    <label for="c-bizno" style="color:#0f766e;">사업자등록번호 (외주 전용)</label>
+                    <input type="text" id="c-bizno" placeholder="000-00-00000">
+                </div>
+                <div class="field">
+                    <label for="c-payment" style="color:#0f766e;">결제 조건 (외주 전용)</label>
+                    <input type="text" id="c-payment" placeholder="예: 월말결산, 선금50%">
+                </div>
             </div>
-            <div class="field" style="margin-bottom:0;">
-                <label for="c-payment" style="color:#0f766e;">결제 조건 (외주 전용)</label>
-                <input type="text" id="c-payment" placeholder="예: 월말결산, 선금50%">
+            <div class="field">
+                <label for="c-email" style="color:#0f766e;">이메일 (세금계산서/발주서용 · 외주 전용)</label>
+                <input type="email" id="c-email" placeholder="example@company.com">
             </div>
         </div>
         <div class="row-2">
@@ -344,10 +383,6 @@
                 <label for="c-phone">연락처 (자동 하이픈)</label>
                 <input type="tel" id="c-phone" placeholder="01012345678" maxlength="13" oninput="autoFormatPhone(this)">
             </div>
-        </div>
-        <div class="field">
-            <label for="c-email">이메일 (세금계산서/발주서용)</label>
-            <input type="email" id="c-email" placeholder="example@company.com">
         </div>
         <div class="field">
             <label for="c-specialty">주 품목 / 특징</label>
@@ -571,7 +606,7 @@
 
     function toggleOutsourceFields() {
         const isOutsource = document.getElementById('c-type-outsource').checked;
-        document.getElementById('outsource-only-fields').style.display = isOutsource ? 'grid' : 'none';
+        document.getElementById('outsource-only-fields').style.display = isOutsource ? 'block' : 'none';
     }
 
     /* ================= 업체 관리 ================= */
@@ -600,9 +635,9 @@
             document.getElementById('c-name').value = c.name || '';
             document.getElementById('c-bizno').value = c.bizno || '';
             document.getElementById('c-payment').value = c.payment || '';
+            document.getElementById('c-email').value = c.email || '';
             document.getElementById('c-manager').value = c.manager || '';
             document.getElementById('c-phone').value = c.phone || '';
-            document.getElementById('c-email').value = c.email || '';
             document.getElementById('c-specialty').value = c.specialty || '';
             document.getElementById('c-address').value = c.address || '';
             document.getElementById('c-memo').value = c.memo || '';
@@ -632,9 +667,9 @@
             name,
             bizno: isOutsource ? document.getElementById('c-bizno').value.trim() : '',
             payment: isOutsource ? document.getElementById('c-payment').value.trim() : '',
+            email: isOutsource ? document.getElementById('c-email').value.trim() : '',
             manager: document.getElementById('c-manager').value.trim(),
             phone: document.getElementById('c-phone').value.trim(),
-            email: document.getElementById('c-email').value.trim(),
             specialty: document.getElementById('c-specialty').value.trim(),
             address: document.getElementById('c-address').value.trim(),
             memo: document.getElementById('c-memo').value.trim()
@@ -689,13 +724,13 @@
                         ${c.specialty ? `<div><strong>품목/특징:</strong> ${escapeHtml(c.specialty)}</div>` : ''}
                         ${isOutsource && (c.bizno || c.payment) ? `<div>${c.bizno ? `<strong>사업자:</strong> ${escapeHtml(c.bizno)}` : ''}${c.bizno && c.payment ? ' · ' : ''}${c.payment ? `<strong>결제:</strong> ${escapeHtml(c.payment)}` : ''}</div>` : ''}
                         ${c.manager || c.phone ? `<div><strong>담당/연락처:</strong> ${escapeHtml(c.manager || '-')} ${c.phone ? `· ${escapeHtml(c.phone)}` : ''}</div>` : ''}
-                        ${c.email ? `<div><strong>이메일:</strong> ${escapeHtml(c.email)}</div>` : ''}
+                        ${isOutsource && c.email ? `<div><strong>이메일:</strong> ${escapeHtml(c.email)}</div>` : ''}
                         ${c.address ? `<div><strong>주소:</strong> ${escapeHtml(c.address)}</div>` : ''}
                         ${c.memo ? `<div><strong>메모:</strong> ${escapeHtml(c.memo)}</div>` : ''}
                     </div>
                     <div class="card-actions">
                         ${c.phone ? `<a class="mini-btn call" href="tel:${escapeHtml(c.phone)}">📞 전화</a>` : ''}
-                        ${c.email ? `<a class="mini-btn" href="mailto:${escapeHtml(c.email)}">✉️ 메일</a>` : ''}
+                        ${isOutsource && c.email ? `<a class="mini-btn" href="mailto:${escapeHtml(c.email)}">✉️ 메일</a>` : ''}
                         ${c.address ? `<a class="mini-btn map" href="${mapUrl}" target="_blank" rel="noopener">🗺️ 지도</a>` : ''}
                         <button type="button" class="mini-btn" onclick="openCompanyModal('${c.id}')">수정</button>
                         <button type="button" class="mini-btn del" onclick="deleteCompany('${c.id}')">삭제</button>
