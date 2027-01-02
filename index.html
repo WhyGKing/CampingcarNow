@@ -1169,27 +1169,31 @@
     const SHOW_PROCESS_SECTION = false;
 
     function addCarChecklistItem(carIndex) {
-        const input = document.getElementById(`cc-check-input-${carIndex}`);
-        const dateInput = document.getElementById(`cc-check-date-${carIndex}`);
-        const dueInput = document.getElementById(`cc-check-due-${carIndex}`);
-        const text = input ? input.value.trim() : '';
-        if (!text) return;
-        const car = factoryCars[carIndex];
-        if (!car) return;
-        if (!Array.isArray(car.checklists)) car.checklists = [];
-        const createdDate = (dateInput && dateInput.value) ? dateInput.value : todayStr;
-        const dueDate = (dueInput && dueInput.value) ? dueInput.value : '';
-        car.checklists.push({
-            id: 'chk_' + Date.now(),
-            text,
-            done: false,
-            date: createdDate,
-            dueDate: dueDate
-        });
-        saveOrdersToCloud();
-        if (input) input.value = '';
-        if (dueInput) dueInput.value = '';
-    }
+    const input = document.getElementById(`cc-check-input-${carIndex}`);
+    const dateInput = document.getElementById(`cc-check-date-${carIndex}`);
+    const dueInput = document.getElementById(`cc-check-due-${carIndex}`);
+    const workersInput = document.getElementById(`cc-check-workers-${carIndex}`);
+    const text = input ? input.value.trim() : '';
+    if (!text) return;
+    const car = factoryCars[carIndex];
+    if (!car) return;
+    if (!Array.isArray(car.checklists)) car.checklists = [];
+    const createdDate = (dateInput && dateInput.value) ? dateInput.value : todayStr;
+    const dueDate = (dueInput && dueInput.value) ? dueInput.value : '';
+    const workers = workersInput ? workersInput.value : '';
+    car.checklists.push({
+        id: 'chk_' + Date.now(),
+        text,
+        done: false,
+        date: createdDate,
+        dueDate: dueDate,
+        workers: workers
+    });
+    saveOrdersToCloud();
+    if (input) input.value = '';
+    if (dueInput) dueInput.value = '';
+    if (workersInput) workersInput.value = '';
+}
 
     function toggleCarChecklistItem(carIndex, itemIdx) {
         const item = factoryCars[carIndex]?.checklists?.[itemIdx];
