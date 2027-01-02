@@ -1736,8 +1736,8 @@
                     const statusBadge = t.isAttendance
                         ? `🗓️ ${escapeHtml(t.statusLabel || '근태')}`
                         : (t.isCarInstruction
-                            ? (t.status === 'completed' ? '✅ 완료' : '🔄 진행중')<button type="button" class="cc-checklist-del" onclick="event.stopPropagation(); excludeTaskFromDate(event, '${t.id}', '${dStr}'); openCalendarDayModal('${dStr}');">이날 제외</button>
-                            : (t.status === 'completed' ? '✅ 완료' : (t.status === 'in-progress' ? '🔄 진행중' : '⏳ 대기')));
+                           ? (t.status === 'completed' ? '✅ 완료' : '📌 진행중')
+                        : (t.status === 'completed' ? '✅ 완료' : (t.status === 'in-progress' ? '🔄 진행중' : '⏳ 대기')));
                     const clickAction = t.isCar
                         ? `closeCalendarDayModal(); jumpToCarProcess(${t.carIndex}, 0);`
                         : (t.isAttendance
@@ -1745,17 +1745,21 @@
                             : `closeCalendarDayModal(); openTaskModal('${t.id}');`);
                     const workersText = (t.workers || []).join(', ');
                     return `
-                        <div class="wk-selected-task-card ${t.status}" onclick="${clickAction}">
-                            <div class="wk-selected-task-top">
-                                <span class="wk-selected-task-name">${escapeHtml(t.name)}</span>
-                                <span class="wk-task-badge">${statusBadge}</span>
-                            </div>
-                            <div class="wk-selected-task-meta">
-                                ${workersText ? `<span>👷 ${escapeHtml(workersText)}</span>` : ''}
-                                ${t.detail ? `<span>· ${escapeHtml(t.detail)}</span>` : ''}
-                            </div>
-                        </div>
-                    `;
+            <div class="wk-selected-task-card ${t.status}" onclick="${clickAction}">
+                <div class="wk-selected-task-top">
+                    <span class="wk-selected-task-name">${escapeHtml(t.name)}</span>
+                    <div style="display:flex; align-items:center; gap:6px;">
+                        <span class="wk-task-badge">${statusBadge}</span>
+                        ${!t.isAttendance ? `<button type="button" class="cc-checklist-del" onclick="event.stopPropagation(); excludeTaskFromDate(event, '${t.id}', '${dStr}'); openCalendarDayModal('${dStr}');">이날 제외</button>` : ''}
+                    </div>
+                </div>
+                <div class="wk-selected-task-meta">
+                    ${workersText ? `<span>👤 ${escapeHtml(workersText)}</span>` : ''}
+                    ${t.detail ? `<span>· ${escapeHtml(t.detail)}</span>` : ''}
+                </div>
+            </div>
+        `;
+
                 }).join('');
             }
         }
