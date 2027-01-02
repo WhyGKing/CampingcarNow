@@ -170,6 +170,22 @@
         .wk-task-name { font-weight: 700; word-break: break-all; }
         .wk-task-badge { font-size: 10px; font-weight: 700; color: #475569; }
 
+        .wk-task-item {
+            position: relative;
+            background: #fff; border: 1px solid #cbd5e1; border-left: 4px solid #64748b;
+            border-radius: 5px; padding: 6px; padding-right: 20px; font-size: 11px; cursor: pointer;
+            display: flex; flex-direction: column; gap: 3px;
+        }
+        .wk-task-del-day {
+            position: absolute; top: 3px; right: 3px;
+            width: 16px; height: 16px; border: none; border-radius: 50%;
+            background: rgba(220, 38, 38, 0.1); color: #dc2626;
+            font-size: 11px; font-weight: 800; line-height: 1;
+            display: inline-flex; align-items: center; justify-content: center;
+            cursor: pointer; padding: 0;
+        }
+        .wk-task-del-day:hover { background: #dc2626; color: #fff; }
+
         /* 캠핑카 현황판 */
         .cc-filter-bar { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
         .cc-filter-btn {
@@ -1169,31 +1185,30 @@
     const SHOW_PROCESS_SECTION = false;
 
     function addCarChecklistItem(carIndex) {
-    const input = document.getElementById(`cc-check-input-${carIndex}`);
-    const dateInput = document.getElementById(`cc-check-date-${carIndex}`);
-    const dueInput = document.getElementById(`cc-check-due-${carIndex}`);
-    const workersInput = document.getElementById(`cc-check-workers-${carIndex}`);
-    const text = input ? input.value.trim() : '';
-    if (!text) return;
-    const car = factoryCars[carIndex];
-    if (!car) return;
-    if (!Array.isArray(car.checklists)) car.checklists = [];
-    const createdDate = (dateInput && dateInput.value) ? dateInput.value : todayStr;
-    const dueDate = (dueInput && dueInput.value) ? dueInput.value : '';
-    const workers = workersInput ? workersInput.value : '';
-    car.checklists.push({
-        id: 'chk_' + Date.now(),
-        text,
-        done: false,
-        date: createdDate,
-        dueDate: dueDate,
-        workers: workers
-    });
-    saveOrdersToCloud();
-    if (input) input.value = '';
-    if (dueInput) dueInput.value = '';
-    if (workersInput) workersInput.value = '';
-}
+        const input = document.getElementById(`cc-check-input-${carIndex}`);
+        const dateInput = document.getElementById(`cc-check-date-${carIndex}`);
+        const dueInput = document.getElementById(`cc-check-due-${carIndex}`);
+        const text = input ? input.value.trim() : '';
+        if (!text) return;
+        const car = factoryCars[carIndex];
+        if (!car) return;
+        if (!Array.isArray(car.checklists)) car.checklists = [];
+        const createdDate = (dateInput && dateInput.value) ? dateInput.value : todayStr;
+        const dueDate = (dueInput && dueInput.value) ? dueInput.value : '';
+        const selectedWorkers = getCheckedWorkersFromContainer(`cc-check-workers-${carIndex}`);
+        car.checklists.push({
+            id: 'chk_' + Date.now(),
+            text,
+            done: false,
+            date: createdDate,
+            dueDate: dueDate,
+            workers: selectedWorkers,
+            excludedDates: []
+        });
+        saveOrdersToCloud();
+        if (input) input.value = '';
+        if (dueInput) dueInput.value = '';
+    }
 
     function toggleCarChecklistItem(carIndex, itemIdx) {
         const item = factoryCars[carIndex]?.checklists?.[itemIdx];
@@ -1607,27 +1622,55 @@
 
             chkList.forEach((c, cIdx) => {
                 if (!c || !c.text) return;
-                const displayDate = c.dueDate || c.date || car.createdAt || todayStr;
+                const startDate = String(c.date || car.createdAt || todayStr);
+                const endDate = String(c.dueDate && c.dueDate >= startDate ? c.dueDate : startDate);
+                const workersArr = Array.isArray(c.workers)
+                    ? c.workers.map(w => String(w || '').trim()).filter(Boolean)
+                    : (typeof c.workers === 'string' && c.workers.trim() ? c.workers.split(',').map(w => w.trim()).filter(Boolean) : []);
                 carChecklistTasks.push({
                     id: `car_chk_${idx}_${cIdx}`,
                     name: `[${carModel} ${carNumber}] ${c.text}`,
-                    workers: ["공장팀"],
+                    workers: workersArr.length > 0 ? workersArr : ["공장팀"],
                     detail: `지시일: ${c.date || '-'}${c.dueDate ? ` / 기한: ${c.dueDate}` : ''}`,
-                    startDate: String(displayDate),
-                    endDate: String(displayDate),
-                    memo: `${carModel} (${carNumber}) 차량별 지시사항`,
+                    startDate,
+                    endDate,
+                    excludedDates: Array.isArray(c.excludedDates) ? c.excludedDates : [],
+                    memo: `${carModel} (${carNumber}) 차량별 업무`,
                     status: c.done ? 'completed' : 'car-instruction',
-                    statusLabel: c.done ? '완료' : '지시사항',
+                    statusLabel: c.done ? '완료' : '진행중',
                     carKey,
                     carModel,
                     carNumber,
                     carIndex: idx,
+                    chkIndex: cIdx,
                     isCar: true,
                     isCarInstruction: true
                 });
             });
         });
         return [...manualTasks, ...carChecklistTasks, ...getAttendanceTasks()];
+    }
+
+    function excludeTaskFromDate(event, taskId, dStr) {
+        if (event) event.stopPropagation();
+        if (!confirm(`${dStr} 일정에서만 이 업무를 제외(삭제)하시겠습니까?`)) return;
+
+        if (taskId.startsWith('car_chk_')) {
+            const parts = taskId.split('_');
+            const carIdx = parseInt(parts[2], 10);
+            const chkIdx = parseInt(parts[3], 10);
+            const item = factoryCars[carIdx]?.checklists?.[chkIdx];
+            if (!item) return;
+            if (!Array.isArray(item.excludedDates)) item.excludedDates = [];
+            if (!item.excludedDates.includes(dStr)) item.excludedDates.push(dStr);
+            saveOrdersToCloud();
+        } else {
+            const task = manualTasks.find(t => t.id === taskId);
+            if (!task) return;
+            if (!Array.isArray(task.excludedDates)) task.excludedDates = [];
+            if (!task.excludedDates.includes(dStr)) task.excludedDates.push(dStr);
+            saveManualTasksToCloud();
+        }
     }
 
     function getAvailableWorkers() {
@@ -1680,7 +1723,11 @@
         if (titleEl) {
             titleEl.innerText = `📅 ${d.getMonth() + 1}월 ${d.getDate()}일 (${dayNames[d.getDay()]})${holidayName ? ' · ' + holidayName : ''}${dStr === todayStr ? ' · 오늘' : ''} 업무`;
         }
-        const dayTasks = getAllTasks().filter(t => dStr >= t.startDate && dStr <= t.endDate);
+        const dayTasks = getAllTasks().filter(t =>
+            dStr >= t.startDate &&
+            dStr <= t.endDate &&
+            !(Array.isArray(t.excludedDates) && t.excludedDates.includes(dStr))
+        );
         if (listEl) {
             if (dayTasks.length === 0) {
                 listEl.innerHTML = `<div style="text-align:center; color:#94a3b8; font-size:13px; padding:24px 8px; background:#f8fafc; border-radius:6px; border:1px dashed #cbd5e1;">등록된 업무가 없습니다.</div>`;
@@ -1689,7 +1736,7 @@
                     const statusBadge = t.isAttendance
                         ? `🗓️ ${escapeHtml(t.statusLabel || '근태')}`
                         : (t.isCarInstruction
-                            ? (t.status === 'completed' ? '✅ 완료' : '📌 지시사항')
+                            ? (t.status === 'completed' ? '✅ 완료' : '🔄 진행중')<button type="button" class="cc-checklist-del" onclick="event.stopPropagation(); excludeTaskFromDate(event, '${t.id}', '${dStr}'); openCalendarDayModal('${dStr}');">이날 제외</button>
                             : (t.status === 'completed' ? '✅ 완료' : (t.status === 'in-progress' ? '🔄 진행중' : '⏳ 대기')));
                     const clickAction = t.isCar
                         ? `closeCalendarDayModal(); jumpToCarProcess(${t.carIndex}, 0);`
@@ -1920,6 +1967,7 @@
 
             const matchingTasks = allTasks.filter(t => {
                 if (!(dStr >= t.startDate && dStr <= t.endDate)) return false;
+                if (Array.isArray(t.excludedDates) && t.excludedDates.includes(dStr)) return false;
                 if (selectedCarKey !== 'all' && (!t.isCar || t.carKey !== selectedCarKey)) return false;
                 if (selectedWorker === 'all') return true;
                 return Array.isArray(t.workers) && t.workers.includes(selectedWorker);
@@ -1933,15 +1981,19 @@
                     const statusBadge = t.isAttendance
                         ? `🗓️ ${escapeHtml(t.statusLabel || '근태')}`
                         : (t.isCarInstruction
-                            ? (t.status === 'completed' ? '✅ 완료' : '📌 지시사항')
+                            ? (t.status === 'completed' ? '✅ 완료' : '📌 진행중')
                             : (t.status === 'completed' ? '✅ 완료' : (t.status === 'in-progress' ? '🔄 진행중' : '⏳ 대기')));
                     const clickAction = t.isCar
                         ? `jumpToCarProcess(${t.carIndex}, 0)`
                         : (t.isAttendance
                             ? `alert('${escapeHtml(t.name)} (${t.startDate})\\n※ 근태 수정은 근태기록(attendance.html) 페이지에서 해주세요.')`
                             : `openTaskModal('${t.id}')`);
+                    const delBtnHtml = !t.isAttendance
+                        ? `<button type="button" class="wk-task-del-day" title="이 날짜에서만 삭제" onclick="excludeTaskFromDate(event, '${t.id}', '${dStr}')">×</button>`
+                        : '';
                     tasksHtml += `
                         <div class="wk-task-item ${t.status}" onclick="${clickAction}">
+                            ${delBtnHtml}
                             <span class="wk-task-name">${escapeHtml(t.name)}</span>
                             <span class="wk-task-badge">${statusBadge}</span>
                         </div>
@@ -2399,7 +2451,12 @@
             const chkBadgeClass = totalChk === 0
                 ? 'badge-stage-idle'
                 : (doneChk === totalChk ? 'badge-completed' : 'badge-stage-active');
-            const checklistItemsHtml = chkList.map((c, cIdx) => `
+            const checklistItemsHtml = chkList.map((c, cIdx) => {
+                const wArr = Array.isArray(c.workers) ? c.workers : [];
+                const workerBadges = wArr.length > 0
+                    ? wArr.map(w => `<span class="wk-worker-badge" style="${getWorkerColor(w)}">${escapeHtml(w)}</span>`).join(' ')
+                    : '';
+                return `
                 <div class="cc-checklist-item ${c.done ? 'done' : ''}">
                     <label>
                         <input type="checkbox" ${c.done ? 'checked' : ''} onchange="toggleCarChecklistItem(${carIndex}, ${cIdx})">
@@ -2409,11 +2466,12 @@
                                 <span>지시일: ${escapeHtml(c.date || '-')}</span>
                                 ${c.dueDate ? `<span style="color:#dc2626; font-weight:700;">기한: ${escapeHtml(c.dueDate)}</span>` : ''}
                             </div>
+                            ${workerBadges ? `<div style="display:flex; gap:4px; flex-wrap:wrap; margin-top:4px;">${workerBadges}</div>` : ''}
                         </div>
                     </label>
                     <button type="button" class="cc-checklist-del" onclick="deleteCarChecklistItem(${carIndex}, ${cIdx})">삭제</button>
-                </div>
-            `).join('');
+                </div>`;
+            }).join('');
             const checklistHtml = `
                 <div class="cc-checklist-wrap">
                     <div class="cc-checklist-title">
@@ -2428,6 +2486,12 @@
                         <div class="cc-checklist-add-row">
                             <span class="cc-checklist-date-wrap">지시일: <input type="date" id="cc-check-date-${carIndex}" value="${todayStr}"></span>
                             <span class="cc-checklist-date-wrap">기한: <input type="date" id="cc-check-due-${carIndex}"></span>
+                        </div>
+                        <div style="margin-top:2px;">
+                            <div style="font-size:11px; font-weight:700; color:#334155; margin-bottom:3px;">담당자 선택 (2명 이상 가능):</div>
+                            <div id="cc-check-workers-${carIndex}" class="cc-worker-chips">
+                                ${buildWorkerChipsHtml([], 'toggleChipVisual(this)')}
+                            </div>
                         </div>
                     </div>
                     ${checklistItemsHtml || '<div style="font-size:11px; color:#94a3b8; text-align:center; padding:4px;">등록된 지시사항이 없습니다.</div>'}
